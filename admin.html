@@ -341,6 +341,49 @@ div#snow{position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.5;
 .pen-pop{text-align:center;max-width:380px}.pen-anim{width:min(240px,62vw);margin:0 auto 10px;border-radius:18px;overflow:hidden}
 .pen-pop .kicker{color:#ff8a7a}.pen-why{color:var(--muted);font-size:14px}.pen-amt{font-family:var(--serif);font-size:54px;color:#ff6b5b;line-height:1;margin:6px 0}
 
+.tier-card .ico{font-size:28px}.tier-card .bar i{background:linear-gradient(90deg,#8fd3ff,#e9a85a)}
+.tier-pick{max-width:420px}.tier-opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px;border-radius:16px;margin-top:8px;background:rgba(255,255,255,.05);border:1.5px solid var(--line)}
+.tier-opt.on{border-color:var(--gold);background:rgba(233,168,90,.12)}.tier-opt[disabled]{opacity:.5}
+.tier-opt .ti{font-size:28px}.tier-opt .tt{flex:1}.tier-opt b{display:block;font-size:16px}.tier-opt small{color:var(--muted)}.tier-opt .tm{font-weight:900;color:var(--gold2)}
+.wt{font-size:12px;opacity:.8}
+/* bank deals */
+.v-bank{width:100%;margin-bottom:8px;background:linear-gradient(180deg,rgba(255,226,138,.22),rgba(227,165,28,.18));border-color:rgba(255,215,120,.55)}
+.v-offer{display:flex;gap:10px;align-items:center;width:100%;text-align:left;padding:8px;border-radius:14px;background:rgba(255,255,255,.07);border:1px solid rgba(255,215,120,.3);color:#fff;margin-bottom:6px}
+.v-offer[disabled]{opacity:.5}
+.vo-pic{width:72px;height:72px;flex:none;border-radius:12px;overflow:hidden;display:block}.vo-pic .ph{height:100%}
+.vo-tx{display:flex;flex-direction:column;gap:2px;font-size:14px}.vo-tx em{font-size:12.5px;color:#e8d9b5}.vo-tx small{font-size:12px;color:#e8d9b5}
+.v-deal .bar{margin-top:6px;height:5px}.v-info{text-align:center;font-size:13px;color:#f3e6c6;margin:-4px 0 8px;min-height:18px}
+.sw{position:relative;display:inline-block;width:50px;height:30px}.sw input{opacity:0;width:0;height:0}.sw i{position:absolute;inset:0;border-radius:99px;background:var(--surface2);border:1px solid var(--line);transition:.2s}
+.sw i::after{content:'';position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#cfd8e3;transition:.2s}.sw input:checked+i{background:var(--gold)}.sw input:checked+i::after{transform:translateX(20px);background:#fff}
+.v-sub{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#ffe7a6;opacity:.8;margin:8px 2px 4px;font-weight:800}
+.vo-need{color:#ffb4a6!important}
+.coin-tag.off{opacity:.6}.coin-tag small{color:var(--muted);font-weight:600}
+.deal-pop .kicker{color:var(--gold2,#ffd166)}.deal-pop .primary{background:linear-gradient(180deg,#ffe28a,#e3a51c);color:#3a2300}
+.sw i{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.22)}
+/* grammar */
+.g-home .bar i{background:linear-gradient(90deg,#6fe3a5,#8fd3ff)}
+.g-card .t-kick{color:#8fd3ff}
+.g-q{font-family:var(--serif);font-size:clamp(20px,5.8vw,27px);line-height:1.3;word-break:break-word;margin:6px 0 14px}
+.g-q.res{margin-bottom:6px}.g-q b{color:var(--gold2)}
+.g-gap{display:inline-block;min-width:3.2em;border-bottom:3px solid var(--gold2);color:transparent;line-height:1}
+.g-opts{grid-template-columns:1fr}.g-opts .opt{min-height:48px;font-size:16px}
+.g-pass{margin-top:10px;font-weight:800;color:#3a2208;background:linear-gradient(135deg,var(--gold2),var(--gold));border-radius:12px;padding:8px 12px}
+.g-prog{margin-top:8px;font-size:12.5px;color:var(--muted)}
+.g-rulebtn,.g-lang{height:34px;padding:0 12px;font-size:13px;margin-top:10px}
+.g-rule{text-align:left;width:100%}.g-rule h3{font-family:var(--serif);font-size:24px;margin:4px 0 8px}
+.g-rule p{font-size:15px;line-height:1.45;margin:0 0 6px}.g-rule p b{color:var(--gold2)}
+.g-top{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#8fd3ff;font-weight:800}.g-recap{color:#ffd166}
+.g-ex{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+.g-exr{display:flex;gap:8px;align-items:flex-start;background:rgba(255,255,255,.05);border-radius:12px;padding:8px}.g-exr b{color:var(--gold2)}
+.g-exr small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.g-say{flex:none;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.08);font-size:15px}
+.g-lesson{max-height:none}
+.g-book,.g-rdlg{max-width:460px;width:min(92vw,460px);max-height:86vh;overflow:auto;text-align:left}
+.g-list{margin-top:8px}.g-tp{margin:14px 2px 6px;font-size:16px}.g-tp small{display:block;color:var(--muted);font-size:12.5px}
+.g-u{display:flex;gap:10px;align-items:center;width:100%;text-align:left;padding:10px;border-radius:12px;margin-top:6px;background:rgba(255,255,255,.05);border:1px solid var(--line)}
+.g-u.now{border-color:var(--gold);background:rgba(233,168,90,.12)}.g-u[disabled]{opacity:.45}
+.g-ui{font-size:18px}.g-ut{flex:1;font-weight:700}.g-ut small{display:block;font-weight:500;color:var(--muted);font-size:12px}.g-ut em{font-style:normal;font-size:11px;color:#ffd166;margin-left:4px}
+
 /* admin page additions (on top of app.css) */
 body{user-select:text;-webkit-user-select:text}
 #wrap{position:relative;z-index:2;max-width:860px;margin:0 auto;padding:18px 16px 110px}
@@ -427,6 +470,43 @@ table.rp{width:100%;border-collapse:collapse}table.rp td{padding:9px 6px;border-
 .remind div{padding:4px 0}.hc{padding:6px 0;border-bottom:1px solid var(--line)}.hc .hint{margin:2px 0 0 26px}
 .report .btn{background:#efe9dc;color:#222;border-color:#d8cfbd}.report .btn.gold{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#24170a}
 
+.anim-pick{max-width:200px}
+
+/* help notes */
+.about{font-size:13px;line-height:1.45;color:#b9c9dc;background:rgba(111,184,255,.07);border-left:3px solid rgba(111,184,255,.45);border-radius:8px;padding:7px 10px;margin:4px 0 10px}
+.tab-about{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.45;color:#d6e2ee;background:rgba(233,168,90,.09);border:1px solid rgba(233,168,90,.35);border-radius:14px;padding:10px 14px;margin-bottom:14px}
+.tab-about .ti{color:var(--gold);font-weight:900}
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px;font-size:13px;line-height:1.45;color:#c4d2e1}.about-grid b{color:var(--text);margin-right:4px}
+@media(max-width:640px){.about-grid{grid-template-columns:1fr}}
+body.no-help .about,body.no-help .tab-about,body.no-help .about-card{display:none}
+
+/* Christmas */
+body{background:radial-gradient(1200px 500px at 15% -10%,rgba(46,160,110,.16),transparent 60%),radial-gradient(900px 420px at 95% 0%,rgba(216,71,63,.14),transparent 60%),linear-gradient(180deg,#0d1f30 0%,#0b1722 60%,#0a1520 100%) fixed}
+#xm-cv{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.xm-hill{position:fixed;left:0;right:0;bottom:0;height:150px;pointer-events:none;z-index:1}
+.xm-hill svg{position:absolute;inset:0;width:100%;height:100%}
+.xm-trees span{position:absolute;bottom:16px;opacity:.55;filter:saturate(.8)}
+.top h1{position:relative}
+.xm-hat{position:absolute;left:-12px;top:-7px;font-size:17px;transform:rotate(-20deg)}
+.xm-tree{display:inline-block;animation:xmsway 4s ease-in-out infinite;transform-origin:50% 90%}
+@keyframes xmsway{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+.xm-lights{margin:-6px 0 12px}
+.panel{position:relative}
+#main>.panel::before{content:'';position:absolute;left:10px;right:10px;top:-6px;height:12px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 12' preserveAspectRatio='none'%3E%3Cpath d='M0 12 V7 Q6 1 14 6 Q20 2 28 5 Q36 0 46 6 Q52 3 60 5 Q70 0 80 6 Q86 2 94 5 Q104 1 112 6 Q117 4 120 7 V12Z' fill='%23eef5ff'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat;opacity:.85;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
+#tabs button.on{border-image:repeating-linear-gradient(90deg,#d8473f 0 8px,#fff 8px 16px) 1;border-bottom-width:3px}
+#savebar{border-top:3px solid;border-image:repeating-linear-gradient(45deg,#d8473f 0 10px,#fff 10px 20px) 1}
+@media (prefers-reduced-motion:reduce){.xm-tree{animation:none}#xm-cv{display:none}}
+@media print{#xm-cv,.xm-hill,.xm-lights,.tab-about,.about,.about-card{display:none!important}}
+
+.top h1{white-space:nowrap}
+@media(max-width:520px){.top h1{font-size:23px}.top .kicker{font-size:10px;letter-spacing:.08em}.hide-sm{display:none}}
+.offer.off{opacity:.55}.deal-run{background:rgba(233,168,90,.07);border-radius:12px;padding:10px}
+.offer .pen-a{height:84px;align-self:flex-start}
+.top h1{margin-top:6px}
+@media(max-width:640px){.xm-trees{display:none}.xm-hill{height:80px;opacity:.6}}
+.g-map{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px}.g-map span{display:inline-flex;align-items:center;gap:3px}
+.g-map i{width:14px;height:14px;border-radius:4px;background:rgba(255,255,255,.1);display:inline-block}.g-map i.done{background:#6fe3a5}.g-map i.now{background:var(--gold);box-shadow:0 0 0 2px rgba(233,168,90,.35)}
+
 </style>
 </head>
 <body>
@@ -460,7 +540,7 @@ const CFG_DEFAULT = {
   minCorrect: 15,         // correct answers needed for a session to count
   target: 5,              // correct tests to learn an item
   missPenalty: 3,         // points lost on a miss
-  perLevel: 30,           // learned items per level
+  perLevel: 10,           // learned items per level (10 × 15 levels fits the 200-word list)
   verbMinutes: 5,         // length of an irregular-verb practice (its own button, its own score)
   exam: { on: true, questions: 20, minutes: 8, pass: 80, minLearned: 10 },   // weekly "Black Run"
   fixMinutes: 5,          // "Fix my mistakes" practice length
@@ -487,6 +567,7 @@ const CFG_DEFAULT = {
   penOk: {},              // key -> amount Dad confirmed (rules set to "needs my approval")
   penNo: {},              // key -> time Dad forgave it
   floor: -20000,          // the balance never goes below this
+  tiers: { baby: { unlock: 1, pct: 30 }, boy: { unlock: 5, pct: 45 }, pro: { unlock: 15, pct: 70 } },   // difficulty tiers: unlock level, % of each reward's coins
   excused: {},            // days Dad excused (illness, travel): 'YYYY-MM-DD' -> note. Never breaks a streak or a perfect week.
   events: [],             // seasonal events: {id, name, icon, from, to (YYYY-MM-DD), mult, weather}
   rates: [],              // weekly interest history: {from, pct} (0 = off)
@@ -629,10 +710,11 @@ function treasury(requests = [], opt = {}) {
   for (const r of CFG.rewards || []) {
     const c0 = Math.max(0, Math.round(r.coins || 0)); if (!c0 || (opt.noBadge && r.rule?.type === 'badge')) continue;
     for (const e of rewardState(r).earned) {
-      const c = Math.round(c0 * multAt(e.at) * (e.mult || 1));
+      const tr = tierAt(e.at); if (Array.isArray(r.tiers) && r.tiers.length && !r.tiers.includes(tr)) continue;   // reward limited to some tiers
+      const tm = tierCfg(tr).mult, c = Math.round(c0 * multAt(e.at) * (e.mult || 1) * tm);
       if (CFG.coinNo?.[e.key]) continue;
       if (r.approve && !CFG.coinOk?.[e.key]) { awaiting.push({ key: e.key, title: r.title, label: e.label, amount: c, at: e.at || 0 }); continue; }
-      hist.push({ kind: 'reward', amount: r.approve ? CFG.coinOk[e.key] : c, title: r.title, label: e.label + (multAt(e.at) > 1 ? ` · ×${multAt(e.at)}` : '') + ((e.mult || 1) > 1 ? ' · 🔥 hard' : ''), at: e.at || 0 });
+      hist.push({ kind: 'reward', amount: r.approve ? CFG.coinOk[e.key] : c, title: r.title, label: e.label + (multAt(e.at) > 1 ? ` · ×${multAt(e.at)}` : '') + ((e.mult || 1) > 1 ? ' · 🔥 hard' : '') + (tm !== 1 ? ` · ${tierById(tr).icon} ${Math.round(tm * 100)}%` : ''), at: e.at || 0 });
     }
   }
   for (const t of CFG.tasks || []) { const st = taskState(t); if (st.status === 'done' && t.coins > 0) hist.push({ kind: 'task', amount: Math.round(t.coins * multAt(st.doneAt)), title: `📌 ${t.title}`, label: `assignment done · ${st.total} words`, at: st.doneAt }); }
@@ -649,6 +731,13 @@ function treasury(requests = [], opt = {}) {
   for (const b of CFG.bank || []) hist.push({ kind: 'bank', amount: b.amount, title: b.amount >= 0 ? 'From Dad' : 'Taken by Dad', label: b.note || '', at: b.at });
   const pending = [];
   for (const q of requests) {
+    if (q.deal) {                                  // 🏦 a bank deal: coins go in, maybe some come out early, all come back with interest at the end
+      const D = dealState(q); if (!D) continue;
+      hist.push({ kind: 'deal', amount: -q.amount, title: `🏦 Into the bank: ${D.T.title}`, label: `${D.T.weeks} week${D.T.weeks === 1 ? '' : 's'} · ${D.rate}%`, at: q.at, id: q.id });
+      let room = D.maxEarly; for (const k of q.takes || []) { const a = Math.min(room, Math.max(0, Math.round(k.amount || 0))); if (a > 0) { room -= a; hist.push({ kind: 'deal', amount: a, title: `🏦 Taken out early: ${D.T.title}`, label: '', at: k.at, id: q.id }); } }
+      if (D.paid) hist.push({ kind: 'deal', amount: D.payout, title: `🏦 Deal done: ${D.T.title}`, label: `${fullCoins(D.left)} + ${fullCoins(D.interest)} interest (${D.rate}%)`, at: Math.max(q.collected, D.end), id: q.id });
+      continue;
+    }
     const d = CFG.wd?.[q.id];
     if (q.auto) { if (!q.cancelled) hist.push({ kind: 'ticket', amount: -q.amount, title: `🎟️ ${q.item || 'Lift ticket'}`, label: '', at: q.at, id: q.id }); continue; }
     if (d) { if (d.ok) hist.push({ kind: 'wd', amount: -d.amount, title: q.item ? `Bought: ${q.item}` : 'Withdrawn', label: '', at: d.at, id: q.id }); }
@@ -673,7 +762,8 @@ function treasury(requests = [], opt = {}) {
   }
   hist.sort((a, b) => b.at - a.at);
   const balance = hist.reduce((a, h) => a + h.amount, 0), held = pending.reduce((a, q) => a + q.amount, 0);
-  return { balance, available: balance - held, pending, awaiting, penAwait, hist };
+  const deals = requests.filter(q => q.deal).map(q => dealState(q)).filter(Boolean), inBank = deals.filter(D => !D.paid).reduce((a, D) => a + D.left, 0);
+  return { balance, available: balance - held, pending, awaiting, penAwait, hist, deals, inBank };
 }
 
 /* ---------- signed rules: only Dad's key can change them ---------- */
@@ -935,6 +1025,379 @@ function penaltyEvents(p) {
   return out;
 }
 
+/* ---------- difficulty tiers: Baby → Boy-shmoi (level 5) → Pro-Snowboarder (level 15) ---------- */
+const TIERS = [
+  { id: 'baby', icon: '🍼', name: 'Baby', note: 'Easy everyday words' },
+  { id: 'boy', icon: '🧢', name: 'Boy-shmoi', note: 'Average words' },
+  { id: 'pro', icon: '🏂', name: 'Pro-Snowboarder', note: 'Hard words' },
+];
+const TIER_IDS = TIERS.map(t => t.id);
+const tierById = id => TIERS.find(t => t.id === id) || TIERS[0];
+const tierCfg = id => {                        // pct = % of the reward's coins on this slope (older rules saved a multiplier)
+  const d = CFG_DEFAULT.tiers[id] || {}, s = (CFG.tiers || {})[id] || {};
+  const pct = s.pct != null ? +s.pct : s.mult != null ? Math.round(s.mult * 100) : (d.pct ?? 100);
+  return { unlock: s.unlock ?? d.unlock ?? 1, pct, mult: pct / 100 };
+};
+const tierOfWord = w => TIER_IDS.includes(w.tier) ? w.tier : 'baby';           // words without a level count as Baby
+const levelNow = () => Math.min(LEVELS, Math.floor(peakLearned() / (CFG.perLevel || 10)) + 1);
+const tierOpen = id => levelNow() >= tierCfg(id).unlock;                         // by his best-ever level: never locked again
+const topTier = () => [...TIER_IDS].reverse().find(tierOpen) || 'baby';
+// which tier a moment belongs to: the tier of the last session that ended by then (a tier he can't have reached counts as his top one)
+function tierAt(t) {
+  let tr = 'baby';
+  for (const x of LOG) if (x.tier && x.end <= (t || Date.now())) tr = x.tier;
+  if (!t) { const last = [...LOG].reverse().find(x => x.tier); if (last) tr = last.tier; }
+  return TIER_IDS.indexOf(tr) > TIER_IDS.indexOf(topTier()) ? topTier() : tr;
+}
+
+/* ---------- 🏦 Bank deals: Dad's offers (signed) + his deals (kept with his requests) ----------
+   offer: {id, title, text, weeks, pct (interest for the whole term), early (% he may take out before the end, 0 = none),
+           flex (Dad may change the interest of a running deal), min, animName, off, log:[{from, weeks, pct, early, flex}]}
+   deal (in REQ): {id, at, amount, deal: offerId, skew, takes:[{at, amount}], collected}
+   The terms of a deal are the offer's terms at the moment he signed (from the signed log), so they can't be faked or changed later. */
+const offerById = id => (CFG.offers || []).find(o => o.id === id);
+const offerTerms = o => ({ title: o.title || 'Deal', weeks: Math.max(1, +o.weeks || 1), pct: Math.max(0, +o.pct || 0), early: Math.max(0, Math.min(100, +o.early || 0)), flex: !!o.flex });
+function termsAt(o, t) {
+  const L = (o.log || []).slice().sort((a, b) => a.from - b.from); let x = L.length ? L[0] : null;
+  for (const e of L) if (e.from <= t) x = e;
+  return { ...offerTerms(o), ...(x ? offerTerms({ ...o, ...x }) : {}), title: o.title || 'Deal' };
+}
+function dealState(q, now = Date.now()) {
+  const o = offerById(q.deal); if (!o) return null;
+  const T = termsAt(o, q.at), end = q.at + T.weeks * 7 * DAY, maxEarly = Math.floor(q.amount * T.early / 100);
+  let taken = 0; for (const k of q.takes || []) taken = Math.min(maxEarly, taken + Math.max(0, Math.round(k.amount || 0)));
+  const left = q.amount - taken, rate = T.flex && CFG.dealRate?.[q.id] != null ? +CFG.dealRate[q.id] : T.pct, interest = Math.floor(left * rate / 100);
+  return { q, o, T, end, maxEarly, taken, canTake: maxEarly - taken, left, rate, interest, payout: left + interest, due: now >= end, paid: !!q.collected && q.collected >= end - 5 * 60000 };
+}
+
+/* =========================================================
+   B1 grammar course: 5 topics, each opening with a short recap of the A2 form it needs.
+   Item types:  C(question with ___, right answer, [options incl. the right one], ru)   choose
+                T(question with ___, answer or [accepted answers], ru)                   type the gap
+                O(sentence, ru)                                                          build the sentence from tiles
+   Rules: *word* = bold. Lines split with \n.
+   ========================================================= */
+const C = (q, a, o, ru = '') => ({ t: 'c', q, a, o, ru });
+const T = (q, a, ru = '') => ({ t: 't', q, a: [].concat(a), ru });
+const O = (a, ru = '') => ({ t: 'o', a, ru });
+const GRAMMAR = [
+{ id: 'pp', icon: '⏳', title: 'Present Perfect', ru: 'Present Perfect: опыт и связь с настоящим', extra: ['did', 'has', 'have', 'was'], units: [
+  { id: 'pp0', recap: true, title: 'Recap: the 3rd form', ruTitle: 'Повторяем: 3-я форма глагола',
+    en: 'Every verb has 3 forms: *go – went – gone*.\nThe 3rd form (past participle) is used in the Present Perfect and the Passive.\nRegular verbs: *+ed* (play – played – played).\nIrregular verbs: learn them! (Your 🔁 Irregular verbs help here.)',
+    ru: 'У каждого глагола 3 формы: *go – went – gone*.\n3-я форма (причастие) нужна для Present Perfect и пассива.\nПравильные глаголы: *+ed* (play – played – played).\nНеправильные нужно выучить (тренируй их в 🔁 Irregular verbs).',
+    ex: [['see – saw – *seen*', 'видеть'], ['eat – ate – *eaten*', 'есть'], ['work – worked – *worked*', 'работать']],
+    items: [T('go – went – ___', 'gone', 'идти, ехать'), T('see – saw – ___', 'seen', 'видеть'), C('eat – ate – ___', 'eaten', ['eaten', 'ate', 'eated'], 'есть (кушать)'), T('do – did – ___', 'done', 'делать'),
+      C('write – wrote – ___', 'written', ['written', 'wrote', 'writed'], 'писать'), T('be – was/were – ___', 'been', 'быть'), C('play – played – ___', 'played', ['played', 'plaid', 'playen'], 'играть'),
+      T('take – took – ___', 'taken', 'брать'), C('buy – bought – ___', 'bought', ['bought', 'buyed', 'boughten'], 'покупать'), T('break – broke – ___', 'broken', 'ломать')] },
+  { id: 'pp1', title: 'have / has + 3rd form', ruTitle: 'Форма: have / has + 3-я форма',
+    en: 'Present Perfect = *have / has + 3rd form*.\nI / you / we / they *have* (I\'ve) seen · he / she / it *has* (she\'s) seen.\nNegative: *haven\'t / hasn\'t* + 3rd form.\nQuestion: *Have* you seen…? *Has* she seen…?\nIt is about the result now: I have lost my keys (= I don\'t have them now).',
+    ru: 'Present Perfect = *have / has + 3-я форма*.\nI / you / we / they *have* · he / she / it *has*.\nОтрицание: *haven\'t / hasn\'t* + 3-я форма.\nВопрос: *Have* you…? *Has* she…?\nВажен результат сейчас: I have lost my keys = я потерял ключи (и их сейчас нет).',
+    ex: [['She *has finished* her homework.', 'Она сделала домашку.'], ['We *haven\'t seen* this film.', 'Мы не смотрели этот фильм.'], ['*Have* you *called* Grandma?', 'Ты позвонил бабушке?']],
+    items: [C('She ___ her homework.', 'has finished', ['has finished', 'have finished', 'finished has'], 'Она сделала домашнее задание.'), C('We ___ a new snowboard.', 'have bought', ['have bought', 'has bought', 'have buyed'], 'Мы купили новый сноуборд.'),
+      T('My dad ___ (lose) his keys.', 'has lost', 'Папа потерял ключи.'), T('They ___ (go) to the beach.', 'have gone', 'Они ушли на пляж.'), C('___ you finished the game?', 'Have', ['Have', 'Has', 'Did have'], 'Ты закончил игру?'),
+      C('He ___ seen this film.', "hasn't", ["hasn't", "haven't", "didn't"], 'Он не смотрел этот фильм.'), O('I have lost my phone.', 'Я потерял телефон.'), T('It ___ (start) to snow.', 'has started', 'Пошёл снег.'),
+      O('Has she called you?', 'Она тебе звонила?'), T('I ___ (not / eat) breakfast today.', ["haven't eaten", 'have not eaten'], 'Я сегодня не завтракал.')] },
+  { id: 'pp2', title: 'ever / never: life experience', ruTitle: 'ever / never: жизненный опыт',
+    en: 'Use the Present Perfect for experiences in your life, *without saying when*.\n*Have you ever…?* = at any time in your life.\n*never* = not one time.\nShort answers: Yes, I *have*. / No, I *haven\'t*.\nDon\'t add yesterday / last year here!',
+    ru: 'Present Perfect — для опыта в жизни, *без указания когда*.\n*Have you ever…?* = когда-нибудь в жизни.\n*never* = ни разу.\nКраткие ответы: Yes, I *have*. / No, I *haven\'t*.\nНе добавляй yesterday / last year!',
+    ex: [['Have you *ever* been to China?', 'Ты когда-нибудь был в Китае?'], ['I have *never* seen a real bear.', 'Я ни разу не видел настоящего медведя.'], ['Yes, I *have*.', 'Да, был.']],
+    items: [C('Have you ___ been to China?', 'ever', ['ever', 'never', 'yet'], 'Ты когда-нибудь был в Китае?'), C('I have ___ seen snow in Nha Trang.', 'never', ['never', 'ever', 'already'], 'Я никогда не видел снега в Нячанге.'),
+      T('She ___ (never / ride) a horse.', 'has never ridden', 'Она никогда не ездила на лошади.'), C('Have you ever eaten sushi? – Yes, I ___.', 'have', ['have', 'did', 'am'], 'Ты когда-нибудь ел суши? – Да.'),
+      C('Has he ever won a race? – No, he ___.', "hasn't", ["hasn't", "didn't", "haven't"], 'Он когда-нибудь выигрывал гонку? – Нет.'), O('Have you ever seen a panda?', 'Ты когда-нибудь видел панду?'),
+      T('I ___ (never / be) to Moscow.', 'have never been', 'Я никогда не был в Москве.'), O('My sister has never played this game.', 'Моя сестра никогда не играла в эту игру.'),
+      C('This is the best pizza I have ___ eaten!', 'ever', ['ever', 'never', 'yet'], 'Это лучшая пицца, которую я когда-либо ел!'), T('Have you ever ___ (try) snowboarding?', 'tried', 'Ты когда-нибудь пробовал сноуборд?')] },
+  { id: 'pp3', title: 'already / yet / just', ruTitle: 'already / yet / just',
+    en: '*just* = a moment ago: I have *just* eaten.\n*already* = sooner than expected: She has *already* left.\n*yet* = in questions and negatives, at the END: Have you finished *yet*? I haven\'t finished *yet*.\njust / already go between have and the 3rd form.',
+    ru: '*just* = только что: I have *just* eaten.\n*already* = уже (раньше, чем ждали): She has *already* left.\n*yet* = в вопросах и отрицаниях, В КОНЦЕ: Have you finished *yet*? (уже?) I haven\'t finished *yet*. (ещё не)\njust / already ставятся между have и 3-й формой.',
+    ex: [['The bus has *just* left.', 'Автобус только что ушёл.'], ['I have *already* done it.', 'Я уже это сделал.'], ['Have you done it *yet*?', 'Ты уже сделал?']],
+    items: [C('I have ___ finished my homework. Can I play now?', 'already', ['already', 'yet', 'ever'], 'Я уже сделал домашку. Можно поиграть?'), C('Have you done your homework ___?', 'yet', ['yet', 'already', 'just'], 'Ты уже сделал домашку?'),
+      C("He hasn't called me ___.", 'yet', ['yet', 'already', 'just'], 'Он мне ещё не позвонил.'), C('The bus has ___ left. You missed it by one minute!', 'just', ['just', 'yet', 'ever'], 'Автобус только что ушёл. Ты опоздал на минуту!'),
+      T('I ___ (just / wake) up.', 'have just woken', 'Я только что проснулся.'), O("We haven't eaten yet.", 'Мы ещё не поели.'), O('She has already left.', 'Она уже ушла.'),
+      C("Is the film good? – I don't know, I haven't seen it ___.", 'yet', ['yet', 'already', 'just'], 'Фильм хороший? – Не знаю, ещё не смотрел.'), T('They ___ (already / buy) the tickets.', 'have already bought', 'Они уже купили билеты.'),
+      C('Look! It has ___ started to snow!', 'just', ['just', 'yet', 'ever'], 'Смотри! Только что пошёл снег!')] },
+  { id: 'pp4', title: 'for / since: from then until now', ruTitle: 'for / since: с тех пор и до сейчас',
+    en: 'Started in the past and *still true now*: I have lived here for 3 years (and I still live here).\n*for* + a period: for 3 years, for two hours, for a long time.\n*since* + the starting point: since 2020, since Monday, since I was six.\nQuestion: *How long have you…?*',
+    ru: 'Началось в прошлом и *продолжается сейчас*: I have lived here for 3 years = я живу здесь 3 года (и сейчас тоже).\n*for* + срок: for 3 years, for two hours.\n*since* + точка начала: since 2020, since Monday, since I was six.\nВопрос: *How long have you…?* = Как долго ты…?',
+    ex: [['I have lived in Nha Trang *for* three years.', 'Я живу в Нячанге три года.'], ['She has known him *since* 2021.', 'Она знает его с 2021 года.'], ['*How long* have you had this phone?', 'Как давно у тебя этот телефон?']],
+    items: [C('I have lived in Nha Trang ___ three years.', 'for', ['for', 'since', 'ago'], 'Я живу в Нячанге три года.'), C('She has known him ___ 2021.', 'since', ['since', 'for', 'ago'], 'Она знает его с 2021 года.'),
+      C('We have been here ___ Monday.', 'since', ['since', 'for', 'ago'], 'Мы здесь с понедельника.'), C('He has played the guitar ___ a long time.', 'for', ['for', 'since', 'ago'], 'Он давно играет на гитаре.'),
+      T('I ___ (know) Max since I was six.', 'have known', 'Я знаю Макса с шести лет.'), C('How long ___ you had this phone?', 'have', ['have', 'did', 'are'], 'Как давно у тебя этот телефон?'),
+      T('My dad ___ (be) a surveyor for fifteen years.', 'has been', 'Папа работает геодезистом пятнадцать лет.'), O('I have had this bike since my birthday.', 'У меня этот велосипед с дня рождения.'),
+      C("They haven't seen their grandma ___ the summer.", 'since', ['since', 'for', 'ago'], 'Они не видели бабушку с лета.'), O('How long have you lived here?', 'Как долго ты здесь живёшь?')] },
+  { id: 'pp5', title: 'Present Perfect or Past Simple?', ruTitle: 'Present Perfect или Past Simple?',
+    en: '*Past Simple* = a finished time: yesterday, last week, in 2020, two days ago, When…?\n*Present Perfect* = no time, or still connected to now: ever, never, already, yet, just, for, since.\nI *have been* to China. → I *went* to China last year.\nNever: "I have seen him yesterday" ✗',
+    ru: '*Past Simple* = законченное время: yesterday, last week, in 2020, two days ago, When…?\n*Present Perfect* = время не названо или связь с настоящим: ever, never, already, yet, just, for, since.\nI *have been* to China. → I *went* to China last year.\nНельзя: "I have seen him yesterday" ✗',
+    ex: [['I *went* to China last year.', 'Я ездил в Китай в прошлом году.'], ['I *have been* to China twice.', 'Я был в Китае дважды.'], ['When *did* you arrive?', 'Когда ты приехал?']],
+    items: [C('I ___ to China last year.', 'went', ['went', 'have gone', 'have been'], 'Я ездил в Китай в прошлом году.'), C('Have you ever ___ to China?', 'been', ['been', 'went', 'go'], 'Ты когда-нибудь был в Китае?'),
+      C('She ___ her phone yesterday.', 'lost', ['lost', 'has lost', 'have lost'], 'Она вчера потеряла телефон.'), C('When ___ you arrive?', 'did', ['did', 'have', 'has'], 'Когда ты приехал?'),
+      T('Two days ago we ___ (go) to the mountains.', 'went', 'Два дня назад мы ездили в горы.'), T('I ___ (never / see) a real bear.', 'have never seen', 'Я никогда не видел настоящего медведя.'),
+      C('He ___ in Moscow since 2019.', 'has lived', ['has lived', 'lived', 'lives'], 'Он живёт в Москве с 2019 года.'), C('In 2022 we ___ to Vietnam.', 'moved', ['moved', 'have moved', 'has moved'], 'В 2022 году мы переехали во Вьетнам.'),
+      O('I saw him yesterday.', 'Я видел его вчера.'), O('Have you ever met a famous person?', 'Ты когда-нибудь встречал знаменитость?')] },
+] },
+{ id: 'cd', icon: '🔀', title: 'Conditionals', ru: 'Условные предложения (если…)', extra: ['will', 'would', 'is'], units: [
+  { id: 'cd0', recap: true, title: 'Recap: will and would', ruTitle: 'Повторяем: will и would',
+    en: '*will* + verb = real future: It *will* rain tomorrow. I\'*ll* help you. (won\'t = will not)\n*would* + verb = imagined, "-бы": I *would* buy a car (if I had money). (wouldn\'t = would not)\nYou also need the past simple: have → *had*, go → *went*, be → *was / were*.',
+    ru: '*will* + глагол = реальное будущее: It *will* rain tomorrow. (won\'t = will not)\n*would* + глагол = воображаемое, "бы": I *would* buy a car = я бы купил машину.\nЕщё нужен past simple: have → *had*, go → *went*, be → *was / were*.',
+    ex: [['I *will* call you tonight.', 'Я позвоню тебе вечером.'], ['I *would* like a hot chocolate.', 'Я бы хотел горячий шоколад.'], ['have → *had*', 'иметь → имел']],
+    items: [C('Tomorrow it ___ snow in the mountains.', 'will', ['will', 'would', 'is'], 'Завтра в горах пойдёт снег.'), C("Don't worry, I ___ help you.", 'will', ['will', 'would', 'am'], 'Не волнуйся, я тебе помогу.'),
+      C('With a million dollars I ___ buy a house by the sea.', 'would', ['would', 'will', 'am'], 'С миллионом долларов я бы купил дом у моря.'), T("I ___ be late, I promise! (not)", ["won't", 'will not'], 'Я не опоздаю, обещаю!'),
+      T('Past simple of "have": ___', 'had', 'иметь → имел'), T('Past simple of "go": ___', 'went', 'идти → шёл'), T('Past simple of "be" (I / he): ___', 'was', 'быть → был'),
+      C('I ___ love to visit Japan one day.', 'would', ['would', 'will', 'am'], 'Я бы очень хотел однажды побывать в Японии.'), O('I will call you tonight.', 'Я позвоню тебе вечером.'), O('I would like a hot chocolate.', 'Я бы хотел горячий шоколад.')] },
+  { id: 'cd1', title: 'Zero conditional: always true', ruTitle: 'Zero conditional: всегда правда',
+    en: 'Facts and rules that are *always true*.\n*If / When + present simple, present simple.*\nIf you heat ice, it *melts*.\nIf it rains, the roads *get* wet.',
+    ru: 'Факты и правила, которые *всегда верны*.\n*If / When + present simple, present simple.*\nIf you heat ice, it *melts*. = Если нагреть лёд, он тает.',
+    ex: [['If you heat ice, it *melts*.', 'Если нагреть лёд, он тает.'], ['If you *press* this button, the light turns on.', 'Если нажать кнопку, включается свет.']],
+    items: [C('If you heat ice, it ___.', 'melts', ['melts', 'will melted', 'melted'], 'Если нагреть лёд, он тает.'), C('If it ___, the roads get wet.', 'rains', ['rains', 'rained', 'will rain'], 'Если идёт дождь, дороги мокрые.'),
+      T('If you mix red and white, you ___ (get) pink.', 'get', 'Если смешать красный и белый, получится розовый.'), C('Water ___ at 100 degrees if you heat it.', 'boils', ['boils', 'boiled', 'would boil'], 'Вода кипит при 100 градусах.'),
+      T('If my dog ___ (see) a cat, it barks.', 'sees', 'Если моя собака видит кошку, она лает.'), C("If you don't eat, you ___ hungry.", 'get', ['get', 'got', 'would get'], 'Если не есть, становишься голодным.'),
+      O('If you press this button, the light turns on.', 'Если нажать эту кнопку, включается свет.'), T("Plants die if they ___ (not / get) water.", ["don't get", 'do not get'], 'Растения погибают, если не получают воду.'),
+      C('When I am tired, I ___ to bed early.', 'go', ['go', 'went', 'would go'], 'Когда я устаю, я рано ложусь спать.'), O('If you fall in the snow, you get cold.', 'Если упадёшь в снег, становится холодно.')] },
+  { id: 'cd2', title: 'First conditional: real future', ruTitle: 'First conditional: реальное будущее',
+    en: 'Something that can *really* happen in the future.\n*If + present simple, will + verb.*\nIf it *rains*, we *will stay* at home.\nNo "will" after if! ✗ If it will rain…\nYou can swap the parts: We will stay at home if it rains.',
+    ru: 'То, что *реально* может случиться в будущем.\n*If + present simple, will + глагол.*\nIf it *rains*, we *will stay* at home. = Если пойдёт дождь, мы останемся дома.\nПосле if НЕТ will! ✗ If it will rain…',
+    ex: [['If I *pass* the test, I *will get* a present.', 'Если сдам тест, получу подарок.'], ['What *will* you *do* if it *snows*?', 'Что будешь делать, если пойдёт снег?']],
+    items: [C('If it rains tomorrow, we ___ at home.', 'will stay', ['will stay', 'stay', 'would stay'], 'Если завтра будет дождь, мы останемся дома.'), C('If you ___ hard, you will pass the test.', 'study', ['study', 'will study', 'studied'], 'Если будешь стараться, сдашь тест.'),
+      T('If I see Max, I ___ (tell) him.', 'will tell', 'Если увижу Макса, скажу ему.'), T('If you ___ (not / hurry), you will miss the bus.', ["don't hurry", 'do not hurry'], 'Если не поторопишься, опоздаешь на автобус.'),
+      C('She will be angry if you ___ late.', 'are', ['are', 'will be', 'were'], 'Она рассердится, если ты опоздаешь.'), O('If I pass the test, I will get a present.', 'Если я сдам тест, я получу подарок.'),
+      T('We ___ (go) skiing if there is enough snow.', 'will go', 'Мы поедем кататься, если будет достаточно снега.'), C("If he ___ his homework, he won't play games.", "doesn't do", ["doesn't do", "won't do", "didn't"], 'Если он не сделает домашку, не будет играть.'),
+      O('What will you do if it snows?', 'Что ты будешь делать, если пойдёт снег?'), T('If you ___ (eat) all that cake, you will feel sick.', 'eat', 'Если съешь весь торт, тебе станет плохо.')] },
+  { id: 'cd3', title: 'Second conditional: imagined', ruTitle: 'Second conditional: воображаемое',
+    en: 'Something *imagined* or unlikely (not real now).\n*If + past simple, would + verb.*\nIf I *had* a million dollars, I *would buy* an island.\nWith be use *were*: If I *were* you… (was is OK when speaking).',
+    ru: 'Что-то *воображаемое*, нереальное сейчас. По-русски: "если бы…, то бы…".\n*If + past simple, would + глагол.*\nIf I *had* a million dollars, I *would buy* an island. = Если бы у меня был миллион, я бы купил остров.\nС be: If I *were* you… = На твоём месте…',
+    ex: [['If I *had* more time, I *would* practise every day.', 'Если бы у меня было больше времени, я бы занимался каждый день.'], ['If I *were* you, I *would* study more.', 'На твоём месте я бы занимался больше.']],
+    items: [C('If I had a million dollars, I ___ an island.', 'would buy', ['would buy', 'will buy', 'bought'], 'Если бы у меня был миллион, я бы купил остров.'), C('If I ___ a bird, I would fly to China.', 'were', ['were', 'am', 'will be'], 'Если бы я был птицей, я бы улетел в Китай.'),
+      T('If she ___ (have) more time, she would learn Japanese.', 'had', 'Если бы у неё было больше времени, она бы учила японский.'), T('If I lived in the mountains, I ___ (snowboard) every day.', 'would snowboard', 'Если бы я жил в горах, катался бы каждый день.'),
+      C('What would you do if you ___ a famous YouTuber?', 'were', ['were', 'are', 'will be'], 'Что бы ты делал, если бы был известным ютубером?'), O('If I were you, I would study more.', 'На твоём месте я бы занимался больше.'),
+      T('If we ___ (not / have) school, we would play all day.', ["didn't have", 'did not have'], 'Если бы не было школы, мы бы играли весь день.'), C('He ___ be so tired if he went to bed earlier.', "wouldn't", ["wouldn't", "won't", "doesn't"], 'Он бы не был таким уставшим, если бы ложился раньше.'),
+      O('If I could fly, I would visit every country.', 'Если бы я умел летать, я бы побывал в каждой стране.'), C('If dogs ___ talk, what would they say?', 'could', ['could', 'can', 'will'], 'Если бы собаки умели говорить, что бы они сказали?')] },
+  { id: 'cd4', title: 'Which conditional?', ruTitle: 'Какое условие выбрать?',
+    en: 'Ask yourself:\nAlways true? → *Zero*: present + present.\nCan really happen? → *First*: present + will.\nJust a dream? → *Second*: past + would.',
+    ru: 'Спроси себя:\nВсегда правда? → *Zero*: present + present.\nМожет реально случиться? → *First*: present + will.\nТолько мечта? → *Second*: past + would.',
+    ex: [['If you drop an egg, it *breaks*.', 'Zero'], ['If it is sunny, we *will go* to the beach.', 'First'], ['If I *had* a dog, I *would* walk it every day.', 'Second']],
+    items: [C('If you put paper in a fire, it ___.', 'burns', ['burns', 'would burn', 'burned'], 'Если положить бумагу в огонь, она горит.'), C('If it snows tomorrow, we ___ a snowman.', 'will make', ['will make', 'would make', 'made'], 'Если завтра пойдёт снег, мы слепим снеговика.'),
+      C('If I ___ a dragon, I would fly to school.', 'had', ['had', 'have', 'will have'], 'Если бы у меня был дракон, я бы летал в школу.'), C('If you ___ me, I will help you.', 'call', ['call', 'called', 'will call'], 'Если позвонишь, я помогу.'),
+      T('If I ___ (be) a teacher, I would give no homework.', ['were', 'was'], 'Если бы я был учителем, я бы не задавал домашку.'), T('If you study, you ___ (get) good marks.', ['will get', 'get'], 'Если будешь учиться, получишь хорошие оценки.'),
+      O('If I had a dog, I would walk it every day.', 'Если бы у меня была собака, я бы гулял с ней каждый день.'), O('If it is sunny, we will go to the beach.', 'Если будет солнечно, мы пойдём на пляж.'),
+      C('If you drop an egg, it ___.', 'breaks', ['breaks', 'would break', 'broke'], 'Если уронить яйцо, оно разбивается.'), C('I would be happy if Dad ___ me a new game.', 'bought', ['bought', 'buys', 'will buy'], 'Я был бы рад, если бы папа купил мне новую игру.')] },
+] },
+{ id: 'pv', icon: '🏗️', title: 'Passive Voice', ru: 'Пассивный залог (что-то делают / сделали)', extra: ['by', 'did', 'has'], units: [
+  { id: 'pv0', recap: true, title: 'Recap: be + 3rd form', ruTitle: 'Повторяем: be + 3-я форма',
+    en: 'The passive is built from *be* + 3rd form.\nbe now: *am / is / are* · be in the past: *was / were*.\n3rd forms: made, built, written, sold, found, stolen; regular verbs + ed (cleaned).',
+    ru: 'Пассив строится из *be* + 3-я форма.\nbe сейчас: *am / is / are* · в прошлом: *was / were*.\n3-и формы: made, built, written, sold, found, stolen; правильные + ed (cleaned).',
+    ex: [['They *were* at school.', 'Они были в школе.'], ['build – built – *built*', 'строить'], ['write – wrote – *written*', 'писать']],
+    items: [C('They ___ at school yesterday.', 'were', ['were', 'was', 'are'], 'Вчера они были в школе.'), C('My phone ___ new. I got it today.', 'is', ['is', 'are', 'were'], 'Мой телефон новый. Я получил его сегодня.'),
+      T('make – made – ___', 'made', 'делать'), T('build – built – ___', 'built', 'строить'), T('write – wrote – ___', 'written', 'писать'), T('sell – sold – ___', 'sold', 'продавать'),
+      C('clean – cleaned – ___', 'cleaned', ['cleaned', 'clean', 'cleant'], 'убирать'), C('The windows ___ dirty last week.', 'were', ['were', 'was', 'are'], 'На прошлой неделе окна были грязными.'), T('steal – stole – ___', 'stolen', 'красть'), T('find – found – ___', 'found', 'находить')] },
+  { id: 'pv1', title: 'Present passive: is / are + 3rd form', ruTitle: 'Пассив в настоящем: is / are + 3-я форма',
+    en: 'Use the passive when the *thing* is more important than who does it.\n*am / is / are + 3rd form.*\nEnglish *is spoken* all over the world.\nThese phones *are made* in China.',
+    ru: 'Пассив — когда важнее *предмет или действие*, а не тот, кто делает.\n*am / is / are + 3-я форма.*\nEnglish *is spoken* all over the world. = На английском говорят по всему миру.',
+    ex: [['English *is spoken* here.', 'Здесь говорят по-английски.'], ['These phones *are made* in China.', 'Эти телефоны делают в Китае.'], ['The room *is cleaned* every day.', 'Комнату убирают каждый день.']],
+    items: [C('English ___ all over the world.', 'is spoken', ['is spoken', 'speaks', 'is speak'], 'На английском говорят по всему миру.'), C('These phones ___ in China.', 'are made', ['are made', 'is made', 'make'], 'Эти телефоны делают в Китае.'),
+      T('The room ___ (clean) every day.', 'is cleaned', 'Комнату убирают каждый день.'), T('Snowboards ___ (sell) in this shop.', 'are sold', 'В этом магазине продают сноуборды.'),
+      C('Pho ___ with rice noodles.', 'is made', ['is made', 'makes', 'are made'], 'Фо готовят с рисовой лапшой.'), O('The bread is baked every morning.', 'Хлеб пекут каждое утро.'),
+      T('Football ___ (play) in almost every country.', 'is played', 'В футбол играют почти в каждой стране.'), C('The letters ___ every morning.', 'are delivered', ['are delivered', 'is delivered', 'deliver'], 'Письма доставляют каждое утро.'),
+      O('Our classroom is cleaned every evening.', 'Наш класс убирают каждый вечер.'), T('Many languages ___ (speak) in India.', 'are spoken', 'В Индии говорят на многих языках.')] },
+  { id: 'pv2', title: 'Past passive: was / were + 3rd form', ruTitle: 'Пассив в прошлом: was / were + 3-я форма',
+    en: '*was / were + 3rd form.*\nThis bridge *was built* in 2005.\nThe windows *were broken* by the storm.\nWho did it? Add *by …* (only if it matters).',
+    ru: '*was / were + 3-я форма.*\nThis bridge *was built* in 2005. = Этот мост построили в 2005.\nКто сделал — *by …* (если это важно).',
+    ex: [['The meeting *was cancelled* yesterday.', 'Встречу вчера отменили.'], ['My bike *was stolen*!', 'Мой велосипед украли!'], ['Harry Potter *was written* by J. K. Rowling.', '«Гарри Поттера» написала Дж. К. Роулинг.']],
+    items: [C('This bridge ___ in 2005.', 'was built', ['was built', 'built', 'is built'], 'Этот мост построили в 2005 году.'), C('The meeting ___ yesterday.', 'was cancelled', ['was cancelled', 'cancelled', 'is cancelled'], 'Встречу вчера отменили.'),
+      T('My bike ___ (steal) last night!', 'was stolen', 'Мой велосипед украли прошлой ночью!'), T('The windows ___ (break) by the storm.', 'were broken', 'Окна разбило бурей.'),
+      C('The pizzas ___ in ten minutes.', 'were eaten', ['were eaten', 'was eaten', 'ate'], 'Пиццы съели за десять минут.'), O('The film was made in 2010.', 'Фильм сняли в 2010 году.'),
+      T('Harry Potter ___ (write) by J. K. Rowling.', 'was written', '«Гарри Поттера» написала Дж. К. Роулинг.'), C('When ___ this castle built?', 'was', ['was', 'did', 'is'], 'Когда построили этот замок?'),
+      O('The cake was eaten by the dog!', 'Торт съела собака!'), T('The tickets ___ (sell) in one hour.', 'were sold', 'Билеты продали за час.')] },
+  { id: 'pv3', title: 'Active → passive, and "by"', ruTitle: 'Из актива в пассив, и "by"',
+    en: 'Active: Dad *cooked* dinner.\nPassive: Dinner *was cooked* by Dad.\n1. The object goes first. 2. The verb becomes be + 3rd form. 3. The doer comes after *by* (or not at all).',
+    ru: 'Актив: Dad *cooked* dinner. (Папа приготовил ужин.)\nПассив: Dinner *was cooked* by Dad. (Ужин был приготовлен папой.)\n1. Объект — в начало. 2. Глагол → be + 3-я форма. 3. Кто сделал — после *by* (или не говорим).',
+    ex: [['Tom broke the window. → The window *was broken* by Tom.', 'Окно разбил Том.'], ['People speak Vietnamese here. → Vietnamese *is spoken* here.', 'Здесь говорят по-вьетнамски.']],
+    items: [C('Tom broke the window. → The window ___ by Tom.', 'was broken', ['was broken', 'is broken', 'broke'], 'Окно разбил Том.'), C('People speak Vietnamese here. → Vietnamese ___ here.', 'is spoken', ['is spoken', 'was spoken', 'speaks'], 'Здесь говорят по-вьетнамски.'),
+      O('The dinner was cooked by my mom.', 'Ужин приготовила мама.'), T('The dog ate my homework. → My homework ___ (eat) by the dog.', 'was eaten', 'Мою домашку съела собака.'),
+      C('They clean the pool every day. → The pool ___ every day.', 'is cleaned', ['is cleaned', 'was cleaned', 'cleans'], 'Бассейн чистят каждый день.'), T('A storm destroyed the house. → The house ___ (destroy) by a storm.', 'was destroyed', 'Дом разрушила буря.'),
+      O('This picture was painted by my sister.', 'Эту картину нарисовала моя сестра.'), C('The Mona Lisa was painted ___ Leonardo da Vinci.', 'by', ['by', 'from', 'with'], 'Мону Лизу написал Леонардо да Винчи.'),
+      T('Millions of people watch this show. → This show ___ (watch) by millions of people.', 'is watched', 'Это шоу смотрят миллионы.'), C('Grandma made these cookies. → These cookies ___ by Grandma.', 'were made', ['were made', 'was made', 'made'], 'Это печенье испекла бабушка.')] },
+] },
+{ id: 'rs', icon: '💬', title: 'Reported Speech', ru: 'Косвенная речь (он сказал, что…)', extra: ['says', 'tell', 'do', 'is'], units: [
+  { id: 'rs0', recap: true, title: 'Recap: one step back in time', ruTitle: 'Повторяем: шаг назад во времени',
+    en: 'When you report what someone said, the verb usually moves *one step back*:\nam / is → *was* · are → *were*\nlike → *liked* · don\'t → *didn\'t*\nwill → *would* · can → *could*',
+    ru: 'Когда пересказываешь чужие слова, глагол обычно сдвигается *на шаг назад*:\nam / is → *was* · are → *were*\nlike → *liked* · don\'t → *didn\'t*\nwill → *would* · can → *could*\n(По-русски так не делают: "Он сказал, что занят", а по-английски: he said he *was* busy.)',
+    ex: [['is → *was*', ''], ['will → *would*', ''], ['can → *could*', '']],
+    items: [C('is → ___', 'was', ['was', 'were', 'is'], 'есть → был'), C('are → ___', 'were', ['were', 'was', 'are'], ''), C('will → ___', 'would', ['would', 'will', 'was'], ''), C('can → ___', 'could', ['could', 'can', 'would'], ''),
+      T('like → ___', 'liked', 'нравится → нравилось'), T('want → ___', 'wanted', 'хочу → хотел'), T('have (has) → ___', 'had', 'имею → имел'), T('go → ___', 'went', 'иду → шёл'),
+      C("don't → ___", "didn't", ["didn't", "doesn't", "wasn't"], ''), C('am → ___', 'was', ['was', 'were', 'am'], '')] },
+  { id: 'rs1', title: 'say or tell?', ruTitle: 'say или tell?',
+    en: '*say* something: He *said* (that) he was tired.\n*tell* SOMEONE something: He *told me* (that) he was tired.\ntell always needs a person after it: told *me*, told *her*, told *Max*.',
+    ru: '*say* — сказать что-то: He *said* (that) he was tired.\n*tell* — сказать КОМУ-ТО: He *told me* (that) he was tired.\nПосле tell всегда человек: told *me*, told *her*, told *Max*.',
+    ex: [['She *said* that she was happy.', 'Она сказала, что счастлива.'], ['He *told me* that he was late.', 'Он сказал мне, что опаздывает.']],
+    items: [C('She ___ me that she was busy.', 'told', ['told', 'said', 'says'], 'Она сказала мне, что занята.'), C('He ___ that he liked pizza.', 'said', ['said', 'told', 'tell'], 'Он сказал, что любит пиццу.'),
+      C('Max ___ his mom that he was hungry.', 'told', ['told', 'said', 'say'], 'Макс сказал маме, что голоден.'), C('They ___ they were tired.', 'said', ['said', 'told', 'tell'], 'Они сказали, что устали.'),
+      C('What did the teacher ___ to you?', 'say', ['say', 'tell', 'told'], 'Что тебе сказал учитель?'), C('Can you ___ me the time?', 'tell', ['tell', 'say', 'said'], 'Можешь сказать, который час?'),
+      O('He told me that he was late.', 'Он сказал мне, что опаздывает.'), O('She said that she was happy.', 'Она сказала, что счастлива.'),
+      T('My dad ___ (tell) me to do my homework.', 'told', 'Папа сказал мне сделать домашку.'), T('Anna ___ (say) that the film was boring.', 'said', 'Анна сказала, что фильм скучный.')] },
+  { id: 'rs2', title: 'Reported statements', ruTitle: 'Пересказ утверждений',
+    en: '"I *am* busy." → She said (that) she *was* busy.\nChange the person: I → he / she, my → his / her, we → they.\nMove the verb back: am → was, like → liked, will → would, can → could.',
+    ru: '"I *am* busy." → She said (that) she *was* busy.\nМеняй лицо: I → he / she, my → his / her, we → they.\nСдвигай глагол назад: am → was, like → liked, will → would, can → could.',
+    ex: [['"I *like* snow." → She said that she *liked* snow.', 'Она сказала, что любит снег.'], ['"I *will* call you." → He said that he *would* call me.', 'Он сказал, что позвонит мне.']],
+    items: [C('"I am tired." → He said that he ___ tired.', 'was', ['was', 'is', 'were'], 'Он сказал, что устал.'), C('"I like snow." → She said that she ___ snow.', 'liked', ['liked', 'likes', 'like'], 'Она сказала, что любит снег.'),
+      C('"I will call you." → He said that he ___ call me.', 'would', ['would', 'will', 'can'], 'Он сказал, что позвонит мне.'), C('"I can swim." → She said that she ___ swim.', 'could', ['could', 'can', 'would'], 'Она сказала, что умеет плавать.'),
+      T('"We are hungry." → They said that they ___ hungry.', 'were', 'Они сказали, что голодны.'), T('"I don\'t know." → He said that he ___ know.', ["didn't", 'did not'], 'Он сказал, что не знает.'),
+      T('"I have a cat." → She said that she ___ a cat.', 'had', 'Она сказала, что у неё есть кошка.'), O('He said that he was busy.', 'Он сказал, что занят.'),
+      T('"I live in Nha Trang." → He said that he ___ in Nha Trang.', 'lived', 'Он сказал, что живёт в Нячанге.'), C('"My brother is ill." → She told me that ___ brother was ill.', 'her', ['her', 'my', 'his'], 'Она сказала мне, что её брат болеет.')] },
+  { id: 'rs3', title: 'Time and place words', ruTitle: 'Слова времени и места',
+    en: 'When you report later, some words change too:\ntoday → *that day* · tomorrow → *the next day* · yesterday → *the day before*\nnow → *then* · here → *there* · this → *that*',
+    ru: 'При пересказе меняются и слова времени и места:\ntoday → *that day* · tomorrow → *the next day* · yesterday → *the day before*\nnow → *then* · here → *there* · this → *that*',
+    ex: [['"I am busy *tomorrow*." → She told me that she was busy *the next day*.', 'Она сказала, что занята на следующий день.'], ['"We are *here*." → They said they were *there*.', '']],
+    items: [C('tomorrow → ___', 'the next day', ['the next day', 'yesterday', 'today'], 'завтра → на следующий день'), C('yesterday → ___', 'the day before', ['the day before', 'the next day', 'that day'], 'вчера → накануне'),
+      C('here → ___', 'there', ['there', 'here', 'where'], 'здесь → там'), C('now → ___', 'then', ['then', 'now', 'than'], 'сейчас → тогда'), C('today → ___', 'that day', ['that day', 'the next day', 'today'], 'сегодня → в тот день'),
+      C('"I am busy tomorrow." → She told me that she was busy ___.', 'the next day', ['the next day', 'tomorrow', 'yesterday'], 'Она сказала, что занята на следующий день.'), C('"I like this game." → He said that he liked ___ game.', 'that', ['that', 'this', 'these'], 'Он сказал, что ему нравится та игра.'),
+      O('She said that she was busy the next day.', 'Она сказала, что занята на следующий день.'), T('"We are here." → They said that they were ___.', 'there', 'Они сказали, что они там.'), T('"I am busy now." → He said that he was busy ___.', 'then', 'Он сказал, что тогда был занят.')] },
+  { id: 'rs4', title: 'Reported questions', ruTitle: 'Пересказ вопросов',
+    en: 'Yes / no question: "Are you OK?" → She asked *if* I *was* OK.\nWh- question: "Where do you live?" → He asked *where I lived*.\nNormal word order (I was, not was I), no do / did, no question mark.',
+    ru: 'Вопрос да/нет: "Are you OK?" → She asked *if* I *was* OK. (if = ли)\nС вопросительным словом: "Where do you live?" → He asked *where I lived*.\nОбычный порядок слов (I was, а не was I), без do / did, без знака вопроса.',
+    ex: [['"Are you hungry?" → Mom asked *if I was* hungry.', 'Мама спросила, голоден ли я.'], ['"Where do you live?" → He asked *where I lived*.', 'Он спросил, где я живу.']],
+    items: [C('"Are you hungry?" → Mom asked ___ I was hungry.', 'if', ['if', 'that', 'what'], 'Мама спросила, голоден ли я.'), C('"Where do you live?" → He asked where I ___.', 'lived', ['lived', 'do live', 'live'], 'Он спросил, где я живу.'),
+      C('"Can you swim?" → She asked if I ___ swim.', 'could', ['could', 'can', 'did'], 'Она спросила, умею ли я плавать.'), C('"What is your name?" → He asked what my name ___.', 'was', ['was', 'is', 'were'], 'Он спросил, как меня зовут.'),
+      T('"Do you like pizza?" → She asked if I ___ pizza.', 'liked', 'Она спросила, люблю ли я пиццу.'), O('He asked me where I lived.', 'Он спросил меня, где я живу.'), O('She asked if I was tired.', 'Она спросила, устал ли я.'),
+      C('Which one is correct? ___', 'He asked where I was.', ['He asked where I was.', 'He asked where was I.', 'He asked where I am?'], 'Он спросил, где я.'),
+      T('"Is it cold?" → He asked if it ___ cold.', 'was', 'Он спросил, холодно ли.'), T('"Will you come?" → She asked if I ___ come.', 'would', 'Она спросила, приду ли я.')] },
+] },
+{ id: 'cx', icon: '🧩', title: 'Past tenses together', ru: 'Прошедшие времена вместе', extra: ['did', 'is', 'use'], units: [
+  { id: 'cx0', recap: true, title: 'Recap: was / were + -ing', ruTitle: 'Повторяем: was / were + -ing',
+    en: 'Past Continuous = *was / were + verb-ing*: I *was sleeping*, they *were playing*.\nIt means: in the middle of an action at a moment in the past.\nSpelling: run → *running*, swim → *swimming*, make → *making*, ride → *riding*.',
+    ru: 'Past Continuous = *was / were + глагол-ing*: I *was sleeping* = я спал (в тот момент).\nДействие в процессе в определённый момент прошлого.\nПравописание: run → *running*, swim → *swimming*, make → *making*.',
+    ex: [['I *was watching* TV at 8 o\'clock.', 'В 8 часов я смотрел телевизор.'], ['They *were playing* football.', 'Они играли в футбол.']],
+    items: [C("I ___ watching TV at 8 o'clock.", 'was', ['was', 'were', 'am'], 'В 8 часов я смотрел телевизор.'), C('They ___ playing football.', 'were', ['were', 'was', 'is'], 'Они играли в футбол.'),
+      T('run + ing → ___', 'running', 'бежать'), T('swim + ing → ___', 'swimming', 'плавать'), T('make + ing → ___', 'making', 'делать'), T('ride + ing → ___', 'riding', 'кататься'),
+      C('We ___ sleeping when you called.', 'were', ['were', 'was', 'are'], 'Мы спали, когда ты позвонил.'), T('She ___ (read) a book at 9 pm.', 'was reading', 'В 9 вечера она читала книгу.'),
+      O('I was playing a game.', 'Я играл в игру (в тот момент).'), T('The children ___ (laugh).', 'were laughing', 'Дети смеялись.')] },
+  { id: 'cx1', title: 'was doing … when … did', ruTitle: 'Длинное действие + короткое',
+    en: 'A long background action (*was / were + -ing*) is interrupted by a short action (*past simple*).\nI *was walking* home when it *started* to rain.\n*While* + the long action: *While* I *was sleeping*, the phone *rang*.',
+    ru: 'Длинное фоновое действие (*was / were + -ing*) прерывает короткое (*past simple*).\nI *was walking* home when it *started* to rain. = Я шёл домой, когда начался дождь.\n*While* (пока) + длинное действие: *While* I *was sleeping*, the phone *rang*.',
+    ex: [['I *was walking* home when it *started* to rain.', 'Я шёл домой, когда начался дождь.'], ['While I *was sleeping*, the cat *ate* my sandwich.', 'Пока я спал, кот съел мой бутерброд.']],
+    items: [C('I was walking home when it ___ to rain.', 'started', ['started', 'was starting', 'starts'], 'Я шёл домой, когда начался дождь.'), C('While we ___ dinner, the lights went out.', 'were having', ['were having', 'had', 'have'], 'Пока мы ужинали, погас свет.'),
+      T('She ___ (sleep) when the phone rang.', 'was sleeping', 'Она спала, когда зазвонил телефон.'), T('When I arrived, they ___ (play) cards.', 'were playing', 'Когда я пришёл, они играли в карты.'),
+      C('He fell while he ___.', 'was snowboarding', ['was snowboarding', 'snowboarded', 'snowboards'], 'Он упал, когда катался на сноуборде.'), O('I was walking home when it started to rain.', 'Я шёл домой, когда начался дождь.'),
+      T('I ___ (see) a dolphin while I was swimming.', 'saw', 'Я увидел дельфина, когда плавал.'), C('What ___ you doing at 10 last night?', 'were', ['were', 'was', 'did'], 'Что ты делал вчера в 10 вечера?'),
+      O('While I was sleeping, the cat ate my sandwich.', 'Пока я спал, кот съел мой бутерброд.'), C('When the teacher ___ in, we were talking.', 'came', ['came', 'was coming', 'comes'], 'Когда вошёл учитель, мы разговаривали.')] },
+  { id: 'cx2', title: 'used to: past habits', ruTitle: 'used to: раньше (а теперь нет)',
+    en: '*used to + verb* = true or done often in the past, but *not now*.\nI *used to* be afraid of the dark (now I\'m not).\nNegative: *didn\'t use to*. Question: *Did* you *use to*…?',
+    ru: '*used to + глагол* = раньше было или часто делалось, а *теперь нет*.\nI *used to* be afraid of the dark = Раньше я боялся темноты.\nОтрицание: *didn\'t use to*. Вопрос: *Did* you *use to*…?',
+    ex: [['I *used to* be nervous about speaking English.', 'Раньше я стеснялся говорить по-английски.'], ['He *didn\'t use to* like vegetables.', 'Раньше он не любил овощи.']],
+    items: [C('I ___ be afraid of dogs, but now I love them.', 'used to', ['used to', 'use to', 'was used'], 'Раньше я боялся собак, а теперь люблю их.'), C("We didn't ___ have a car.", 'use to', ['use to', 'used to', 'using'], 'Раньше у нас не было машины.'),
+      C('___ you use to play with LEGO?', 'Did', ['Did', 'Do', 'Were'], 'Ты раньше играл в LEGO?'), T('My dad ___ live by the Black Sea.', 'used to', 'Папа раньше жил у Чёрного моря.'),
+      O('I used to be nervous about speaking English.', 'Раньше я стеснялся говорить по-английски.'), T('She ___ have long hair, but now it is short.', 'used to', 'Раньше у неё были длинные волосы, а теперь короткие.'),
+      O("He didn't use to like vegetables.", 'Раньше он не любил овощи.'), C('When I was five, I ___ to bed at 8 pm.', 'used to go', ['used to go', 'use to go', 'used to going'], 'Когда мне было пять, я ложился спать в 8.'),
+      O('Did you use to live in Russia?', 'Ты раньше жил в России?'), T('There ___ be a shop here, but now it is a café.', 'used to', 'Раньше здесь был магазин, а теперь кафе.')] },
+  { id: 'cx3', title: 'Past Perfect: had + 3rd form', ruTitle: 'Past Perfect: had + 3-я форма',
+    en: '*had + 3rd form* = the action that happened *first*, before another past action.\nWhen I arrived at the station, the train *had* already *left*.\n(First the train left, then I arrived.)',
+    ru: '*had + 3-я форма* = то, что случилось *раньше* другого действия в прошлом.\nWhen I arrived at the station, the train *had* already *left*. = Когда я приехал, поезд уже ушёл.\n(Сначала ушёл поезд, потом приехал я.)',
+    ex: [['When I arrived, the train *had* already *left*.', 'Когда я приехал, поезд уже ушёл.'], ['I *had finished* my homework before Dad came home.', 'Я сделал домашку до прихода папы.']],
+    items: [C('When I arrived, the train ___ already left.', 'had', ['had', 'has', 'was'], 'Когда я приехал, поезд уже ушёл.'), C('She was happy because she ___ the test.', 'had passed', ['had passed', 'has passed', 'passes'], 'Она была рада, потому что сдала тест.'),
+      T('When we got to the cinema, the film ___ (start).', ['had started', 'had already started'], 'Когда мы пришли в кино, фильм уже начался.'), T('I ___ (never / see) snow before I went to Russia.', 'had never seen', 'До поездки в Россию я никогда не видел снега.'),
+      O('When I arrived, the train had already left.', 'Когда я приехал, поезд уже ушёл.'), C("He couldn't play because he ___ his snowboard at home.", 'had left', ['had left', 'has left', 'leaves'], 'Он не мог кататься, потому что оставил сноуборд дома.'),
+      T('After she ___ (finish) her homework, she went out.', 'had finished', 'Сделав домашку, она пошла гулять.'), O('I had finished my homework before Dad came home.', 'Я сделал домашку до прихода папы.'),
+      C('"When Mom came home, I had cleaned my room." What happened first? ___', 'I cleaned my room', ['I cleaned my room', 'Mom came home'], 'Что случилось раньше?'), T('They were tired because they ___ (walk) all day.', 'had walked', 'Они устали, потому что шли весь день.')] },
+] },
+];
+const G_UNITS = GRAMMAR.flatMap((tp, ti) => tp.units.map((u, ui) => ({ ...u, topic: tp, ti, ui, items: u.items.map((it, k) => ({ ...it, id: `${u.id}.${k}`, unit: u.id })) })));
+const gUnitIx = id => G_UNITS.findIndex(u => u.id === id);
+const gramCfg = () => ({ on: true, perSession: 4, min: 2, pass: 80, open: '', ...(CFG.grammar || {}) });
+
+/* =========================================================
+   Help notes: a short "what is this?" under every panel of Dad's desk.
+   Matched by the start of each panel's heading. The "Notes" button at the top turns them on/off.
+   ========================================================= */
+const TAB_HELP = {
+  overview: 'Today at a glance: did he do his sessions, what is waiting for you (money to pay, requests to approve), and anything that looks like cheating.',
+  sessions: 'Every session his phone has sent, newest first. Red flags mean something looked wrong (clock changed, left the app, guessing too fast).',
+  charts: 'How he is doing over the last weeks, plus the printable monthly report.',
+  words: 'Every word and verb he has, how well he knows each one, and which ones trip him up. Words themselves are added in Studio, not here.',
+  rules: 'How the app behaves on his phone: when he must train, how hard it is, which words he gets. Nothing changes on his phone until you press "Save & send to his phone".',
+  rewards: 'Everything about coins: his treasury, penalties, seasonal events, and the reward cards. Each card says what he must do and what he gets. Press Save to send changes.',
+  setup: 'One-time setup: the GitHub connection, your signing key, his phone link and a health check. You rarely need this tab after the first day.',
+};
+const HELP = [
+  ['📘 Grammar · B1 course in', 'The grammar course inside his normal sessions. Every few cards he gets a grammar question from his current unit (and some review). A new unit begins with a rule card he can read in English or Russian. He passes a unit with the pass mark over his last 10 answers; then the next opens.'],
+  ['His phone', 'When his phone last sent its data and whether it already has your newest rules. If it says "old rules", he just needs to open the app with internet.'],
+  ['Today', 'Each box is one of today\'s sessions: ✅ done, ❌ missed, 🤒 excused (you let him off). Times are his phone\'s time.'],
+  ['📘 Grammar · B1 course', 'Where he is in the grammar course: the unit now, how well he does it, and the questions he misses most. Each small square is a unit: green = passed, gold = now.'],
+  ['🔁 Irregular verbs', 'The separate verb practice (the "Verbs" button in his app). It has its own score and never counts as a word session.'],
+  ['To pay', 'Real-life rewards he has earned (cinema, fishing…). Tick them off when you have given them to him.'],
+  ['Honesty', 'Warning signs from the last 7 days: answers that timed out, leaving the app during a session, answering too fast to have read the word.'],
+  ['Sessions (', 'One line per session. "Counted" means it met your rules and counts for the day and for rewards.'],
+  ['Memory', 'How many words are fresh, due for review, or overdue. Overdue = he is starting to forget them.'],
+  ['Trouble words', 'The words he gets wrong most. The app shows these to him more often by itself.'],
+  ['What trips him up', 'Which kind of question he fails most (choose from 6, typing, listening, building a sentence).'],
+  ['Items (', 'All his words and verbs, the most-missed first. Words are added and edited in Studio.'],
+  ['Schedule', 'The time windows for his daily sessions. He must START each session inside its window. Missing one can trigger the "Missed a session" penalty.'],
+  ['Difficulty levels', 'The three slopes. He starts on 🍼 Baby; the others open when he reaches the level you set. "Pays %" = how much of each reward\'s coins he gets on that slope: 100% = the amount written on the reward card.'],
+  ['What counts', 'What a session must contain to count: length, how many correct answers, how many correct tests before a word counts as learned. The grey text under each line says what that line does.'],
+  ['⛷️ Black Run', 'A weekly exam on words he already learned. All typed, one try each. Pay coins for it with a reward card set to "Black Run passed".'],
+  ['🚨 Spot checks · ', 'A surprise check that is live now or recent: did he do it in time, and his score.'],
+  ['🚨 Spot checks', 'Surprise checks at random times inside his session hours, to make sure learned words stay learned. 0 per week = only when you press "Spot check now".'],
+  ['Time limits', 'How many seconds he gets per answer for each kind of question. "Timers learn his pace" (above) can shorten them as he gets faster.'],
+  ['Weather', 'The snow on HIS screen. Pick a preset or fine-tune with the sliders. The preview shows what he will see (faster, so you can see changes).'],
+  ['Earned · real-life', 'Real-life rewards he has earned. Mark them as given once he has them.'],
+  ['📌 Assignments', 'Pick words he must learn by a date. They come first in his sessions until the date.'],
+  ['Sessions that counted', 'How many sessions counted each week. Your target is shown as a line.'],
+  ['Answers correct', 'Share of correct answers each week. Rising = he is learning; falling = the words got harder or he is rushing.'],
+  ['Words learned', 'Running total of learned words. Levels and slopes unlock from this.'],
+  ['Treasury balance', 'His coin balance at the end of each week.'],
+  ['Monthly report', 'A one-page summary of a month to print or save as PDF.'],
+  ['🏦 Bank deals', 'Your bank offers. He puts coins in for a fixed number of weeks and gets them back with interest at the end. Per offer you set: how long it is locked, the interest, how much (%) he may take out early (0 = nothing), and whether you may change the interest of a running deal. "His deals now" shows what he has in the bank.'],
+  ['His deals now', 'His running deals. Where you allowed it, you can change the interest of a deal here.'],
+  ['⚠️ Penalties', 'Coins taken away. Automatic ones (missed session, failed exam…) happen by themselves; "By hand" ones (teeth, dishes) happen when you press "Fine now". He sees a pop-up with the animation. "Needs my approval" = waits for you to Apply or Forgive.'],
+  ['Recent penalties', 'The last fines. "Forgive" gives the coins back.'],
+  ['Seasonal events', 'Special weeks (Christmas, birthday…) when every reward pays × N coins and his snow can change. He sees a banner on his home screen.'],
+  ['His badges', 'Badges he has collected in the app. To pay coins for each new one, add a reward card with the rule "Every new badge".'],
+  ['His treasury', 'His game coins: what he has, what is reserved for requests, and the history. Coins come from reward cards, bank deals and your gifts; they go to penalties, the shop, withdrawals and into bank deals.'],
+  ['Shop', 'Things he can buy with coins in his app. When he buys, you get a request to approve.'],
+  ['Withdrawal request', 'He wants to turn coins into something real. Approve or decline.'],
+  ['1 · Connect', 'Your GitHub name and token, so this page can read his data and save your rules. Done once per device.'],
+  ['2 · Signing key', 'Proves to his phone that the rules came from you, so he cannot fake them. Back it up: without it, his phone stops accepting new rules.'],
+  ['Token expiry', 'Enter when your GitHub tokens expire, and this page reminds you before they do.'],
+  ['🩺 Health check', 'Tests every part (website, token, key, his phone) and says how to fix what is broken.'],
+  ['3 · Link his phone', 'Makes the one-time link that sets up his app. Open it on HIS phone only.'],
+];
+const RW_HELP = `<div class="panel about-card"><div class="kicker">🎁 Reward cards · how one card works</div><div class="about-grid">
+  <span><b>Title</b> what he sees, e.g. "Perfect week".</span><span><b>Second line</b> the real-life prize (cinema, fishing). Leave empty for coins only.</span>
+  <span><b>Rule menu</b> what he must do to earn it. Some rules need a number (e.g. 7 extra sessions).</span><span><b>Counts on</b> which slopes this reward works on. Untick 🍼 to make it a bigger-slope-only reward.</span>
+  <span><b>🪙 Coins</b> paid each time he earns it, then × the slope's % (Rules → Difficulty levels).</span><span><b>Needs my approval</b> the coins wait until you press Approve.</span>
+  <span><b>Animation menu</b> his pop-up picture, from your set in Studio. A file named like the reward (perfect_week.gif) is picked by itself.</span><span><b>Upload</b> a file just for this one card (instead of the set).</span>
+</div></div>`;
+const helpOn = () => { try { return localStorage.getItem('ws-help') !== '0'; } catch { return true; } };
+function addHelp() {
+  const main = $('#main'); if (!main) return;
+  document.body.classList.toggle('no-help', !helpOn());
+  if (!helpOn()) return;
+  if (TAB_HELP[tab] && !main.querySelector('.tab-about')) main.insertAdjacentHTML('afterbegin', `<div class="tab-about"><span class="ti">ⓘ</span><span>${TAB_HELP[tab]}</span></div>`);
+  if (tab === 'rewards') { const first = main.querySelector('.rw')?.closest('.panel'); if (first && !main.querySelector('.about-card')) first.insertAdjacentHTML('beforebegin', RW_HELP); }
+  main.querySelectorAll('.kicker').forEach(k => {
+    if (k.closest('.about-card,.report') || k.nextElementSibling?.classList.contains('about')) return;
+    const txt = k.textContent.trim(), h = HELP.find(([key]) => txt.startsWith(key));
+    if (h) k.insertAdjacentHTML('afterend', `<div class="about">${h[1]}</div>`);
+  });
+}
+
+/* ---------- Christmas dressing: lights, falling snow, a snowy hill with trees ---------- */
+let XMAS_SNOW = null;
+function xmasDecor() {
+  const top = $('.top'); if (top && !$('.xm-lights')) top.insertAdjacentHTML('afterend', `<div class="lights xm-lights">${'<i></i>'.repeat(22)}</div>`);
+  if (!$('#xm-cv')) {
+    document.body.insertAdjacentHTML('afterbegin', `<canvas id="xm-cv" aria-hidden="true"></canvas><div class="xm-hill" aria-hidden="true"><svg viewBox="0 0 1200 160" preserveAspectRatio="none"><path d="M0 110 Q150 60 320 95 T640 90 T960 70 T1200 95 V160 H0Z" fill="rgba(235,244,255,.07)"/><path d="M0 130 Q200 95 420 122 T820 115 T1200 125 V160 H0Z" fill="rgba(235,244,255,.11)"/></svg>
+      <div class="xm-trees"><span style="left:4%;font-size:46px">🌲</span><span style="left:9%;font-size:30px">🌲</span><span style="right:6%;font-size:52px">🎄</span><span style="right:12%;font-size:28px">🌲</span><span style="right:16%;font-size:22px">⛄</span></div></div>`);
+    try { XMAS_SNOW = makeSnow($('#xm-cv'), () => ({ mode: 'fixed', level: 22, wind: 18, gusts: 20, size: 90, speed: 70, haze: false }), { cap: 140, density: .7 }); } catch {}
+  }
+  const h1 = $('.top h1'); if (h1 && !h1.dataset.xm) { h1.dataset.xm = 1; h1.innerHTML = `<span class="xm-hat">🎅</span>Dad's desk <span class="xm-tree">🎄</span>`; }
+  const k = $('.top .kicker'); if (k && !k.dataset.xm) { k.dataset.xm = 1; k.innerHTML = 'Word Shredder<span class="hide-sm"> · Merry Christmas</span>'; }
+  const r = $('[data-act="reload"]'); if (r && !$('[data-act="helptoggle"]')) r.insertAdjacentHTML('beforebegin', `<button class="btn" data-act="helptoggle" title="Show or hide the explanations under each panel">ⓘ<span class="hide-sm"> Notes</span></button>`);
+  $('[data-act="helptoggle"]')?.classList.toggle('gold', helpOn());
+}
+document.addEventListener('click', e => {
+  if (!e.target.closest('[data-act="helptoggle"]')) return;
+  try { localStorage.setItem('ws-help', helpOn() ? '0' : '1'); } catch {}
+  const y = scrollY; render(); scrollTo(0, y);
+}, true);
+
 /* =========================================================
    Word Shredder — Dad's desk (admin page)
    Reads his log from the private data repo; writes the signed rules.
@@ -991,7 +1454,7 @@ async function loadAll() {
     for (const e of Array.isArray(dir) ? dir : []) if (/^sessions-\d{4}-\d{2}\.json$/.test(e.name)) { const t = await gh.text('log/' + e.name); try { LOG.push(...JSON.parse(t.text)); } catch {} }
     LOG.sort((a, b) => a.start - b.start);
     const st = await gh.text('log/state.json').catch(() => null); STATE = null; if (st) try { STATE = JSON.parse(st.text); } catch {}
-    busy = ''; dirty = false; setTimeout(popRequests, 300); checkIntegrity();
+    busy = ''; dirty = false; setTimeout(popRequests, 300); checkIntegrity(); loadAnims();
   } catch (e) { busy = ''; toast(e.message, 7000); if (/Token|repo/.test(e.message)) tab = 'setup'; }
   render();
 }
@@ -1021,7 +1484,7 @@ function render() {
   $('#busy').textContent = busy; $('#busy').classList.toggle('hidden', !busy);
   if (!A && tab !== 'setup') tab = 'setup';
   $('#main').innerHTML = ({ overview: vOverview, sessions: vSessions, charts: vCharts, words: vWords, rules: vRules, rewards: vRewards, setup: vSetup })[tab]();
-  mountPreview();
+  mountPreview(); addHelp(); xmasDecor();
 }
 const slotRow = d => dayStatus(d).map((s, i) => `<div class="slot ${s}"><b>${s === 'done' ? '✅' : s === 'missed' ? '❌' : s === 'excused' ? '🤒' : CFG.slots[i] ? slotIcon(CFG.slots[i]) : '·'}</b>${CFG.slots[i] ? slotName(CFG.slots[i]) : 'Slot ' + (i + 1)}<small>${CFG.slots[i] ? CFG.slots[i].from + '–' + CFG.slots[i].to : ''}</small></div>`).join('');
 function toPay() { return CFG.rewards.filter(r => (r.text || '').trim()).flatMap(r => rewardState(r).earned.map(e => ({ ...e, r }))); }   // real-life rewards; coins-only ones go to the treasury
@@ -1064,11 +1527,12 @@ function vOverview() {
       <div class="kicker" style="margin-top:14px">Today (${today}) · his time ${String(clock().getHours()).padStart(2, '0')}:${String(clock().getMinutes()).padStart(2, '0')}</div><div class="slots">${slotRow(today)}</div>
       <div class="wk">${wk.map((d, i) => `<div class="d ${d === today ? 'today' : ''}">${names[i]}<div class="dots">${dayStatus(d).map(s => `<i class="${cls[s]}"></i>`).join('')}</div>${extrasOn(d) ? `<div style="color:var(--gold2);font-weight:800;margin-top:2px">+${extrasOn(d)}</div>` : ''}${d <= today && !perfectDay(d) ? `<button class="exc ${excused(d) ? 'on' : ''}" data-excuse="${d}" title="${excused(d) ? esc(CFG.excused[d]) + ' · tap to undo' : 'Excuse this day (illness, travel)'}">${excused(d) ? '🤒' : 'excuse'}</button>` : ''}</div>`).join('')}</div>
       ${Object.keys(CFG.excused || {}).length ? `<div class="hint" style="margin-top:8px">Excused: ${Object.entries(CFG.excused).sort().slice(-5).map(([d, n]) => `${d.slice(8)}.${d.slice(5, 7)} (${esc(n)})`).join(' · ')}</div>` : ''}</div>
-    <div class="stats four"><div class="stat"><b>${streakDays()}</b><span>perfect days in a row</span></div><div class="stat"><b>${STATE?.learned ?? '–'}</b><span>words learned</span></div>
+    <div class="stats four"><div class="stat"><b>${streakDays()}</b><span>perfect days in a row</span></div><div class="stat"><b>${STATE?.learned ?? '–'}</b><span>words learned${STATE?.tier ? ` · on ${tierById(STATE.tier).icon} ${esc(tierById(STATE.tier).name)}` : ''}</span></div>
       <div class="stat"><b>${STATE ? STATE.items.filter(i => !i.verb && i.seen && !i.learned).length : '–'}</b><span>words in progress</span></div><div class="stat"><b>${lvl}</b><span>level · ${esc(DEFAULT_LEVEL_NAMES[lvl - 1])}</span></div></div>
     <div class="panel"><div class="kicker">🔁 Irregular verbs · separate practice, own score</div>
       <div class="stats four" style="margin:10px 0 0"><div class="stat"><b>${STATE?.verbs ?? '–'}${STATE?.verbTotal ? ' / ' + STATE.verbTotal : ''}</b><span>verbs learned</span></div><div class="stat"><b>${STATE ? STATE.items.filter(i => i.verb && i.seen && !i.learned).length : '–'}</b><span>verbs in progress</span></div>
         <div class="stat"><b>${v7.filter(x => !x.quit).length}${v7.filter(x => x.quit).length ? ` <small class="hint">(+${v7.filter(x => x.quit).length} quit)</small>` : ''}</b><span>verb practices · last 7 days</span></div><div class="stat"><b>${v7.reduce((a, x) => a + x.cards, 0) ? Math.round(v7.reduce((a, x) => a + x.correct, 0) / v7.reduce((a, x) => a + x.cards, 0) * 100) + '%' : '–'}</b><span>verb answers correct</span></div></div></div>
+    ${vGrammar()}
     ${vSpots()}
     ${vTreasury(false)}
     ${(() => { const bad = LOG.filter(x => INTEG[x.id]?.bad), late = LOG.filter(x => !INTEG[x.id]?.bad && INTEG[x.id]?.late > 6 * 3600000); return bad.length || late.length ? `<div class="panel alert"><b>🚩 Session log check</b><div class="hint">${bad.length ? `${bad.length} session(s) claim a time <b>after</b> they were uploaded to GitHub, which is impossible unless the time was faked. ` : ''}${late.length ? `${late.length} session(s) reached GitHub more than 6 hours after they ended (offline, or added later). ` : ''}See <b>Sessions</b> for which ones.</div></div>` : ''; })()}
@@ -1084,7 +1548,7 @@ function vSessions() {
   return `<div class="panel"><div class="kicker">Sessions (${LOG.length}) · times are his local time</div>${rows.length ? `<div class="tbl"><table><thead><tr><th>Day</th><th>Time</th><th>Result</th><th>Correct</th><th>Flags</th></tr></thead><tbody>
     ${rows.map(x => `<tr><td>${x.day.slice(5)}</td><td>${fmtT(x.start)}–${fmtT(x.end)}</td>
       <td>${x.kind === 'spot' ? `<span class="pill ${x.passed ? 'ok' : 'no'}">🚨 spot ${x.score}%</span>` : x.kind === 'exam' ? `<span class="pill ${x.passed ? 'ok' : 'no'}">⛷️ Black Run ${x.score}%</span>` : x.kind === 'fix' ? `<span class="pill verb">🎯 mistakes${x.quit ? ' · quit' : ''}</span>` : x.kind === 'verbs' ? (x.quit ? '<span class="pill no">verbs · quit</span>' : '<span class="pill verb">🔁 verbs</span>') : x.ok ? (x.slot >= 0 ? `<span class="pill ok">slot ${x.slot + 1}</span>` : '<span class="pill wait">extra</span>') : x.quit ? '<span class="pill no">quit</span>' : '<span class="pill no">not counted</span>'}</td>
-      <td>${x.hard ? '🔥 ' : ''}${x.correct} / ${x.cards}${x.need ? ` <span class="hint">(needs ${x.need})</span>` : ''}</td><td class="${flags(x) ? 'warnc' : 'hint'}">${flags(x) || '—'}</td></tr>`).join('')}</tbody></table></div>` : '<div class="hint">No sessions yet.</div>'}</div>`;
+      <td>${x.tier ? tierById(x.tier).icon + ' ' : ''}${x.hard ? '🔥 ' : ''}${x.correct} / ${x.cards}${x.need ? ` <span class="hint">(needs ${x.need})</span>` : ''}</td><td class="${flags(x) ? 'warnc' : 'hint'}">${flags(x) || '—'}</td></tr>`).join('')}</tbody></table></div>` : '<div class="hint">No sessions yet.</div>'}</div>`;
 }
 function vWords() {
   if (!STATE) return '<div class="panel"><div class="hint">No data yet.</div></div>';
@@ -1109,6 +1573,12 @@ function vRules() {
   return `<div class="panel"><div class="kicker">Schedule · every day, no exceptions</div>
       ${CFG.slots.map((s, i) => `<div class="set-row"><span>Session ${i + 1}<div class="hint">He must start it inside this time window</div></span><span class="times"><input type="time" data-slot="${i}.from" value="${s.from}"> – <input type="time" data-slot="${i}.to" value="${s.to}">${CFG.slots.length > 1 ? `<button class="btn x" data-delslot="${i}" title="Remove">✕</button>` : ''}</span></div>`).join('')}
       ${CFG.slots.length < 4 ? '<button class="btn" data-act="addslot" style="margin-top:10px">+ Add a session</button>' : ''}</div>
+    <div class="panel"><div class="kicker">Difficulty levels · which words he gets, and how much they pay</div>
+      ${TIERS.map(t => { const c = tierCfg(t.id); return `<div class="set-row tier-row"><span>${t.icon} <b>${esc(t.name)}</b><div class="hint">${esc(t.note)} · ${(STATE?.items || []).filter(i => !i.verb && (i.tier || 'baby') === t.id).length} words${tierOpen(t.id) ? ' · <b style="color:var(--mint,#6fe3a5)">open</b>' : ''}</div></span>
+        <span class="times">${t.id === 'baby' ? '<span class="hint">from the start</span>' : `<span class="hint">opens at level</span><input type="number" min="1" max="15" data-tier="${t.id}.unlock" value="${c.unlock}" style="width:70px">`}<span class="hint">pays</span><input type="number" min="0" max="1000" step="5" data-tier="${t.id}.pct" value="${c.pct}" style="width:80px"><span class="hint">% of coins</span></span></div>`; }).join('')}
+      <div class="hint" style="margin-top:8px">He chooses his slope on his home screen once it opens. New words come from his slope; learned words keep coming back for review. Coins: every reward pays this % of the coins you wrote on it, by the slope he was on in that session. 100% = exactly the written amount, 50% = half, 150% = one and a half. Levels go by "Learned items per level" below: with 10, level 5 needs 40 learned words and level 15 needs 140 (of the 200).</div>
+      ${(() => { const n = (STATE?.items || []).filter(i => !i.verb).length, need = 14 * (CFG.perLevel || 10); return n && need > n ? `<div class="hint" style="margin-top:6px;color:var(--gold2)">⚠️ Level 15 needs ${need} learned words, but he has only ${n}. Set "Learned items per level" to ${Math.max(1, Math.floor(n / 14))} or less.</div>` : ''; })()}</div>
+    ${vGramRules()}
     <div class="panel"><div class="kicker">What counts</div>
       <div class="set-row"><span>His name<div class="hint">Shown on the home screen</div></span><input type="text" data-str="name" value="${esc(CFG.name)}"></div>
       ${num('minutes', 'Session length (minutes)', 'The timer he has to finish', 3, 45)}
@@ -1170,15 +1640,16 @@ function mountPreview() {
 const setWx = patch => { CFG.weather = { ...weatherOf(CFG.weather), ...patch }; dirty = true; $('#savebar').classList.remove('hidden'); };
 function vRewards() {
   const cards = CFG.rewards.map((r, i) => { const s = rewardState(r), rt = RULE_TYPES[r.rule.type] || {};
-    return `<div class="panel"><div class="rw"><div class="anim r11">${r.animURL ? (/\.(mp4|webm|mov)$/i.test(r.anim) ? `<div class="media" style="width:100%;height:100%"><video src="${r.animURL}" autoplay muted loop playsinline></video></div>` : `<div class="media" style="width:100%;height:100%"><img src="${r.animURL}"></div>`) : r.anim ? '<div class="ph"><b>animation set ✓</b></div>' : '<div class="ph"><b>no animation</b><span>1:1</span></div>'}</div>
+    return `<div class="panel"><div class="rw"><div class="anim r11">${r.animName ? animPreview(r.animName) : r.animURL ? (/\.(mp4|webm|mov)$/i.test(r.anim) ? `<div class="media" style="width:100%;height:100%"><video src="${r.animURL}" autoplay muted loop playsinline></video></div>` : `<div class="media" style="width:100%;height:100%"><img src="${r.animURL}"></div>`) : r.anim ? '<div class="ph"><b>own file ✓</b><span>uploaded here</span></div>' : '<div class="ph"><b>no animation</b><span>1:1</span></div>'}</div>
       <div class="tx" style="flex:1"><input type="text" class="wide" data-rw="${i}.title" value="${esc(r.title)}" placeholder="Title, e.g. Perfect week">
         <input type="text" class="wide" data-rw="${i}.text" value="${esc(r.text || '')}" placeholder="What he gets, e.g. Fishing trip with Dad" style="margin-top:6px">
         <div class="times" style="margin-top:6px"><select data-rw="${i}.type">${Object.entries(RULE_TYPES).map(([k, v]) => `<option value="${k}" ${r.rule.type === k ? 'selected' : ''}>${v.label}</option>`).join('')}</select>${rt.n ? `<input type="number" min="1" max="999" data-rw="${i}.n" value="${r.rule.n || 1}" title="${rt.n}">` : ''}</div>
-        <div class="times coins-row" style="margin-top:6px"><img src="img/bag_gold.png" alt=""><input type="number" min="0" max="10000000" step="1" data-rw="${i}.coins" value="${r.coins || 0}" title="Coins into his treasury each time"><span class="hint">coins each time</span>
+        <div class="times" style="margin-top:6px;flex-wrap:wrap"><span class="hint">Counts on:</span>${TIERS.map(t => `<label class="chk" style="margin-left:0"><input type="checkbox" data-rwtier="${i}.${t.id}" ${!Array.isArray(r.tiers) || !r.tiers.length || r.tiers.includes(t.id) ? 'checked' : ''}> ${t.icon} ${esc(t.name)}</label>`).join('')}</div>
+        <div class="times coins-row" style="margin-top:6px"><img src="img/bag_gold.png" alt=""><input type="number" min="0" max="10000000" step="1" data-rw="${i}.coins" value="${r.coins || 0}" title="Coins into his treasury each time"><span class="hint">coins each time · he gets the slope's % of this</span>
           <label class="chk"><input type="checkbox" data-rw="${i}.approve" ${r.approve ? 'checked' : ''}> needs my approval</label></div></div></div>
-      <div class="times" style="margin-top:10px;justify-content:space-between"><span class="hint">Now: ${esc(s.cur)} · earned ${s.earned.length}×</span><span><button class="btn" data-anim="${i}">${r.anim ? 'Change animation' : 'Add animation (1:1)'}</button>${r.rule.type === 'manual' ? ` <button class="btn gold" data-grant="${i}">Give it now</button>` : ''} <button class="btn x" data-delrw="${i}">Delete</button></span></div></div>`; }).join('');
+      <div class="times" style="margin-top:10px;justify-content:space-between"><span class="hint">Now: ${esc(s.cur)} · earned ${s.earned.length} time${s.earned.length === 1 ? '' : 's'}</span><span>${animPicker('rwanim', i, r.animName)} <button class="btn" data-anim="${i}" title="Upload one file just for this reward">${r.anim && !r.animName ? 'Change file' : 'Upload'}</button>${r.rule.type === 'manual' ? ` <button class="btn gold" data-grant="${i}">Give it now</button>` : ''} <button class="btn x" data-delrw="${i}">Delete</button></span></div></div>`; }).join('');
   const all = toPay().sort((a, b) => (paidAt(a.key) ? 1 : 0) - (paidAt(b.key) ? 1 : 0));
-  return `${vTreasury(true)}${vPenalties()}${vEvents()}${cards}<button class="btn" data-act="addrw" style="margin-bottom:14px">+ Add a reward</button>
+  return `${vTreasury(true)}${vBank()}${vPenalties()}${vEvents()}${cards}<button class="btn" data-act="addrw" style="margin-bottom:14px">+ Add a reward</button>
     ${vBadges()}
     <div class="panel"><div class="kicker">Earned · real-life rewards (with a text)</div>${all.length ? all.map(e => `<div class="hist"><span><b>${esc(e.r.title)}</b> · ${esc(e.label)}${paidAt(e.key) ? `<br><span class="hint">paid ${new Date(paidAt(e.key)).toLocaleDateString()}</span>` : ''}</span>${paidAt(e.key) ? `<span><span class="pill ok">paid ✓</span> <button class="btn x" data-unpay="${esc(e.key)}">undo</button></span>` : `<button class="btn gold" data-pay="${esc(e.key)}">Payment done</button>`}</div>`).join('') : '<div class="hint">Nothing earned yet.</div>'}</div>`;
 }
@@ -1266,13 +1737,13 @@ function vPenalties() {
   const T = treasury(REQS()), recent = T.hist.filter(h => h.kind === 'penalty').slice(0, 10);
   return `<div class="panel pens"><div class="kicker">⚠️ Penalties · coins taken away, even below zero</div>
     <div class="set-row"><span>Lowest balance possible<div class="hint">Fines stop here, e.g. −20,000</div></span><input type="number" step="1000" max="0" data-floor value="${CFG.floor ?? -20000}"></div>
-    ${(CFG.penalties || []).map((p, i) => `<div class="pen-row"><div class="anim r11 pen-a">${p.animURL ? `<div class="media" style="width:100%;height:100%">${/\.(mp4|webm|mov)$/i.test(p.anim) ? `<video src="${p.animURL}" autoplay muted loop playsinline></video>` : `<img src="${p.animURL}">`}</div>` : `<div class="ph sm"><b>${p.anim ? 'GIF ✓' : 'No GIF'}</b><span>1:1</span></div>`}</div>
+    ${(CFG.penalties || []).map((p, i) => `<div class="pen-row"><div class="anim r11 pen-a">${p.animName ? animPreview(p.animName) : p.animURL ? `<div class="media" style="width:100%;height:100%">${/\.(mp4|webm|mov)$/i.test(p.anim) ? `<video src="${p.animURL}" autoplay muted loop playsinline></video>` : `<img src="${p.animURL}">`}</div>` : `<div class="ph sm"><b>${p.anim ? 'GIF ✓' : 'No GIF'}</b><span>1:1</span></div>`}</div>
       <div class="tx" style="flex:1"><div class="times"><input type="text" class="wide" data-pen="${i}.title" value="${esc(p.title)}" placeholder="e.g. Didn't brush teeth" style="flex:1"><span class="hint">−</span><input type="number" min="0" step="100" data-pen="${i}.amount" value="${p.amount}" style="width:110px"></div>
         <input type="text" class="wide" data-pen="${i}.text" value="${esc(p.text || '')}" placeholder="What he sees in the pop-up (optional)" style="margin-top:6px">
         <div class="times" style="margin-top:6px;flex-wrap:wrap"><select data-pen="${i}.type">${Object.entries(PEN_TYPES).map(([k, v]) => `<option value="${k}" ${p.rule?.type === k ? 'selected' : ''}>${v}</option>`).join('')}</select>
           ${p.rule?.type !== 'manual' ? `<label class="chk"><input type="checkbox" data-pen="${i}.approve" ${p.approve ? 'checked' : ''}> needs my approval</label>` : ''}</div>
         <div class="times" style="margin-top:8px;justify-content:space-between;flex-wrap:wrap"><span class="hint">${p.rule?.type === 'manual' ? 'Tap "Fine now" when it happens' : `Counts from ${new Date(p.since || Date.now()).toLocaleDateString()} on`}</span>
-          <span>${p.rule?.type === 'manual' ? `<button class="btn x" data-finenow="${i}">⚠️ Fine now</button> ` : ''}<button class="btn" data-panim="${i}">${p.anim ? 'Change GIF' : 'Add GIF (1:1)'}</button> <button class="btn x" data-pendel="${i}">Delete</button></span></div></div></div>`).join('') || '<div class="hint">No penalties yet.</div>'}
+          <span>${p.rule?.type === 'manual' ? `<button class="btn x" data-finenow="${i}">⚠️ Fine now</button> ` : ''}${animPicker('penanim', i, p.animName)} <button class="btn" data-panim="${i}" title="Upload one file just for this penalty">${p.anim && !p.animName ? 'Change file' : 'Upload'}</button> <button class="btn x" data-pendel="${i}">Delete</button></span></div></div></div>`).join('') || '<div class="hint">No penalties yet.</div>'}
     <div class="times" style="margin-top:10px;flex-wrap:wrap">${PEN_PRESETS.map(([n], k) => `<button class="btn" data-penp="${k}">+ ${esc(n)}</button>`).join('')}<button class="btn" data-penp="custom">+ Custom</button></div>
     ${recent.length ? `<div class="kicker" style="margin-top:14px">Recent penalties</div>${recent.map(h => `<div class="hist"><span>${esc(h.title)} · ${esc(h.label)}<br><span class="hint">${new Date(h.at).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span></span><span><b style="color:var(--bad)">−${fullCoins(Math.abs(h.amount))}</b> <button class="btn" data-pno="${esc(h.key)}">Forgive</button></span></div>`).join('')}` : ''}</div>`;
 }
@@ -1288,7 +1759,7 @@ function reminders() {
 let HEALTH = '';
 async function healthCheck() {
   const rows = [], ok = (good, label, fix = '') => rows.push(`<div class="hc ${good ? 'g' : 'b'}">${good ? '✅' : '❌'} ${label}${!good && fix ? `<div class="hint">${fix}</div>` : ''}</div>`);
-  const site = new URL('./', location.href).href;          // Dad's desk lives on the same site as his words
+  const site = siteBase();
   try { const r = await fetch(site + 'content/words.json', { cache: 'no-store' }); const j = r.ok ? await r.json() : null; ok(!!j, `Website has his words${j ? ` (${j.words.length} items)` : ''}`, 'Open Studio and press Publish to site. Check GitHub → wordshredder → Settings → Pages is on.'); }
   catch { ok(false, 'Website reachable', 'Check your internet, and that GitHub Pages is switched on for the wordshredder repo.'); }
   try { await repoExists(); ok(true, 'Your token opens the private repo'); } catch (e) { ok(false, 'Your token opens the private repo', esc(e.message) + ' Renew the token or check its access in GitHub.'); }
@@ -1300,6 +1771,43 @@ async function healthCheck() {
     ok(STATE.cfgV === CFG.v, 'His phone has your latest rules', 'It picks them up the next time the app opens online.'); }
   const E = tokExp(); ok(Date.parse(E.dad) > Date.now() + 30 * DAY, `Your token is valid until ${E.dad}`, 'Renew it soon.'); ok(Date.parse(E.son) > Date.now() + 30 * DAY, `His phone's token is valid until ${E.son}`, 'Renew it soon.');
   HEALTH = rows.join(''); render();
+}
+/* ---------- Dad's animation set: uploaded once in Studio, picked here ---------- */
+let ANIMS = null, ANIMS_ERR = '';                               // name -> URL on the website
+// the website with his words: this page's own folder online, or GitHub Pages when admin.html is opened from a file on the PC
+const siteBase = () => /^https?:$/.test(location.protocol) ? new URL('./', location.href).href : `https://${(A?.owner || '').toLowerCase()}.github.io/wordshredder/`;
+async function loadAnims() {
+  try { const base = siteBase(), r = await fetch(base + 'content/words.json', { cache: 'no-store' }); if (!r.ok) { ANIMS_ERR = base; if (tab === 'rewards') render(); return; } ANIMS_ERR = '';
+    const m = (await r.json()).media || {}; ANIMS = Object.fromEntries(Object.entries(m.anims || {}).map(([n, p]) => [n, base + p])); autoAnims(); if (tab === 'rewards') render(); } catch { ANIMS_ERR = siteBase(); if (tab === 'rewards') render(); }
+}
+/* An animation in the Studio set is put on a reward / penalty by itself when its name matches:
+   the same title ("Perfect week" ↔ perfect_week.gif), or a word of the rule ("streak", "exam", "teeth"…),
+   or a general one named "reward" / "penalty". Dad can still pick another one, or none. */
+const normName = s => String(s || '').toLowerCase().replace(/\.(gif|webp|png|jpe?g|mp4|webm)$/, '').replace(/^(reward|penalty|pen|fine|anim)[\s_-]+/, '').replace(/[^a-z0-9а-яё]+/g, ' ').trim();
+const ANIM_WORDS = { daily: ['perfect day', 'daily', 'day'], session: ['session'], vsession: ['verb'], perfect_week: ['perfect week', 'week'], extra: ['extra'], words: ['learned', 'words'], verbs: ['verb'], streak: ['streak', 'fire'], exam: ['black run', 'exam'], exam_top: ['black run', 'exam', 'ace'], badge: ['badge'], spot: ['spot'],
+  missed_session: ['missed', 'skip'], missed_day: ['missed', 'skip'], failed_exam: ['failed', 'black run', 'exam'], missed_spot: ['spot'], failed_spot: ['spot'], quit: ['quit'], clock: ['clock', 'cheat'] };
+function matchAnim(item, kind) {
+  const names = Object.keys(ANIMS || {}); if (!names.length) return null;
+  const t = normName(item.title), N = names.map(n => [n, normName(n)]);
+  let hit = N.find(([, n]) => n && n === t) || N.find(([, n]) => n.length >= 4 && t.length >= 4 && (t.includes(n) || n.includes(t)));
+  if (!hit) for (const w of ANIM_WORDS[item.rule?.type] || []) { hit = N.find(([, n]) => n.includes(w)); if (hit) break; }
+  if (!hit) hit = N.find(([n]) => (kind === 'pen' ? /^(penalty|penalties|fine|default penalty)$/i : kind === 'off' ? /^(bank|bank offer|bank deal|deal|offer)$/i : /^(reward|rewards|default reward)$/i).test(n.trim()));
+  return hit ? hit[0] : null;
+}
+function autoAnims(quiet) {                           // only fills empty ones, never changes Dad's own choice
+  let n = 0;
+  for (const [list, kind] of [[CFG.rewards || [], 'rw'], [CFG.penalties || [], 'pen'], [CFG.offers || [], 'off']]) for (const it of list) {
+    if (it.animName || it.animOff) continue; const m = matchAnim(it, kind); if (m) { it.animName = m; n++; }
+  }
+  if (n && !quiet) { dirty = true; $('#savebar')?.classList.remove('hidden'); toast(`🎞️ ${n} animation${n === 1 ? '' : 's'} from your Studio set matched by name. Press Save to send to his phone.`, 6000); }
+  return n;
+}
+const animPreview = name => { const u = ANIMS?.[name]; if (!u) return `<div class="ph sm"><b>${esc(name)}</b><span>${ANIMS ? 'not in the set any more' : 'loading…'}</span></div>`;
+  return `<div class="media" style="width:100%;height:100%">${/\.(mp4|webm|mov)$/i.test(u) ? `<video src="${u}" autoplay muted loop playsinline></video>` : `<img src="${u}" alt="">`}</div>`; };
+function animPicker(kind, i, cur) {
+  const names = Object.keys(ANIMS || {}).sort((a, b) => a.localeCompare(b));
+  if (!names.length && !cur) return `<span class="hint">${ANIMS ? 'Add your animation set in Studio → Media & levels' : ANIMS_ERR ? `Couldn't load your animation set from ${esc(ANIMS_ERR)} (internet? Published from Studio?)` : ''}</span>`;
+  return `<select data-${kind}="${i}" class="anim-pick"><option value="">${cur ? '— no animation —' : 'Pick an animation…'}</option>${names.map(n => `<option ${n === cur ? 'selected' : ''}>${esc(n)}</option>`).join('')}${cur && !names.includes(cur) ? `<option selected>${esc(cur)}</option>` : ''}</select>`;
 }
 function vEvents() {
   const wOpts = (sel) => `<option value="">his normal weather</option>${WEATHER_PRESETS.map(([id, name]) => `<option value="${id}" ${sel === id ? 'selected' : ''}>${name}</option>`).join('')}`;
@@ -1319,8 +1827,10 @@ function goalLine(T) { const g = (CFG.shop || []).find(x => x.id === STATE?.goal
   return `<div class="hint" style="margin:4px 0 8px">🎯 He is saving for <b>${esc(g.name)}</b> (${fullCoins(g.price)}): ${Math.min(100, Math.round(Math.max(0, T.available) / g.price * 100))}%</div>`; }
 function vTreasury(full) {
   const T = treasury(REQS()), d8 = t => t ? new Date(t).toLocaleDateString([], { day: 'numeric', month: 'short' }) : '';
-  return `<div class="panel tre"><div class="tre-head"><img src="img/bag_gold.png" alt=""><div><div class="kicker">His treasury · game coins</div><b class="${T.balance < 0 ? 'neg-num' : 'gold-num'}">${T.balance < 0 ? '−' : ''}${fullCoins(Math.abs(T.balance))}</b> <span class="hint">${fmtCoins(T.balance)}${T.pending.length ? ` · ${fullCoins(T.balance - T.available)} asked for` : ''}</span></div></div>
+  return `<div class="panel tre"><div class="tre-head"><img src="img/bag_gold.png" alt=""><div><div class="kicker">His treasury · game coins</div><b class="${T.balance < 0 ? 'neg-num' : 'gold-num'}">${T.balance < 0 ? '−' : ''}${fullCoins(Math.abs(T.balance))}</b> <span class="hint">${Math.abs(T.balance) >= 1000 ? fmtCoins(T.balance) : ''}${T.pending.length ? ` · ${fullCoins(T.balance - T.available)} asked for` : ''}</span></div></div>
     ${goalLine(T)}
+    ${(() => { const run = T.deals.filter(D => !D.paid).sort((a, b) => a.end - b.end); if (!run.length) return ''; const due = run.filter(D => D.due).length;
+      return `<div class="hint" style="margin:4px 0 6px">🏦 <b>${fullCoins(T.inBank)}</b> in the bank (${run.length} deal${run.length === 1 ? '' : 's'}) · ${due ? `<b style="color:var(--gold2)">${due} done, he collects next time he opens the app</b>` : `next one ends ${d8(run[0].end)} and pays back ${fullCoins(run[0].payout)}`}</div>`; })()}
     ${T.pending.map(q => `<div class="hist req"><span>${q.item ? `🛒 <b>${esc(q.item)}</b> · ${fullCoins(q.amount)}` : `💸 <b>Withdraw ${fullCoins(q.amount)}</b>`}<br><span class="hint">asked ${d8(q.at)}${q.amount > T.balance ? ' · <b style="color:var(--bad)">more than he has</b>' : ''}</span></span><span><button class="btn x" data-wdno="${q.id}">Decline</button> <button class="btn gold" data-wdok="${q.id}">Approve</button></span></div>`).join('')}
     ${T.penAwait.map(a => `<div class="hist pen"><span>⚠️ <b>${esc(a.title)}</b> · ${esc(a.label)}<br><span class="hint">−${fullCoins(a.amount)} coins, waiting for your OK</span></span><span><button class="btn" data-pno="${esc(a.key)}">Forgive</button> <button class="btn x" data-pok="${esc(a.key)}">Apply</button></span></div>`).join('')}
     ${T.awaiting.map(a => `<div class="hist"><span>🎁 <b>${esc(a.title)}</b> · ${esc(a.label)}<br><span class="hint">+${fullCoins(a.amount)} coins, waiting for your OK</span></span><span><button class="btn x" data-cno="${esc(a.key)}">Decline</button> <button class="btn gold" data-cok="${esc(a.key)}">Approve</button></span></div>`).join('')}
@@ -1328,7 +1838,7 @@ function vTreasury(full) {
       <div class="kicker" style="margin-top:16px">Shop · what coins can buy</div>
       ${(CFG.shop || []).map((it, i) => `<div class="times shop-row"><input type="text" data-shop="${i}.icon" value="${esc(it.icon || '🎁')}" style="width:52px;text-align:center"><input type="text" class="wide" data-shop="${i}.name" value="${esc(it.name)}" placeholder="e.g. 1 hour of gaming" style="flex:1"><input type="number" min="1" data-shop="${i}.price" value="${it.price}" style="width:120px"><button class="btn x" data-shopdel="${i}">✕</button></div>`).join('')}
       <button class="btn" data-act="shopadd" style="margin-top:8px">+ Add an item</button> <span class="hint">He picks from this list (or asks for any amount). You still approve every request.</span>
-      <div class="set-row" style="margin-top:8px"><span>Weekly interest (%)<div class="hint">Every Monday he gets this % of the coins he kept over the week. Teaches saving. 0 = off.</div></span><input type="number" id="rate" min="0" max="20" step="0.5" value="${curRate()}"></div>
+      ${curRate() > 0 ? `<div class="set-row" style="margin-top:8px"><span>Old weekly interest: ${curRate()}% is still on<div class="hint">Interest now works through Bank deals (below). Interest he already got stays.</div></span><button class="btn x" data-act="rateoff">Stop it</button></div>` : ''}
       <details style="margin-top:10px"><summary class="hint">History (${T.hist.length})</summary>${T.hist.slice(0, 200).map(h => `<div class="hist"><span>${esc(h.title)}<br><span class="hint">${esc(h.label)} ${d8(h.at)}</span></span><b style="color:${h.amount < 0 ? 'var(--bad)' : 'var(--gold2)'}">${h.amount < 0 ? '−' : '+'}${fullCoins(Math.abs(h.amount))}</b></div>`).join('')}</details>` : ''}</div>`;
 }
 // his withdrawal requests pop up as soon as the page has the latest data
@@ -1387,8 +1897,14 @@ document.addEventListener('change', e => {
   const t = e.target, d = t.dataset;
   if (d.wx) return;
   if (d.bool) { CFG[d.bool] = t.checked; touch(); return; }
+  if (d.tier) { const [id, k] = d.tier.split('.'); CFG.tiers = { ...structuredClone(CFG_DEFAULT.tiers), ...(CFG.tiers || {}) }; const c = tierCfg(id); CFG.tiers[id] = { unlock: c.unlock, pct: c.pct, [k]: Math.max(k === 'unlock' ? 1 : 0, Math.round(+t.value || 0)) }; touch(); return; }
+  if (d.rwtier) { const [i, id] = d.rwtier.split('.'), r = CFG.rewards[+i]; let ts = Array.isArray(r.tiers) && r.tiers.length ? [...r.tiers] : [...TIER_IDS];
+    ts = t.checked ? [...new Set([...ts, id])] : ts.filter(x => x !== id); if (!ts.length) { t.checked = true; return toast('A reward needs at least one slope.'); }
+    r.tiers = ts.length === TIER_IDS.length ? undefined : TIER_IDS.filter(x => ts.includes(x)); touch(); return; }
+  if (d.rwanim !== undefined) { const r = CFG.rewards[+d.rwanim]; r.animName = t.value || undefined; r.animOff = !t.value || undefined; touch(); return; }
+  if (d.penanim !== undefined) { const p = CFG.penalties[+d.penanim]; p.animName = t.value || undefined; p.animOff = !t.value || undefined; touch(); return; }
   if (t.id === 'exp-dad' || t.id === 'exp-son') { const E = tokExp(); E[t.id.slice(4)] = t.value; localStorage.setItem('ws-exp', JSON.stringify(E)); return render(); }
-  if (d.pen) { const [i, k] = d.pen.split('.'), p = CFG.penalties[i]; if (k === 'type') { p.rule = { type: t.value }; p.since = Date.now(); } else if (k === 'amount') p.amount = Math.max(0, Math.round(+t.value || 0)); else if (k === 'approve') p.approve = t.checked; else p[k] = t.value.trim(); touch(); return; }
+  if (d.pen) { const [i, k] = d.pen.split('.'), p = CFG.penalties[i]; if (k === 'type') { p.rule = { type: t.value }; p.since = Date.now(); } else if (k === 'amount') p.amount = Math.max(0, Math.round(+t.value || 0)); else if (k === 'approve') p.approve = t.checked; else p[k] = t.value.trim(); autoAnims(true); touch(); return; }
   if ('floor' in d) { CFG.floor = Math.min(0, Math.round(+t.value || 0)); touch(); return; }
   if (d.game) { CFG.game = { ...gameCfg(), on: t.checked }; touch(); return; }
   if (d.gamen) { CFG.game = { ...gameCfg(), [d.gamen]: Math.max(0, Math.round(+t.value || 0)) }; touch(); return; }
@@ -1406,7 +1922,7 @@ document.addEventListener('change', e => {
   else if (d.slot) { const [i, k] = d.slot.split('.'); if (t.value) { CFG.slots[i][k] = t.value; CFG.slots.sort((a, b) => hm(a.from) - hm(b.from)); touch(); } }
   else if (d.rw) { const [i, k] = d.rw.split('.'), r = CFG.rewards[i];
     if (k === 'type') { r.rule = { type: t.value, ...(RULE_TYPES[t.value].n ? { n: r.rule.n || 3 } : {}) }; } else if (k === 'n') r.rule.n = Math.max(1, parseInt(t.value) || 1); else if (k === 'coins') r.coins = Math.max(0, Math.round(+t.value) || 0); else if (k === 'approve') r.approve = t.checked; else r[k] = t.value.trim();
-    touch(); }
+    autoAnims(true); touch(); }
 });
 document.addEventListener('click', async e => {
   const t = e.target.closest('button'); if (!t) return; const d = t.dataset;
@@ -1437,7 +1953,7 @@ document.addEventListener('click', async e => {
   if (d.anim) return pickAnim(+d.anim);
   if (d.panim) return pickAnim(+d.panim, 'pen');
   if (d.penp) { const pr = PEN_PRESETS[+d.penp], p = pr ? { title: pr[0], rule: { type: pr[1] }, amount: pr[2], text: pr[3] } : { title: 'New penalty', rule: { type: 'manual' }, amount: 500, text: '' };
-    CFG.penalties = [...(CFG.penalties || []), { id: 'p-' + uid().slice(0, 8), since: Date.now(), approve: false, ...p }]; return touch(); }
+    CFG.penalties = [...(CFG.penalties || []), { id: 'p-' + uid().slice(0, 8), since: Date.now(), approve: false, ...p }]; autoAnims(true); return touch(); }
   if (d.pendel) { if (!confirm(`Delete the penalty "${CFG.penalties[+d.pendel].title}"? Fines already given stay.`)) return; CFG.penalties.splice(+d.pendel, 1); return touch(); }
   if (d.finenow) { const p = CFG.penalties[+d.finenow], note = prompt(`Fine ${CFG.name} −${fullCoins(p.amount)} for "${p.title}"? A note he sees (optional):`, ''); if (note === null) return;
     CFG.fines = [...(CFG.fines || []), { id: 'f-' + uid().slice(0, 8), pid: p.id, at: Date.now(), amount: p.amount, note: note.trim() }]; return saveRules('fine'); }
@@ -1455,9 +1971,10 @@ document.addEventListener('click', async e => {
     case 'report': { const m = $('#rep-m').value; $('#main').innerHTML = monthReport(m); document.body.classList.add('printing'); scrollTo(0, 0); return; }
     case 'closereport': document.body.classList.remove('printing'); return render();
     case 'health': HEALTH = '<div class="hint">Checking…</div>'; render(); return healthCheck();
+    case 'rateoff': CFG.rates = [...(CFG.rates || []), { from: Date.now(), pct: 0 }]; return touch();
     case 'bankadd': { const amt = Math.round(+$('#bank-amt').value); if (!amt) return toast('Type an amount, e.g. 500 or -200');
       CFG.bank = [...(CFG.bank || []), { id: uid().slice(0, 8), at: Date.now(), amount: amt, note: $('#bank-note').value.trim() }]; return saveRules(amt > 0 ? 'coins added' : 'coins taken'); }
-    case 'addrw': CFG.rewards.push({ id: 'r-' + uid().slice(0, 8), title: 'New reward', text: '', rule: { type: 'perfect_week' } }); return touch();
+    case 'addrw': CFG.rewards.push({ id: 'r-' + uid().slice(0, 8), title: 'New reward', text: '', rule: { type: 'perfect_week' } }); autoAnims(true); return touch();
     case 'connect': { A = { ...(A || {}), owner: $('#a-owner').value.trim(), token: $('#a-token').value.trim() }; localStorage.setItem('ws-admin', JSON.stringify(A)); await loadAll(); if (A && !busy && tab === 'setup') toast('Connected ✓'); return; }
     case 'keynew': await newKey(); localStorage.removeItem('ws-keybk'); toast('Key created. Back it up now.'); return render();
     case 'keybackup': { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ wordshredderKey: 1, ...KEY })], { type: 'application/json' })); a.download = 'wordshredder-signing-key.json'; a.click(); localStorage.setItem('ws-keybk', Date.now()); setTimeout(render, 300); return; }
@@ -1492,6 +2009,84 @@ window.addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); 
 
 // Coming back to this page (e.g. after using the other device): show the latest, unless there are unsaved changes here
 document.addEventListener('visibilitychange', () => { if (!document.hidden && A.token && !dirty && !busy && Date.now() - loadedAt > 30000) loadAll(); });
+
+/* ---------- 🏦 Bank deals: Dad's offers ---------- */
+const OFFER_PRESETS = [
+  ['2-week deal', 'Small and quick', 2, 5, 0, false],
+  ['5-week deal', 'Bigger interest, a little can come out early', 5, 15, 25, false],
+  ['Big 10-week deal', 'The biggest interest. Dad may change it.', 10, 40, 0, true],
+];
+const offerLog = o => { const t = offerTerms(o); (o.log = o.log || []).push({ from: Date.now(), weeks: t.weeks, pct: t.pct, early: t.early, flex: t.flex }); };
+function vBank() {
+  const T = treasury(REQS()), run = T.deals.filter(D => !D.paid).sort((a, b) => a.end - b.end), d8 = t => new Date(t).toLocaleDateString([], { day: 'numeric', month: 'short' });
+  const used = id => REQS().some(q => q.deal === id);
+  return `<div class="panel bank"><div class="kicker">🏦 Bank deals · offers he can choose in his treasury</div>
+    ${run.length ? `<div class="kicker" style="margin-top:6px">His deals now · ${fullCoins(T.inBank)} in the bank</div>${run.map(D => `<div class="hist deal-run"><span>🔒 <b>${esc(D.T.title)}</b> · ${fullCoins(D.left)}${D.taken ? ` <span class="hint">(${fullCoins(D.taken)} taken out early)</span>` : ''}<br><span class="hint">since ${d8(D.q.at)} · ${D.due ? '<b style="color:var(--gold2)">done, waiting for him to collect</b>' : `ends ${d8(D.end)}`} · pays back ${fullCoins(D.payout)}</span></span>
+      <span class="times">${D.T.flex ? `<input type="number" min="0" max="500" step="1" data-dealrate="${D.q.id}" value="${D.rate}" style="width:76px" title="You may change the interest of this deal"><span class="hint">%</span>` : `<span class="hint">${D.rate}% fixed</span>`}</span></div>`).join('')}` : ''}
+    ${(CFG.offers || []).map((o, i) => { const t = offerTerms(o); return `<div class="pen-row offer ${o.off ? 'off' : ''}"><div class="anim r11 pen-a">${o.animName ? animPreview(o.animName) : '<div class="ph sm"><b>No GIF</b><span>1:1</span></div>'}</div>
+      <div class="tx" style="flex:1"><input type="text" class="wide" data-off="${i}.title" value="${esc(o.title)}" placeholder="Name, e.g. 2-week deal">
+        <input type="text" class="wide" data-off="${i}.text" value="${esc(o.text || '')}" placeholder="A line he sees (optional)" style="margin-top:6px">
+        <div class="times" style="margin-top:6px"><span class="hint">Locked for</span><input type="number" min="1" max="104" data-off="${i}.weeks" value="${t.weeks}" style="width:70px"><span class="hint">weeks · interest</span><input type="number" min="0" max="500" data-off="${i}.pct" value="${t.pct}" style="width:76px"><span class="hint">% at the end</span></div>
+        <div class="times" style="margin-top:6px"><span class="hint">He may take out early up to</span><input type="number" min="0" max="100" step="5" data-off="${i}.early" value="${t.early}" style="width:70px"><span class="hint">% (0 = never) · smallest deal</span><input type="number" min="0" step="100" data-off="${i}.min" value="${o.min || 0}" style="width:100px"></div>
+        <div class="times" style="margin-top:6px;flex-wrap:wrap"><label class="chk" style="margin-left:0"><input type="checkbox" data-off="${i}.flex" ${t.flex ? 'checked' : ''}> I may change the interest while a deal runs</label><label class="chk"><input type="checkbox" data-off="${i}.off" ${o.off ? 'checked' : ''}> hidden from him</label></div>
+        <div class="times" style="margin-top:8px;justify-content:space-between;flex-wrap:wrap"><span class="hint">Example: 1,000 in → ${fullCoins(1000 + Math.floor(1000 * t.pct / 100))} back after ${t.weeks} week${t.weeks === 1 ? '' : 's'}${used(o.id) ? ' · he has used this offer' : ''}</span>
+          <span>${animPicker('offanim', i, o.animName)} <button class="btn x" data-offdel="${i}">Delete</button></span></div></div></div>`; }).join('') || '<div class="hint">No offers yet. Add one below; he sees them under 🏦 Deal with the Bank in his treasury.</div>'}
+    <div class="times" style="margin-top:10px;flex-wrap:wrap">${OFFER_PRESETS.map(([n, , w, p]) => `<button class="btn" data-offp="${esc(n)}">+ ${esc(n)} · ${p}%</button>`).join('')}<button class="btn" data-offp="custom">+ Custom</button></div>
+    <div class="hint" style="margin-top:6px">A deal keeps the terms it was made with: changing an offer later only changes new deals (except the interest of deals where you ticked "I may change the interest"). Pictures: add GIFs to your animation set in Studio → Media & levels, then pick them here; a GIF named like the offer (or "bank.gif") is picked by itself.</div></div>`;
+}
+document.addEventListener('change', e => {
+  const t = e.target, d = t.dataset;
+  if (d.off !== undefined) { const [i, k] = d.off.split('.'), o = CFG.offers[+i]; if (!o) return;
+    if (k === 'flex' || k === 'off') o[k] = t.checked || undefined;
+    else if (k === 'title' || k === 'text') o[k] = t.value.trim();
+    else o[k] = Math.max(0, Math.round(+t.value || 0));
+    if (['weeks', 'pct', 'early', 'flex'].includes(k)) offerLog(o);
+    if (k === 'title') autoAnims(true);
+    touch(); }
+  if (d.offanim !== undefined) { const o = CFG.offers[+d.offanim]; o.animName = t.value || undefined; o.animOff = !t.value || undefined; touch(); }
+  if (d.dealrate !== undefined) { CFG.dealRate = { ...(CFG.dealRate || {}), [d.dealrate]: Math.max(0, Math.round(+t.value || 0)) }; touch(); }
+});
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.offp) { const p = OFFER_PRESETS.find(x => x[0] === d.offp) || ['New deal', '', 3, 10, 0, false];
+    const o = { id: 'o-' + uid().slice(0, 8), title: p[0], text: p[1], weeks: p[2], pct: p[3], early: p[4], flex: p[5] || undefined, min: 0 }; offerLog(o);
+    CFG.offers = [...(CFG.offers || []), o]; autoAnims(true); touch(); }
+  if (d.offdel !== undefined) { const o = CFG.offers[+d.offdel];
+    if (REQS().some(q => q.deal === o.id)) { if (!confirm(`He has deals on "${o.title}". It will be hidden from him; his deals keep running.`)) return; o.off = true; }
+    else { if (!confirm(`Delete the offer "${o.title}"?`)) return; CFG.offers.splice(+d.offdel, 1); }
+    touch(); }
+});
+
+/* ---------- 📘 Grammar: his B1 course ---------- */
+function vGrammar() {
+  const P = gramCfg(); if (P.on === false) return '';
+  const g = STATE?.grammar, cu = g ? Math.min(g.unit, G_UNITS.length) : 0, u = G_UNITS[Math.min(cu, G_UNITS.length - 1)], wk = LOG.filter(x => x.g != null && x.day >= addDays(ymd(), -6));
+  const gA = wk.reduce((a, x) => a + x.g, 0), gO = wk.reduce((a, x) => a + x.gok, 0);
+  const miss = (g?.miss || []).map(id => { const [uid, k] = id.split('.'), un = G_UNITS[gUnitIx(uid)], it = un?.items[+k]; return it ? (it.t === 'o' ? it.a : it.q) : ''; }).filter(Boolean).slice(0, 5);
+  return `<div class="panel"><div class="kicker">📘 Grammar · B1 course</div>
+    ${!g ? '<div class="hint">No grammar data from his phone yet (it comes with app 1.2 after his first session).</div>' : `
+    <div class="stats four" style="margin:10px 0 0"><div class="stat"><b>${Math.min(cu + 1, G_UNITS.length)} / ${G_UNITS.length}</b><span>${cu >= G_UNITS.length ? '🎓 course finished' : `unit now · ${esc(u.topic.icon + ' ' + u.title)}`}</span></div>
+      <div class="stat"><b>${g.st?.[u.id]?.acc ?? '–'}${g.st?.[u.id]?.acc != null ? '%' : ''}</b><span>this unit, last 10 answers (pass ${P.pass}%)</span></div>
+      <div class="stat"><b>${gA ? Math.round(gO / gA * 100) + '%' : '–'}</b><span>grammar answers right · last 7 days (${gA})</span></div>
+      <div class="stat"><b>${GRAMMAR.filter(tp => tp.units.every(x => gUnitIx(x.id) < cu)).length} / ${GRAMMAR.length}</b><span>topics finished</span></div></div>
+    <div class="g-map">${GRAMMAR.map(tp => `<span title="${esc(tp.title)}">${tp.icon} ${tp.units.map(x => { const ix = gUnitIx(x.id); return `<i class="${ix < cu ? 'done' : ix === cu ? 'now' : ''}" title="${esc(x.title)}${g.st?.[x.id]?.acc != null ? ' · ' + g.st[x.id].acc + '%' : ''}"></i>`; }).join('')}</span>`).join('')}</div>
+    ${miss.length ? `<div class="hint" style="margin-top:8px"><b>He gets these wrong most:</b> ${miss.map(esc).join(' · ')}</div>` : ''}`}</div>`;
+}
+function vGramRules() {
+  const P = gramCfg();
+  return `<div class="panel"><div class="kicker">📘 Grammar · B1 course in every session</div>
+    <div class="set-row"><span>Grammar on<div class="hint">${G_UNITS.length} units in ${GRAMMAR.length} topics: Present Perfect, Conditionals, Passive, Reported Speech, Past tenses together. Each topic starts with a short recap of the A2 form it needs.</div></span><label class="sw"><input type="checkbox" data-gram="on" ${P.on !== false ? 'checked' : ''}><i></i></label></div>
+    ${P.on !== false ? `
+    <div class="set-row"><span>Grammar questions per session<div class="hint">They come every 3rd card until this number, then every 5th</div></span><input type="number" min="1" max="20" data-gram="perSession" value="${P.perSession}"></div>
+    <div class="set-row"><span>Correct grammar answers needed<div class="hint">A session counts only with at least this many (and the usual correct answers). 0 = grammar never blocks a session.</div></span><input type="number" min="0" max="20" data-gram="min" value="${P.min}"></div>
+    <div class="set-row"><span>Pass mark for a unit (%)<div class="hint">Of his last 10 answers in the unit (at least 8 answered). Then the next unit opens with its rule card.</div></span><input type="number" min="50" max="100" step="5" data-gram="pass" value="${P.pass}"></div>
+    <div class="set-row"><span>Open the course up to<div class="hint">If he already knows the first units. He never goes back; units before it count as done.</div></span><select data-gram="open" class="anim-pick"><option value="">— from the start —</option>${G_UNITS.map((u, i) => `<option value="${u.id}" ${P.open === u.id ? 'selected' : ''}>${i + 1}. ${esc(u.topic.icon + ' ' + u.title)}</option>`).join('')}</select></div>` : ''}</div>`;
+}
+document.addEventListener('change', e => {
+  const t = e.target, k = t.dataset?.gram; if (!k) return;
+  CFG.grammar = { ...gramCfg(), [k]: k === 'on' ? t.checked : k === 'open' ? t.value : Math.max(0, Math.round(+t.value || 0)) };
+  touch();
+});
 
 </script>
 </body>

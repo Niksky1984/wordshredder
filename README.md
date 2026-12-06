@@ -48,6 +48,47 @@ Then **Publish to site** (Studio) or **Save & send to his phone** (admin page).
 
 100 verbs built into Studio, in learning order (10 sets of 10). Verbs have **their own button** (home screen and Verbs tab), their own blue practice window and their own score. Verb practice never fills a word session and does not count for word levels; word sessions contain no verbs. Admin page → Rules: *Verb practice length* (default 5 min) and *Irregular verbs in rotation* (default 6). Rewards can use the rule *Every N irregular verbs learned*. First meeting: pick the right forms out of 6. After that: type **both** the past simple and the past participle; one wrong form = miss. Both learnt/learned, burnt/burned, was/were and got/gotten are accepted. His **Verbs** tab shows the sets and his progress.
 
+## New in 1.2 · 📘 B1 grammar course
+- 5 topics, 24 units, 240 questions: Present Perfect · Conditionals (zero / first / second) · Passive (present & past) · Reported Speech · Past tenses together (past continuous + past simple, used to, past perfect). Each topic starts with a short recap of the A2 form it needs.
+- Inside his normal sessions: every 3rd card is a grammar question until the number Dad set (default 4), then every 5th. Three kinds: choose, type the gap (haven't / havent / have not all accepted), build the sentence from tiles (with trap words).
+- A new unit starts with its rule card (English, 🇷🇺 button for Russian; he can listen to the examples). A unit is passed at 80% of his last 10 answers; then the next unit opens. Passed units come back for review.
+- A session counts only with enough correct grammar answers (default 2). The session header shows 📘 2/2.
+- His home: "📘 Grammar · unit N of 24" card → his grammar book (all rules he has reached).
+- Dad's desk → Rules → 📘 Grammar: on/off, questions per session, correct answers needed, pass mark, "open the course up to…". Overview → 📘 Grammar: his unit, accuracy, a map of all units, the questions he misses most.
+
+## New in 1.1.1 · polish
+- His Rewards tab shows what a reward really pays on his slope (e.g. "+300 · 30% on 🍼 Baby"), or "only on 🏂 Pro" when it doesn't count on his slope.
+- Bank: "My deals" and "Offers" sections; an offer he can't afford says how many coins he needs; he gets a message when Dad changes the interest of a flexible deal; the "deal done" pop-up is gold.
+- Dad's desk: the treasury shows what is in the bank and when the next deal ends; Rules warns if level 15 can't be reached with his words.
+- "Learned items per level" now defaults to 10 (fits the 200 words). If you saved 30 before, change it in Rules.
+- Hard mode is a proper switch; small fixes (no repeated "690 · 690", Santa hat, the hill on phones).
+
+## New in 1.1 · 🏦 Bank deals
+- Dad's desk → Rewards → 🏦 Bank deals: make offers (e.g. 2 weeks · 5%, 5 weeks · 15%, 10 weeks · 40%). Per offer: weeks locked, interest at the end, how much (%) he may take out early (0 = nothing), "I may change the interest while a deal runs", smallest deal, hidden from him, and a 1:1 GIF from the Studio animation set.
+- His treasury → "🏦 Deal with the Bank": he picks an offer and an amount, sees what he gets back and when, and makes the deal (needs internet: the bank checks the clock). The coins are locked; at the end they come back with interest and a pop-up with the offer's GIF.
+- A deal keeps the terms it was made with. Only the interest of a deal on a "may change" offer can be changed later (Dad's desk → His deals now).
+- Old weekly interest is replaced by deals: if it is still on, Dad's desk shows "Stop it" (interest he already got stays).
+- Slope pay defaults: Baby 30%, Boy-shmoi 45%, Pro-Snowboarder 70% (Rules → Difficulty levels).
+
+## New in 1.0.1
+- Slope pay is set as a percentage (Rules → Difficulty levels → "pays __ % of coins").
+- Animations from the Studio set are put on rewards and penalties by themselves when the file is named like the reward ("perfect_week.gif" ↔ "Perfect week"; "teeth.gif" ↔ "Didn't brush teeth"), or by rule words (streak, black run, spot, missed, clock…). A file named "reward.gif" / "penalty.gif" is the fallback for the rest. Picking "— no animation —" keeps a card empty.
+- admin.html opened from a file on your PC now loads the animation set from your GitHub Pages site.
+- Help notes under every panel (ⓘ Notes at the top turns them off/on).
+- Christmas look for Dad's desk.
+
+## Difficulty levels (1.0)
+Three slopes: 🍼 **Baby** (easy everyday words), 🧢 **Boy-shmoi** (average), 🏂 **Pro-Snowboarder** (hard).
+- He starts on Baby. Boy-shmoi opens at level 5, Pro-Snowboarder at level 15 (change in Dad's desk → Rules → Difficulty levels). Levels go by his best-ever count of learned words, so a slope never locks again.
+- He picks his slope on the home screen. New words come from that slope; learned words from every slope keep coming back for review. When a slope runs out, new words come from his other open slopes.
+- Coins: each slope pays a % of the coins written on the reward card (default 30% / 45% / 70%). The slope is the one he was on in that session. Each reward also has "Counts on: 🍼 🧢 🏂" ticks, so a reward can be limited to one slope (e.g. a Pro-only bonus).
+- **Set "Learned items per level" to 10.** With 200 words, level 5 = 40 learned and level 15 = 140 learned. At 30 he could never reach level 15.
+- Words get their slope from the **Level** column of the Excel (Baby / Boy-shmoi / Pro-Snowboarder) or from the Level menu in Studio. A word with no level counts as Baby.
+
+## Animation set (0.9.1)
+
+Upload your reward and penalty animations **once**, in Studio → **Media & levels** → *Animations for rewards & penalties*: drag them all in (1:1, GIF / WebP / PNG / MP4, up to 8 MB each) and **Publish to site**. In Dad's desk → Rewards, every reward and penalty has a menu: pick one, and you see a preview. One animation can be used for several rewards, and Dad's desk shows them on every device. His phone downloads the set with the other media. (*Upload* next to the menu still adds a one-off file just for that reward.)
+
 ## New in 0.9
 
 - **Penalties:** Dad's desk → Rewards → **⚠️ Penalties**. Each one has a name, an amount, an optional text he sees and an optional 1:1 GIF.

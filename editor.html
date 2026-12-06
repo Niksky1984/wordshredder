@@ -117,6 +117,8 @@ td.num{color:var(--faint);width:44px;font-variant-numeric:tabular-nums}
   td.row-act{text-align:left;margin-top:4px}
   .ex{max-width:none}
 }
+  td.lvl{white-space:nowrap;color:var(--muted);font-size:13px}
+  select.big-sel{width:100%;background:var(--surface);border:1px solid var(--line);color:var(--text);border-radius:11px;padding:10px 12px;font-size:15px}
 </style>
 </head>
 <body>
@@ -170,6 +172,10 @@ td.num{color:var(--faint);width:44px;font-variant-numeric:tabular-nums}
     <div class="h2">Avatars</div>
     <p class="note">Up to 12 avatars he can choose from on the home screen (1:1, PNG or JPG; shown as a circle). He can also use a photo from his own phone.</p>
     <div class="levels" id="avatars" style="grid-template-columns:repeat(6,1fr);margin-bottom:22px"></div>
+    <div class="h2">Animations for rewards, penalties &amp; bank offers</div>
+    <p class="note">Your animation set, uploaded once: 1:1, GIF, WebP, PNG or MP4, up to 8 MB each. Drag them all here, or press the button. Then <b>Publish to site</b>, and in Dad's desk pick one for each reward, penalty and bank offer. One animation can be used for several.<br><b>Tip:</b> name the file like the card and Dad's desk picks it by itself: <code>perfect_week.gif</code> → reward "Perfect week", <code>teeth.gif</code> → "Didn't brush teeth", <code>2-week_deal.gif</code> → bank offer "2-week deal". <code>reward.gif</code>, <code>penalty.gif</code> and <code>bank.gif</code> are used for any card without its own.</p>
+    <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px"><button class="btn gold" data-a="anims">+ Add animations</button><span class="note" id="anims-n"></span></div>
+    <div class="levels" id="anims" style="grid-template-columns:repeat(6,1fr);margin-bottom:22px"></div>
     <div class="h2">Levels</div>
     <p class="note">15 levels. Click a tile to set its picture (1:1, PNG or GIF) and edit the name. Until a picture is set, the app shows a labelled placeholder. How many learned items a level takes is one of the rules in the admin page.</p>
     <div class="levels" id="levels"></div>
@@ -202,7 +208,7 @@ const putWords = ws => tx('words', 'readwrite', s => { ws.forEach(w => s.put(w))
 let words = [];   // {id,en,ipa,ru,example,image(dataURL),imageName,order,updated}
 const VERBS = [["cut",["cut"],["cut"],"резать",""],["put",["put"],["put"],"класть, ставить",""],["let",["let"],["let"],"позволять",""],["hit",["hit"],["hit"],"ударять",""],["set",["set"],["set"],"ставить, устанавливать",""],["shut",["shut"],["shut"],"закрывать",""],["cost",["cost"],["cost"],"стоить",""],["hurt",["hurt"],["hurt"],"причинять боль",""],["read",["read"],["read"],"читать","past and participle sound like 'red'"],["quit",["quit"],["quit"],"бросать (занятие)",""],["spread",["spread"],["spread"],"распространять, намазывать",""],["bet",["bet"],["bet"],"спорить (на что-то)",""],["burst",["burst"],["burst"],"лопаться",""],["split",["split"],["split"],"раскалывать, делить",""],["have",["had"],["had"],"иметь",""],["make",["made"],["made"],"делать, создавать",""],["say",["said"],["said"],"сказать",""],["get",["got"],["got","gotten"],"получать","British: got · American: gotten"],["find",["found"],["found"],"находить",""],["tell",["told"],["told"],"рассказывать",""],["think",["thought"],["thought"],"думать",""],["buy",["bought"],["bought"],"покупать",""],["bring",["brought"],["brought"],"приносить",""],["teach",["taught"],["taught"],"учить (кого-то)",""],["catch",["caught"],["caught"],"ловить",""],["fight",["fought"],["fought"],"драться",""],["sell",["sold"],["sold"],"продавать",""],["pay",["paid"],["paid"],"платить",""],["lay",["laid"],["laid"],"класть, накрывать (стол)",""],["hold",["held"],["held"],"держать",""],["stand",["stood"],["stood"],"стоять",""],["understand",["understood"],["understood"],"понимать",""],["sit",["sat"],["sat"],"сидеть",""],["win",["won"],["won"],"выигрывать",""],["lose",["lost"],["lost"],"терять, проигрывать",""],["send",["sent"],["sent"],"отправлять",""],["spend",["spent"],["spent"],"тратить",""],["build",["built"],["built"],"строить",""],["lend",["lent"],["lent"],"одалживать (кому-то)",""],["leave",["left"],["left"],"уходить, оставлять",""],["feel",["felt"],["felt"],"чувствовать",""],["keep",["kept"],["kept"],"хранить, держать",""],["sleep",["slept"],["slept"],"спать",""],["meet",["met"],["met"],"встречать",""],["lead",["led"],["led"],"вести",""],["feed",["fed"],["fed"],"кормить",""],["hear",["heard"],["heard"],"слышать",""],["mean",["meant"],["meant"],"значить",""],["light",["lit"],["lit"],"зажигать",""],["shoot",["shot"],["shot"],"стрелять",""],["dig",["dug"],["dug"],"копать",""],["hang",["hung"],["hung"],"вешать",""],["stick",["stuck"],["stuck"],"приклеивать, застревать",""],["learn",["learnt","learned"],["learnt","learned"],"учить, узнавать","learned is also correct"],["burn",["burnt","burned"],["burnt","burned"],"гореть, жечь","burned is also correct"],["shine",["shone"],["shone"],"светить, сиять",""],["slide",["slid"],["slid"],"скользить",""],["come",["came"],["come"],"приходить",""],["become",["became"],["become"],"становиться",""],["run",["ran"],["run"],"бежать",""],["be",["was","were"],["been"],"быть","was: I/he/she/it · were: you/we/they"],["go",["went"],["gone"],"идти, ехать",""],["do",["did"],["done"],"делать",""],["see",["saw"],["seen"],"видеть",""],["eat",["ate"],["eaten"],"есть",""],["give",["gave"],["given"],"давать",""],["take",["took"],["taken"],"брать",""],["write",["wrote"],["written"],"писать",""],["speak",["spoke"],["spoken"],"говорить",""],["break",["broke"],["broken"],"ломать",""],["choose",["chose"],["chosen"],"выбирать",""],["drive",["drove"],["driven"],"водить (машину)",""],["ride",["rode"],["ridden"],"ездить (на велосипеде, лошади)",""],["rise",["rose"],["risen"],"подниматься",""],["fall",["fell"],["fallen"],"падать",""],["forget",["forgot"],["forgotten"],"забывать",""],["know",["knew"],["known"],"знать",""],["grow",["grew"],["grown"],"расти",""],["throw",["threw"],["thrown"],"бросать",""],["blow",["blew"],["blown"],"дуть",""],["fly",["flew"],["flown"],"летать",""],["draw",["drew"],["drawn"],"рисовать",""],["show",["showed"],["shown"],"показывать",""],["wear",["wore"],["worn"],"носить (одежду)",""],["tear",["tore"],["torn"],"рвать",""],["steal",["stole"],["stolen"],"красть",""],["freeze",["froze"],["frozen"],"замерзать",""],["wake",["woke"],["woken"],"просыпаться",""],["hide",["hid"],["hidden"],"прятать",""],["bite",["bit"],["bitten"],"кусать",""],["begin",["began"],["begun"],"начинать",""],["drink",["drank"],["drunk"],"пить",""],["swim",["swam"],["swum"],"плавать",""],["sing",["sang"],["sung"],"петь",""],["ring",["rang"],["rung"],"звонить",""],["sink",["sank"],["sunk"],"тонуть",""],["shake",["shook"],["shaken"],"трясти",""],["forgive",["forgave"],["forgiven"],"прощать",""],["beat",["beat"],["beaten"],"бить, побеждать",""],["lie",["lay"],["lain"],"лежать","not 'lie, lied' = врать"]];   // [base, past forms, participle forms, Russian, note] in learning order
 const MEDIA_KEYS = ['home', 'done', 'ok', 'bad'];   // home scene · finished video · correct / wrong reaction
-let media = { home: null, done: null, ok: null, bad: null, avatars: {}, levels: {}, levelNames: DEFAULT_LEVEL_NAMES.slice(), wordsPerLevel: 100, updated: 0 };
+let media = { home: null, done: null, ok: null, bad: null, avatars: {}, anims: {}, levels: {}, levelNames: DEFAULT_LEVEL_NAMES.slice(), wordsPerLevel: 100, updated: 0 };
 let VIMG = {}, VON = true;   // verb pictures {base: dataURL}; publish verbs or not
 let lastExport = 0, filter = 'all', query = '';
 const complete = w => !!(w.en && w.ru);   // a picture is optional
@@ -234,18 +240,22 @@ function pickFile(accept, multiple = false) {
   return new Promise(res => { const f = $('#f-any'); f.accept = accept; f.multiple = multiple; f.value = ''; f.onchange = () => res([...f.files]); f.click(); });
 }
 
+/* ---------- difficulty levels (tiers): Baby, Boy-shmoi, Pro-Snowboarder ---------- */
+const TIERS_S = [['baby', '🍼', 'Baby'], ['boy', '🧢', 'Boy-shmoi'], ['pro', '🏂', 'Pro-Snowboarder']];
+const tierOf = w => TIERS_S.some(t => t[0] === w.tier) ? w.tier : 'baby';
+const tierFromText = v => { const x = String(v || '').toLowerCase(); return /pro|snowboard|hard|3/.test(x) ? 'pro' : /boy|shmoi|average|medium|2/.test(x) ? 'boy' : /baby|easy|low|1/.test(x) ? 'baby' : ''; };
 /* ---------- words table ---------- */
 function renderWords() {
   const nAll = words.length, nNoImg = words.filter(w => !w.image).length, nWarn = words.filter(w => w.image && (!w.ipa || !w.example)).length;
   const nChanged = words.filter(w => complete(w) && w.updated > lastExport).length;
-  $('#flt').innerHTML = [['all', `All ${nAll}`], ['noimg', `No picture ${nNoImg}`], ['warn', `Missing IPA/example ${nWarn}`], ['changed', `Changed since last publish ${nChanged}`]]
+  $('#flt').innerHTML = [['all', `All ${nAll}`], ...TIERS_S.map(([id, ic, nm]) => ['t:' + id, `${ic} ${nm} ${words.filter(w => tierOf(w) === id).length}`]), ['noimg', `No picture ${nNoImg}`], ['warn', `Missing IPA/example ${nWarn}`], ['changed', `Changed since last publish ${nChanged}`]]
     .map(([k, l]) => `<button data-f="${k}" class="${filter === k ? 'on' : ''}">${l}</button>`).join('');
   $('#stats').innerHTML = `<b>${words.filter(complete).length}</b> ready to publish`;
   const q = norm(query);
-  const list = words.filter(w => (filter === 'all' || (filter === 'noimg' && !w.image) || (filter === 'warn' && w.image && (!w.ipa || !w.example)) || (filter === 'changed' && complete(w) && w.updated > lastExport))
+  const list = words.filter(w => (filter === 'all' || (filter.startsWith('t:') && tierOf(w) === filter.slice(2)) || (filter === 'noimg' && !w.image) || (filter === 'warn' && w.image && (!w.ipa || !w.example)) || (filter === 'changed' && complete(w) && w.updated > lastExport))
     && (!q || norm(w.en).includes(q) || norm(w.ru).includes(q)));
   if (!words.length) { $('#tbl').innerHTML = `<div class="empty"><h3>No words yet</h3>Add words one by one, or import your Excel list and drop the images in.</div>`; return; }
-  $('#tbl').innerHTML = `<table><thead><tr><th>#</th><th>Image</th><th>English</th><th>IPA</th><th>Russian</th><th>Example</th><th></th></tr></thead><tbody>
+  $('#tbl').innerHTML = `<table><thead><tr><th>#</th><th>Image</th><th>English</th><th>IPA</th><th>Russian</th><th>Example</th><th>Level</th><th></th></tr></thead><tbody>
     ${list.map(w => `<tr data-id="${w.id}">
       <td class="num">${words.indexOf(w) + 1}</td>
       <td><div class="th" style="${w.image ? `background-image:url('${w.image}')` : ''}">${w.image ? '' : 'no<br>picture'}</div></td>
@@ -253,6 +263,7 @@ function renderWords() {
       <td class="ipa">${esc(w.ipa) || '<span class="warn">missing</span>'}</td>
       <td>${esc(w.ru)}</td>
       <td class="ex">${esc(w.example) || '<span class="warn">missing</span>'}</td>
+      <td class="lvl">${TIERS_S.find(t => t[0] === tierOf(w)).slice(1).join(' ')}</td>
       <td class="row-act"><button data-r="say" title="Listen">🔊</button><button data-r="up" title="Move up">↑</button><button data-r="down" title="Move down">↓</button><button data-r="edit">Edit</button><button data-r="del" title="Delete">✕</button></td></tr>`).join('')}
     </tbody></table>`;
 }
@@ -290,6 +301,7 @@ function openWord(id) {
       <div class="field"><label>Transcription (IPA)</label><input id="m-ipa" value="${esc(w?.ipa)}" placeholder="/ˈæp.əl/"></div>
       <div class="field"><label>Russian translation</label><input class="big" id="m-ru" value="${esc(w?.ru)}"></div>
       <div class="field"><label>Example sentence</label><textarea id="m-ex" rows="3">${esc(w?.example)}</textarea></div>
+      <div class="field"><label>Level</label><select id="m-tier" class="big-sel">${TIERS_S.map(([id, ic, nm]) => `<option value="${id}" ${tierOf(w || {}) === id ? 'selected' : ''}>${ic} ${nm}</option>`).join('')}</select></div>
       <div class="field"><label>Word family <small>(optional) e.g. decision (n), decisive (adj)</small></label><input id="m-fam" value="${esc(w?.family)}" placeholder="decision (n), decisive (adj)"></div>
       <div class="field"><label>Opposite <small>(optional) e.g. unreliable</small></label><input id="m-opp" value="${esc(w?.opp)}" placeholder="unreliable"></div>
       <button class="btn" id="m-auto" type="button">✨ Auto-fill IPA, example, opposite</button> <span class="note" id="m-auto-msg"></span></div></div>
@@ -323,7 +335,7 @@ function openWord(id) {
   };
   const save = async again => {
     if (!validate()) return;
-    const data = { en: $('#m-en', sc).value.trim(), ipa: $('#m-ipa', sc).value.trim(), ru: $('#m-ru', sc).value.trim(), example: $('#m-ex', sc).value.trim(), family: $('#m-fam', sc).value.trim(), opp: $('#m-opp', sc).value.trim(), image, updated: Date.now() };
+    const data = { en: $('#m-en', sc).value.trim(), ipa: $('#m-ipa', sc).value.trim(), ru: $('#m-ru', sc).value.trim(), example: $('#m-ex', sc).value.trim(), family: $('#m-fam', sc).value.trim(), opp: $('#m-opp', sc).value.trim(), tier: $('#m-tier', sc).value, image, updated: Date.now() };
     let rec;
     if (w) { Object.assign(w, data); rec = w; } else { rec = { id: uid(), order: nextOrder(), imageName: '', ...data }; words.push(rec); }
     await putWords([rec]); sc.remove(); renderWords(); toast('Saved');
@@ -368,6 +380,19 @@ async function autoFillAll() {
   if (changed.length) await putWords(changed);
   renderWords(); toast(`Auto-fill: ${got} of ${todo.length} words filled. The rest weren't in the dictionary (phrases usually aren't).`, 6000);
 }
+// your animation set for rewards and penalties: uploaded once, picked in Dad's desk
+async function addAnims(files) {
+  files = files.filter(f => /^(image|video)\//.test(f.type)); if (!files.length) return;
+  media.anims = media.anims || {}; let ok = 0; const big = [];
+  for (const f of files) {
+    if (f.size > 8 * 1048576) { big.push(f.name); continue; }
+    let n = f.name.replace(/\.[a-z0-9]{2,5}$/i, '').replace(/[_-]+/g, ' ').trim() || 'animation', k = n, i = 2;
+    while (media.anims[k] && !confirm(`"${k}" is already in your set. Replace it?`)) k = `${n} ${i++}`;
+    media.anims[k] = await blobToDataURL(f); ok++;
+  }
+  await saveMedia(); renderMedia();
+  toast(`${ok} animation(s) added${big.length ? ` · too large (over 8 MB): ${big.join(', ')}` : ''}. Publish to site, then pick them in Dad's desk.`, 6000);
+}
 async function importExcel() {
   if (!window.XLSX) return toast('Excel reader needs an internet connection the first time. Check the connection and reload.');
   const [f] = await pickFile('.xlsx,.xls,.csv,.ods'); if (!f) return;
@@ -376,16 +401,16 @@ async function importExcel() {
   if (!rows.length) return toast('The sheet is empty.');
   const head = rows[0].map(h => norm(h));
   const find = re => head.findIndex(h => re.test(h));
-  let col = { en: find(/^(en|eng|english|word)/), ipa: find(/ipa|transcr|pronun/), ru: find(/^(ru|rus|russian|translation)/), ex: find(/example|sentence/), img: find(/image|picture|photo|file/), fam: find(/family|forms/), opp: find(/opposite|antonym/) };
+  let col = { en: find(/^(en|eng|english|word)/), ipa: find(/ipa|transcr|pronun/), ru: find(/^(ru|rus|russian|translation)/), ex: find(/example|sentence/), img: find(/image|picture|photo|file/), fam: find(/family|forms/), opp: find(/opposite|antonym/), lvl: find(/^(level|tier|difficulty)/) };
   let start = 1;
-  if (col.en < 0 || col.ru < 0) { col = { en: 0, ipa: 1, ru: 2, ex: 3, img: 4, fam: 5, opp: 6 }; start = 0; }
+  if (col.en < 0 || col.ru < 0) { col = { en: 0, ipa: 1, ru: 2, ex: 3, img: 4, fam: 5, opp: 6, lvl: -1 }; start = 0; }
   const mapEn = new Map(words.map(w => [norm(w.en), w]));
   let added = 0, updated = 0; const changed = [];
   let order = nextOrder() - 1;
   for (const r of rows.slice(start)) {
     const g = i => i >= 0 ? String(r[i] ?? '').trim() : '';
     const en = g(col.en), ru = g(col.ru); if (!en || !ru) continue;
-    const rec = { en, ipa: g(col.ipa), ru, example: g(col.ex), imageName: g(col.img), ...(g(col.fam) ? { family: g(col.fam) } : {}), ...(g(col.opp) ? { opp: g(col.opp) } : {}) };
+    const rec = { en, ipa: g(col.ipa), ru, example: g(col.ex), imageName: g(col.img), ...(g(col.fam) ? { family: g(col.fam) } : {}), ...(g(col.opp) ? { opp: g(col.opp) } : {}), ...(tierFromText(g(col.lvl)) ? { tier: tierFromText(g(col.lvl)) } : {}) };
     const w = mapEn.get(norm(en));
     if (w) { Object.assign(w, rec, { imageName: rec.imageName || w.imageName, ipa: rec.ipa || w.ipa, example: rec.example || w.example, updated: Date.now() }); changed.push(w); updated++; }
     else { const nw = { id: uid(), order: ++order, image: null, updated: Date.now(), ...rec }; words.push(nw); mapEn.set(norm(en), nw); changed.push(nw); added++; }
@@ -415,7 +440,7 @@ async function addImages(files) {
 /* ---------- template ---------- */
 function downloadTemplate() {
   if (!window.XLSX) return toast('Needs an internet connection the first time.');
-  const ws = XLSX.utils.aoa_to_sheet([['English', 'IPA', 'Russian', 'Example', 'Image', 'Family', 'Opposite'], ['apple', '/ˈæp.əl/', 'яблоко', 'She eats an apple every morning.', 'apple.jpg', '', ''], ['brave', '/breɪv/', 'смелый', 'It was a brave decision.', 'brave.jpg', 'bravery (n), bravely (adv)', 'cowardly']]);
+  const ws = XLSX.utils.aoa_to_sheet([['English', 'IPA', 'Russian', 'Example', 'Image', 'Family', 'Opposite', 'Level'], ['apple', '/ˈæp.əl/', 'яблоко', 'She eats an apple every morning.', 'apple.jpg', '', '', 'Baby'], ['brave', '/breɪv/', 'смелый', 'It was a brave decision.', 'brave.jpg', 'bravery (n), bravely (adv)', 'cowardly', 'Boy-shmoi']]);
   ws['!cols'] = [{ wch: 18 }, { wch: 16 }, { wch: 18 }, { wch: 48 }, { wch: 18 }, { wch: 28 }, { wch: 16 }];
   const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Words'); XLSX.writeFile(wb, 'WordShredder_words_template.xlsx');
 }
@@ -425,7 +450,11 @@ function mediaHTML(u, fit = 'cover') { if (!u) return null; return u.startsWith(
 function renderMedia() {
   MEDIA_KEYS.forEach(k => { $('#pv-' + k).innerHTML = mediaHTML(media[k]) || 'Placeholder shown in the app';
     const v = $('#pv-' + k + ' video'); if (v && k !== 'done') { v.controls = false; v.muted = true; v.loop = true; v.autoplay = true; v.play().catch(() => {}); } });
-  media.avatars = media.avatars || {};
+  media.avatars = media.avatars || {}; media.anims = media.anims || {};
+  const an = Object.entries(media.anims).sort((a, b) => a[0].localeCompare(b[0]));
+  $('#anims-n').textContent = an.length ? `${an.length} animation${an.length === 1 ? '' : 's'}` : 'None yet';
+  $('#anims').innerHTML = an.map(([n, u]) => `<div class="lv"><div class="lvh"><span title="${esc(n)}">${esc(n.length > 14 ? n.slice(0, 13) + '…' : n)}</span><button data-anclear="${esc(n)}">remove</button></div><div class="prev">${mediaHTML(u)}</div><input data-anname="${esc(n)}" value="${esc(n)}" title="Name shown in Dad's desk"></div>`).join('') || '<div class="note">Drag your GIFs onto this page, or press “Add animations”.</div>';
+  $('#anims').querySelectorAll('video').forEach(v => { v.muted = true; v.loop = true; v.autoplay = true; v.controls = false; v.play().catch(() => {}); });
   $('#avatars').innerHTML = Array.from({ length: 12 }, (_, i) => { const n = i + 1, u = media.avatars[n];
     return `<div class="lv"><div class="lvh"><span>AVATAR ${n}</span>${u ? `<button data-avclear="${n}">remove</button>` : ''}</div><div class="prev" data-av="${n}" style="border-radius:50%">${u ? `<img src="${u}" alt="">` : `<b>+</b>`}</div></div>`; }).join('');
   $('#levels').innerHTML = Array.from({ length: LEVELS }, (_, i) => {
@@ -494,7 +523,7 @@ async function mergeIntoStudio(d, onSite = null) {
   for (const p of d.words) {
     if (!p.en) continue;
     if (p.type === 'verb') { if (p.image) VIMG[p.en] = p.image; VON = true; continue; }
-    const rec = { en: p.en, ipa: p.ipa || '', ru: p.ru || '', example: p.example || '', family: p.family || '', opp: p.opp || '', image: p.image || null, updated: p.updated || Date.now() };
+    const rec = { en: p.en, ipa: p.ipa || '', ru: p.ru || '', example: p.example || '', family: p.family || '', opp: p.opp || '', tier: p.tier || '', image: p.image || null, updated: p.updated || Date.now() };
     const w = mapId.get(p.id) || mapEn.get(norm(p.en));
     if (w && onSite && (w.updated || 0) > Math.max(syncAt, lastExport)) continue;   // edited here and not published yet: keep this version
     if (w) { Object.assign(w, rec); changed.push(w); updated++; }
@@ -503,7 +532,7 @@ async function mergeIntoStudio(d, onSite = null) {
   await putWords(changed); await kvSet('verbImgs', VIMG); await kvSet('verbsOn', VON);
   if (d.media) {
     MEDIA_KEYS.forEach(k => { if (d.media[k]) media[k] = d.media[k]; });
-    Object.assign(media.levels, d.media.levels || {}); media.avatars = { ...(media.avatars || {}), ...(d.media.avatars || {}) };
+    Object.assign(media.levels, d.media.levels || {}); media.avatars = { ...(media.avatars || {}), ...(d.media.avatars || {}) }; media.anims = { ...(media.anims || {}), ...(d.media.anims || {}) };
     if (Array.isArray(d.media.levelNames) && d.media.levelNames.length === LEVELS) media.levelNames = d.media.levelNames;
     if (d.media.wordsPerLevel) media.wordsPerLevel = d.media.wordsPerLevel;
     await saveMedia(); renderMedia();
@@ -535,13 +564,15 @@ async function buildSite() {
   const out = { format: 'wordshredder', version: 2, kind: 'site', updated: new Date().toISOString(), words: [], media: {} };
   for (const w of ready) {
     const f = w.image ? await fileFor(w.image, 'img', slugify(w.en)) : null; if (f) files.set(f.path, f.b64);
-    out.words.push({ id: w.id, en: w.en, ipa: w.ipa || '', ru: w.ru, example: w.example || '', ...(w.family ? { family: w.family } : {}), ...(w.opp ? { opp: w.opp } : {}), updated: w.updated || 0, image: f ? f.path : '' });
+    out.words.push({ id: w.id, en: w.en, ipa: w.ipa || '', ru: w.ru, example: w.example || '', ...(w.family ? { family: w.family } : {}), ...(w.opp ? { opp: w.opp } : {}), tier: tierOf(w), updated: w.updated || 0, image: f ? f.path : '' });
   }
   for (const k of MEDIA_KEYS) if (media[k]) { const f = await fileFor(media[k], 'media', k); if (f) { files.set(f.path, f.b64); out.media[k] = f.path; } }
   out.media.levels = {};
   for (const [n, u] of Object.entries(media.levels || {})) if (u) { const f = await fileFor(u, 'levels', 'level-' + String(n).padStart(2, '0')); if (f) { files.set(f.path, f.b64); out.media.levels[n] = f.path; } }
   if (VON) VERBS.forEach((v, i) => { out.words.push({ id: 'v-' + v[0], type: 'verb', seq: i + 1, en: v[0], ru: v[3], past: v[1], pp: v[2], note: v[4], ipa: '', example: '', updated: 1, image: '' }); });
   for (const w of out.words) if (w.type === 'verb' && VIMG[w.en]) { const f = await fileFor(VIMG[w.en], 'verbs', String(w.seq).padStart(3, '0') + '-' + slugify(w.en)); files.set(f.path, f.b64); w.image = f.path; }
+  out.media.anims = {};
+  for (const [n, u] of Object.entries(media.anims || {})) if (u) { const f = await fileFor(u, 'anims', slugify(n)); if (f) { files.set(f.path, f.b64); out.media.anims[n] = f.path; } }
   out.media.avatars = {};
   for (const [n, u] of Object.entries(media.avatars || {})) if (u) { const f = await fileFor(u, 'avatars', 'avatar-' + String(n).padStart(2, '0')); if (f) { files.set(f.path, f.b64); out.media.avatars[n] = f.path; } }
   out.media.levelNames = media.levelNames;
@@ -621,7 +652,7 @@ async function publishDialog(force = false) {
   const sc = document.createElement('div'); sc.className = 'scrim';
   sc.innerHTML = `<div class="modal" style="max-width:560px"><h2>Publish to site</h2>
     ${site.skipped ? `<p class="bad" style="margin:0 0 12px">${site.skipped} item(s) have no English or no translation and are left out.</p>` : ''}
-    <p class="note"><b>${site.manifest.words.filter(w => w.type !== 'verb').length}</b> words · <b>${site.manifest.words.filter(w => w.type === 'verb').length}</b> verbs (${site.manifest.words.filter(w => w.type === 'verb' && w.image).length} with pictures) · <b>${Object.keys(site.manifest.media.levels).length}</b> level pictures · <b>${Object.keys(site.manifest.media.avatars).length}</b> avatars${MEDIA_KEYS.filter(k => site.manifest.media[k]).length ? ' · ' + MEDIA_KEYS.filter(k => site.manifest.media[k]).length + ' of 4 media' : ''}</p>
+    <p class="note"><b>${site.manifest.words.filter(w => w.type !== 'verb').length}</b> words · <b>${site.manifest.words.filter(w => w.type === 'verb').length}</b> verbs (${site.manifest.words.filter(w => w.type === 'verb' && w.image).length} with pictures) · <b>${Object.keys(site.manifest.media.levels).length}</b> level pictures · <b>${Object.keys(site.manifest.media.avatars).length}</b> avatars · <b>${Object.keys(site.manifest.media.anims || {}).length}</b> animations${MEDIA_KEYS.filter(k => site.manifest.media[k]).length ? ' · ' + MEDIA_KEYS.filter(k => site.manifest.media[k]).length + ' of 4 media' : ''}</p>
     <p class="note">New files to upload: <b>${upload.length}</b> (${upMB.toFixed(1)} MB)${remove.length ? ` · old files to remove: <b>${remove.length}</b>` : ''}</p>
     <p class="note" style="font-size:12.5px">His phone downloads only the new files, next time he opens Word Shredder with internet. His progress is kept. Items you deleted here are removed from his phone too.</p>
     <div class="m-foot"><span class="msg" id="p-msg"></span><button class="btn" id="p-set">Settings</button><button class="btn" id="p-cancel">Cancel</button><button class="btn gold" id="p-go">Publish</button></div></div>`;
@@ -674,6 +705,7 @@ async function loadFromSite(asked = false) {
       for (const k of MEDIA_KEYS) if (m[k]) data.media[k] = await get(m[k]);
       for (const [lv, p] of Object.entries(m.levels || {})) data.media.levels[lv] = await get(p);
       data.media.avatars = {}; for (const [n, p] of Object.entries(m.avatars || {})) data.media.avatars[n] = await get(p);
+      data.media.anims = {}; for (const [n, p] of Object.entries(m.anims || {})) data.media.anims[n] = await get(p);
       data.media.levelNames = m.levelNames; data.media.wordsPerLevel = m.wordsPerLevel;
     } else {
       r = await fetch(base + 'pool.json', { cache: 'no-cache' });
@@ -709,6 +741,7 @@ document.addEventListener('click', async e => {
   const cl = t.closest('[data-clear]'); if (cl) { media[cl.dataset.clear] = null; await saveMedia(); $('#info-' + cl.dataset.clear).textContent = ''; return renderMedia(); }
   const lv = t.closest('[data-lv]'); if (lv) { const [f] = await pickFile('image/*'); if (!f) return; media.levels[lv.dataset.lv] = await processImage(f, 700); await saveMedia(); return renderMedia(); }
   const av = t.closest('[data-av]'); if (av) { const [f] = await pickFile('image/*'); if (!f) return; media.avatars[av.dataset.av] = await squareImage(f, 320); await saveMedia(); return renderMedia(); }
+  const anc = t.closest('[data-anclear]'); if (anc) { if (!confirm(`Remove "${anc.dataset.anclear}" from your animation set? Rewards or penalties that use it go back to a placeholder after the next Publish.`)) return; delete media.anims[anc.dataset.anclear]; await saveMedia(); return renderMedia(); }
   const ac = t.closest('[data-avclear]'); if (ac) { delete media.avatars[ac.dataset.avclear]; await saveMedia(); return renderMedia(); }
   const lc = t.closest('[data-lvclear]'); if (lc) { delete media.levels[lc.dataset.lvclear]; await saveMedia(); return renderMedia(); }
   const a = t.closest('[data-a]')?.dataset.a;
@@ -719,6 +752,7 @@ document.addEventListener('click', async e => {
   if (a === 'excel') importExcel();
   if (a === 'images') addImages(await pickFile('image/*', true));
   if (a === 'template') downloadTemplate();
+  if (a === 'anims') addAnims(await pickFile('image/gif,image/webp,image/png,image/jpeg,video/mp4,video/webm', true));
   if (a === 'autofill') autoFillAll();
   if (a === 'export') exportDialog();
   if (a === 'open-pool') openPool();
@@ -727,6 +761,7 @@ document.addEventListener('click', async e => {
 });
 document.addEventListener('change', async e => {
   if (e.target.id === 'verbs-on') { VON = e.target.checked; await kvSet('verbsOn', VON); return; }
+  const ann = e.target.dataset?.anname; if (ann !== undefined) { const nn = e.target.value.trim(); if (nn && nn !== ann && !media.anims[nn]) { media.anims[nn] = media.anims[ann]; delete media.anims[ann]; await saveMedia(); toast('Renamed. If a reward already used the old name, pick it again in Dad\'s desk.', 5000); } renderMedia(); return; }
   const n = e.target.dataset?.lvname; if (n) { media.levelNames[n - 1] = e.target.value.trim() || DEFAULT_LEVEL_NAMES[n - 1]; await saveMedia(); }
   if (e.target.id === 'per') { media.wordsPerLevel = Math.max(10, parseInt(e.target.value) || 100); await saveMedia(); renderMedia(); }
 });
@@ -734,7 +769,7 @@ $('#q').oninput = e => { query = e.target.value; renderWords(); };
 const drop = $('#drop');
 ['dragenter', 'dragover'].forEach(ev => document.addEventListener(ev, e => { if ($('.scrim')) return; e.preventDefault(); drop.classList.add('over'); $('#vdrop').classList.add('over'); }));
 ['dragleave', 'drop'].forEach(ev => document.addEventListener(ev, e => { if (ev === 'dragleave' && e.relatedTarget) return; drop.classList.remove('over'); $('#vdrop').classList.remove('over'); }));
-document.addEventListener('drop', e => { if ($('.scrim')) return; e.preventDefault(); const fs = [...e.dataTransfer.files]; if (!$('#t-verbs').classList.contains('hidden')) addVerbImages(fs); else addImages(fs); });
+document.addEventListener('drop', e => { if ($('.scrim')) return; e.preventDefault(); const fs = [...e.dataTransfer.files]; if (!$('#t-verbs').classList.contains('hidden')) addVerbImages(fs); else if (!$('#t-media').classList.contains('hidden')) addAnims(fs); else addImages(fs); });
 
 (async () => {
   db = await openDB();
