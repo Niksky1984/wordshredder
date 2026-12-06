@@ -48,6 +48,12 @@ Then **Publish to site** (Studio) or **Save & send to his phone** (admin page).
 
 100 verbs built into Studio, in learning order (10 sets of 10). Verbs have **their own button** (home screen and Verbs tab), their own blue practice window and their own score. Verb practice never fills a word session and does not count for word levels; word sessions contain no verbs. Admin page → Rules: *Verb practice length* (default 5 min) and *Irregular verbs in rotation* (default 6). Rewards can use the rule *Every N irregular verbs learned*. First meeting: pick the right forms out of 6. After that: type **both** the past simple and the past participle; one wrong form = miss. Both learnt/learned, burnt/burned, was/were and got/gotten are accepted. His **Verbs** tab shows the sets and his progress.
 
+## New in 1.3 · 🚨 Strict alerts + 🛡️ Shredder Guard
+- Studio → Media → 🚨 English-time alert: your 9:16 MP4.
+- Dad's desk → Rules → 🚨 Strict alerts: on/off, every N minutes, first alert after N minutes. While a session window is open and that session is not counted, the video interrupts him. The buttons ("Start my session now" / "Again in N min") appear only after the video has played. Never during a session, never on excused days; it stops as soon as the session counts.
+- In Word Shredder it always works. Over other apps it needs Shredder Guard (the Android app, see ShredderGuard_source.zip → README.md).
+- Dad's desk → Setup → 4 · Shredder Guard: makes the Guard code (with your PIN). Overview → 🛡️ Guard: last check, alerts today, warnings when it goes silent or the permission is switched off.
+
 ## New in 1.2 · 📘 B1 grammar course
 - 5 topics, 24 units, 240 questions: Present Perfect · Conditionals (zero / first / second) · Passive (present & past) · Reported Speech · Past tenses together (past continuous + past simple, used to, past perfect). Each topic starts with a short recap of the A2 form it needs.
 - Inside his normal sessions: every 3rd card is a grammar question until the number Dad set (default 4), then every 5th. Three kinds: choose, type the gap (haven't / havent / have not all accepted), build the sentence from tiles (with trap words).

@@ -385,6 +385,12 @@ div#snow{position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.5;
 .g-u{display:flex;gap:10px;align-items:center;width:100%;text-align:left;padding:10px;border-radius:12px;margin-top:6px;background:rgba(255,255,255,.05);border:1px solid var(--line)}
 .g-u.now{border-color:var(--gold);background:rgba(233,168,90,.12)}.g-u[disabled]{opacity:.45}
 .g-ui{font-size:18px}.g-ut{flex:1;font-weight:700}.g-ut small{display:block;font-weight:500;color:var(--muted);font-size:12px}.g-ut em{font-style:normal;font-size:11px;color:#ffd166;margin-left:4px}
+/* 🚨 alert */
+.alert-pop{position:fixed;inset:0;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:200}
+.alert-pop video{width:100%;height:100%;object-fit:contain;background:#000}
+.al-ph{text-align:center;padding:24px;color:#fff}.al-ic{font-size:72px;animation:tw 1s ease-in-out infinite}.al-ph h2{font-family:var(--serif);font-size:38px;margin:8px 0}
+.al-acts{position:absolute;left:16px;right:16px;bottom:calc(var(--sb,0px) + 24px);display:flex;flex-direction:column;gap:10px}.al-acts.hidden{display:none}
+.al-acts .ghost{background:rgba(0,0,0,.55)}
 
 </style>
 </head>
@@ -467,6 +473,7 @@ const CFG_DEFAULT = {
   speak: true,            // speaking test (Chrome speech recognition)
   adaptive: true,         // each word's timer shrinks as he answers it fast
   hardMult: 1.5,          // Hard mode: coins × this for sessions played in Hard mode
+  alert: { on: false, every: 7, delay: 0 },   // 🚨 strict alerts: his alert video every N minutes while a session window is open and not done (in the app and by Shredder Guard)
   needNet: true,          // sessions start only online, after checking the phone's clock against the internet
 };
 const RULE_TYPES = {
@@ -1460,11 +1467,11 @@ const gState = () => ({ unit: gCur(), total: G_UNITS.length, seen: Object.keys(G
    Words/media: content/words.json (published from Studio)
    Storage: IndexedDB · Rules (schedule, rewards): CFG
    ========================================================= */
-const APP_VERSION = '1.2';   // 0.1 app + Studio · 0.2 online link, signed rules, admin page · 0.3 avatar, real snow · 0.4 irregular verbs
+const APP_VERSION = '1.3';   // 0.1 app + Studio · 0.2 online link, signed rules, admin page · 0.3 avatar, real snow · 0.4 irregular verbs
 const DAY = 86400000;
 const REVIEW_DAYS = [2, 5, 12, 30, 60, 120];
 const ACTIVE_CAP = 12;                                   // items in rotation at a time
-const MEDIA_KEYS = ['home', 'done', 'ok', 'bad'];        // home scene · session-finished video · correct / wrong reaction
+const MEDIA_KEYS = ['home', 'done', 'ok', 'bad', 'alert'];        // home scene · session-finished video · correct / wrong reaction
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const clock = () => new Date();                          // the phone's own time
 
@@ -1785,6 +1792,33 @@ function coinTag(r) {
   if (off) return `<div class="coin-tag off"><img src="img/bag_gold.png" alt=""><small>only on ${r.tiers.map(id => tierById(id).icon + ' ' + esc(tierById(id).name)).join(' / ')}</small></div>`;
   return `<div class="coin-tag"><img src="img/bag_gold.png" alt=""><b class="gold-num">+${fmtCoins(Math.round(r.coins * pct / 100))}</b>${pct !== 100 ? ` <small>${pct}% on ${t.icon} ${esc(t.name)}</small>` : ''}${r.approve ? ' <small>after Dad\'s OK</small>' : ''}</div>`;
 }
+/* ---------- 🚨 strict alerts inside the app (Shredder Guard does the same over other apps) ---------- */
+const alertCfgA = () => ({ ...CFG_DEFAULT.alert, ...(CFG.alert || {}) });
+let alertLast = 0, alertOpen = false, GUARD_SEEN = null;   // GUARD_SEEN: Shredder Guard's last report (then Guard shows the alerts, not the app)
+const guardActive = () => GUARD_SEEN && GUARD_SEEN.overlay && Date.now() - (GUARD_SEEN.at || 0) < 40 * 60000;
+// Shredder Guard must stay quiet during a session: the app tells it, through Dad's repo, until when
+const setLive = until => { if (LINK && navigator.onLine) gh.put('log/live.json', b64.utf8(JSON.stringify({ until, at: Date.now() })), 'live').catch(() => {}); };
+// "Start my English now" in Guard opens the app with #go: no second alert, the session starts
+function goFromGuard() { if (location.hash !== '#go') return; history.replaceState(null, '', location.pathname + location.search); alertLast = Date.now(); if (!sess) setTimeout(() => startSession(), 800); }
+addEventListener('hashchange', goFromGuard);
+function alertDue(now = clock()) {
+  const a = alertCfgA(); if (!a.on || excused(ymd(now))) return false;
+  const m = nowMin(now);
+  return dayStatus(ymd(now), now).some((s, i) => s === 'open' && CFG.slots[i] && m >= hm(CFG.slots[i].from) + (a.delay || 0));
+}
+async function checkAlert(force) {
+  if (sess || overlayOpen || alertOpen || document.hidden || guardActive() || !alertDue()) return;
+  const a = alertCfgA(); if (!force && Date.now() - alertLast < a.every * 60000) return;
+  alertLast = Date.now(); alertOpen = true;
+  const b = await blobGet('media:alert'), u = b ? await imgURL('media:alert') : null;
+  const sc = openScrim(`<div class="alert-pop">${u ? `<video id="al-v" src="${u}" playsinline autoplay></video>` : `<div class="al-ph"><div class="al-ic">🚨</div><h2>English time!</h2><p>Your session is waiting. This is not a request.</p></div>`}
+    <div class="al-acts hidden" id="al-acts"><button class="primary gold" data-al="go">▶ Start my session now</button><button class="ghost" data-al="later">Again in ${a.every} min</button></div></div>`);
+  const v = $('#al-v', sc), show = () => $('#al-acts', sc)?.classList.remove('hidden');   // the buttons come only after the video
+  if (v) { v.onended = show; v.onerror = show; v.play().catch(() => { v.muted = true; v.play().catch(show); }); setTimeout(show, 30000); } else setTimeout(show, 5000);
+  sc.addEventListener('click', e => { const bt = e.target.closest('[data-al]'); if (!bt) return; v?.pause(); sc.close(); alertOpen = false; alertLast = Date.now(); if (bt.dataset.al === 'go') startSession(); });
+}
+setInterval(() => checkAlert(), 30000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(() => checkAlert(), 1500); });
 const bankOffers = () => (CFG.offers || []).filter(o => !o.off && o.title);
 // matured deals come home: the phone's clock is checked first, then he sees the pop-up
 async function collectDeals() {
@@ -2158,6 +2192,7 @@ async function startSession(mode = 'words') {
   const slot = vm || fx || ex ? -1 : openSlot(), ms = (vm ? CFG.verbMinutes || 5 : fx ? CFG.fixMinutes || 5 : ex ? E.minutes : CFG.minutes) * 60000;
   sess = { id: uid(), mode, tier: myTier(), spotId: SPOT?.id, hard: !!S.hard && (mode === 'words' || mode === 'verbs'), start: Date.now(), skew: skew === null ? null : Math.round(skew / 1000), slot, total: ms, remaining: ms, last: performance.now(), cards: 0, correct: 0, wrong: 0, timeouts: 0, left: 0, fast: 0, learned: 0, deck: [], prevId: null, cur: null, done: false };
   refillDeck();
+  if (mode === 'words') setLive(Date.now() + ms + 60000);
   $('#session').classList.toggle('verbs', vm || fx); $('#session').classList.toggle('exam', ex); $('#s-mode').textContent = vm ? '🔁 Irregular verbs' : fx ? '🎯 Fix my mistakes' : sp ? '🚨 Spot check' : ex ? '⛷️ Black Run' : '';
   $('#session').classList.remove('hidden'); updateHead();
   clearInterval(tickT); tickT = setInterval(tick, 100);
@@ -2431,6 +2466,7 @@ async function finishSession(timeUp) {
   const rec = { id: s.id, day, start: s.start, end: Date.now(), skew: s.skew, tier: s.tier, hard: s.hard || undefined, ok: valid, slot: credit, slots: CFG.slots.length, cfgV: CFG.v || 0, minutes: CFG.minutes, need: CFG.minCorrect, cards: s.cards, correct: s.correct, wrong: s.wrong, timeouts: s.timeouts, left: s.left, fast: s.fast, learned: s.learned, quit: !timeUp, ...(s.g ? { g: s.g.n, gok: s.g.ok, gneed: gramCfg().min } : {}) };
   LOG.push(rec); await kvSet('sessions', LOG);
   if (learnedCount() > PEAK) { PEAK = learnedCount(); await kvSet('peak', PEAK); }
+  setLive(0);
   const close = () => { $('#session').classList.add('hidden'); $('#stage').innerHTML = ''; sess = null; render(); syncData(); checkBadges(); setTimeout(checkPenalties, 600); };   // send the log once the session is closed
   if (!timeUp) return close();
   const b = await blobGet('media:done'), url = b ? await imgURL('media:done') : null;
@@ -2534,7 +2570,7 @@ async function pullRules() {
   }
   await kvSet('rewSrc', src);
   if (changed && !sess) { render(); noticeDecisions(); checkBadges(); }
-  if (!sess) { setTimeout(checkTiers, 900); setTimeout(checkDeals, 1600); }
+  if (!sess) { setTimeout(checkTiers, 900); setTimeout(checkDeals, 1600); setTimeout(() => checkAlert(), 2600); }
   if (!sess) checkPenalties();
   if (!sess) noticeSpot();
 }
@@ -2592,7 +2628,8 @@ async function syncData() {                               // safe to call any ti
       let hit = 0; LOG.forEach(x => { if (!x.synced && x.skew == null) { x.ok = false; x.clock = Math.round(sk / 60000); hit++; } });
       if (hit) { await kvSet('sessions', LOG); EV.push({ t: Date.now(), kind: 'clock', item: `${Math.round(sk / 60000)} min · ${hit} session(s) not counted`, sid: '' }); await kvSet('events', EV); }
     }
-    await pullRules(); await restoreFromBackup(); await pushLog(); SYNC = { at: Date.now(), err: '' }; }
+    await pullRules(); await restoreFromBackup(); await pushLog(); SYNC = { at: Date.now(), err: '' };
+    try { const g = await gh.text('log/guard.json'); GUARD_SEEN = g ? JSON.parse(g.text) : null; } catch {} }
   catch (e) { SYNC = { at: SYNC.at, err: String(e.message || e).slice(0, 60) }; console.warn('sync', e); }
   finally { syncBusy = false; if (tab === 'settings' && !sess) renderSettings(); }
 }
@@ -2655,7 +2692,7 @@ document.addEventListener('keydown', e => {
   LV = { names: DEFAULT_LEVEL_NAMES.slice(), ...((await kvGet('levels')) || {}) };
   PEAK = (await kvGet('peak')) || 0; VPEAK = (await kvGet('vpeak')) || 0; LINK = (await kvGet('link')) || null; AV = (await kvGet('avatars')) || []; REQ = (await kvGet('requests')) || []; RUNS = (await kvGet('runs')) || []; GOAL = (await kvGet('goal')) || ''; G = { ...G, ...((await kvGet('grammar')) || {}) };
   await takeLinkFromURL();
-  render(); snow();
+  render(); snow(); goFromGuard();
   if (navigator.storage?.persist) navigator.storage.persist().catch(() => {});
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
   syncFromSite(); syncData();

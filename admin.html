@@ -383,6 +383,12 @@ div#snow{position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.5;
 .g-u{display:flex;gap:10px;align-items:center;width:100%;text-align:left;padding:10px;border-radius:12px;margin-top:6px;background:rgba(255,255,255,.05);border:1px solid var(--line)}
 .g-u.now{border-color:var(--gold);background:rgba(233,168,90,.12)}.g-u[disabled]{opacity:.45}
 .g-ui{font-size:18px}.g-ut{flex:1;font-weight:700}.g-ut small{display:block;font-weight:500;color:var(--muted);font-size:12px}.g-ut em{font-style:normal;font-size:11px;color:#ffd166;margin-left:4px}
+/* 🚨 alert */
+.alert-pop{position:fixed;inset:0;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:200}
+.alert-pop video{width:100%;height:100%;object-fit:contain;background:#000}
+.al-ph{text-align:center;padding:24px;color:#fff}.al-ic{font-size:72px;animation:tw 1s ease-in-out infinite}.al-ph h2{font-family:var(--serif);font-size:38px;margin:8px 0}
+.al-acts{position:absolute;left:16px;right:16px;bottom:calc(var(--sb,0px) + 24px);display:flex;flex-direction:column;gap:10px}.al-acts.hidden{display:none}
+.al-acts .ghost{background:rgba(0,0,0,.55)}
 
 /* admin page additions (on top of app.css) */
 body{user-select:text;-webkit-user-select:text}
@@ -575,6 +581,7 @@ const CFG_DEFAULT = {
   speak: true,            // speaking test (Chrome speech recognition)
   adaptive: true,         // each word's timer shrinks as he answers it fast
   hardMult: 1.5,          // Hard mode: coins × this for sessions played in Hard mode
+  alert: { on: false, every: 7, delay: 0 },   // 🚨 strict alerts: his alert video every N minutes while a session window is open and not done (in the app and by Shredder Guard)
   needNet: true,          // sessions start only online, after checking the phone's clock against the internet
 };
 const RULE_TYPES = {
@@ -1319,6 +1326,7 @@ const HELP = [
   ['📘 Grammar · B1 course in', 'The grammar course inside his normal sessions. Every few cards he gets a grammar question from his current unit (and some review). A new unit begins with a rule card he can read in English or Russian. He passes a unit with the pass mark over his last 10 answers; then the next opens.'],
   ['His phone', 'When his phone last sent its data and whether it already has your newest rules. If it says "old rules", he just needs to open the app with internet.'],
   ['Today', 'Each box is one of today\'s sessions: ✅ done, ❌ missed, 🤒 excused (you let him off). Times are his phone\'s time.'],
+  ['🛡️ Shredder Guard', 'The alert app on his phone. It reports every 15 minutes. Silent for a long time = phone off, no internet, or he stopped/uninstalled it. It also tells you if he switched off "Display over other apps".'],
   ['📘 Grammar · B1 course', 'Where he is in the grammar course: the unit now, how well he does it, and the questions he misses most. Each small square is a unit: green = passed, gold = now.'],
   ['🔁 Irregular verbs', 'The separate verb practice (the "Verbs" button in his app). It has its own score and never counts as a word session.'],
   ['To pay', 'Real-life rewards he has earned (cinema, fishing…). Tick them off when you have given them to him.'],
@@ -1330,6 +1338,7 @@ const HELP = [
   ['Items (', 'All his words and verbs, the most-missed first. Words are added and edited in Studio.'],
   ['Schedule', 'The time windows for his daily sessions. He must START each session inside its window. Missing one can trigger the "Missed a session" penalty.'],
   ['Difficulty levels', 'The three slopes. He starts on 🍼 Baby; the others open when he reaches the level you set. "Pays %" = how much of each reward\'s coins he gets on that slope: 100% = the amount written on the reward card.'],
+  ['🚨 Strict alerts', 'Your alert video interrupts him every few minutes while a session window is open and the session is not done yet. Inside Word Shredder it always works; over other apps it needs Shredder Guard on his phone (Setup → 4).'],
   ['What counts', 'What a session must contain to count: length, how many correct answers, how many correct tests before a word counts as learned. The grey text under each line says what that line does.'],
   ['⛷️ Black Run', 'A weekly exam on words he already learned. All typed, one try each. Pay coins for it with a reward card set to "Black Run passed".'],
   ['🚨 Spot checks · ', 'A surprise check that is live now or recent: did he do it in time, and his score.'],
@@ -1356,6 +1365,7 @@ const HELP = [
   ['2 · Signing key', 'Proves to his phone that the rules came from you, so he cannot fake them. Back it up: without it, his phone stops accepting new rules.'],
   ['Token expiry', 'Enter when your GitHub tokens expire, and this page reminds you before they do.'],
   ['🩺 Health check', 'Tests every part (website, token, key, his phone) and says how to fix what is broken.'],
+  ['4 · Shredder Guard', 'Makes the setup code for Shredder Guard. Paste the code into Guard on his phone once. The PIN is yours: Guard asks for it before anyone can change or remove its settings.'],
   ['3 · Link his phone', 'Makes the one-time link that sets up his app. Open it on HIS phone only.'],
 ];
 const RW_HELP = `<div class="panel about-card"><div class="kicker">🎁 Reward cards · how one card works</div><div class="about-grid">
@@ -1454,6 +1464,7 @@ async function loadAll() {
     for (const e of Array.isArray(dir) ? dir : []) if (/^sessions-\d{4}-\d{2}\.json$/.test(e.name)) { const t = await gh.text('log/' + e.name); try { LOG.push(...JSON.parse(t.text)); } catch {} }
     LOG.sort((a, b) => a.start - b.start);
     const st = await gh.text('log/state.json').catch(() => null); STATE = null; if (st) try { STATE = JSON.parse(st.text); } catch {}
+    const gd = await gh.text('log/guard.json').catch(() => null); GUARD = null; if (gd) try { GUARD = JSON.parse(gd.text); } catch {}
     busy = ''; dirty = false; setTimeout(popRequests, 300); checkIntegrity(); loadAnims();
   } catch (e) { busy = ''; toast(e.message, 7000); if (/Token|repo/.test(e.message)) tab = 'setup'; }
   render();
@@ -1532,6 +1543,7 @@ function vOverview() {
     <div class="panel"><div class="kicker">🔁 Irregular verbs · separate practice, own score</div>
       <div class="stats four" style="margin:10px 0 0"><div class="stat"><b>${STATE?.verbs ?? '–'}${STATE?.verbTotal ? ' / ' + STATE.verbTotal : ''}</b><span>verbs learned</span></div><div class="stat"><b>${STATE ? STATE.items.filter(i => i.verb && i.seen && !i.learned).length : '–'}</b><span>verbs in progress</span></div>
         <div class="stat"><b>${v7.filter(x => !x.quit).length}${v7.filter(x => x.quit).length ? ` <small class="hint">(+${v7.filter(x => x.quit).length} quit)</small>` : ''}</b><span>verb practices · last 7 days</span></div><div class="stat"><b>${v7.reduce((a, x) => a + x.cards, 0) ? Math.round(v7.reduce((a, x) => a + x.correct, 0) / v7.reduce((a, x) => a + x.cards, 0) * 100) + '%' : '–'}</b><span>verb answers correct</span></div></div></div>
+    ${vGuard()}
     ${vGrammar()}
     ${vSpots()}
     ${vTreasury(false)}
@@ -1578,6 +1590,7 @@ function vRules() {
         <span class="times">${t.id === 'baby' ? '<span class="hint">from the start</span>' : `<span class="hint">opens at level</span><input type="number" min="1" max="15" data-tier="${t.id}.unlock" value="${c.unlock}" style="width:70px">`}<span class="hint">pays</span><input type="number" min="0" max="1000" step="5" data-tier="${t.id}.pct" value="${c.pct}" style="width:80px"><span class="hint">% of coins</span></span></div>`; }).join('')}
       <div class="hint" style="margin-top:8px">He chooses his slope on his home screen once it opens. New words come from his slope; learned words keep coming back for review. Coins: every reward pays this % of the coins you wrote on it, by the slope he was on in that session. 100% = exactly the written amount, 50% = half, 150% = one and a half. Levels go by "Learned items per level" below: with 10, level 5 needs 40 learned words and level 15 needs 140 (of the 200).</div>
       ${(() => { const n = (STATE?.items || []).filter(i => !i.verb).length, need = 14 * (CFG.perLevel || 10); return n && need > n ? `<div class="hint" style="margin-top:6px;color:var(--gold2)">⚠️ Level 15 needs ${need} learned words, but he has only ${n}. Set "Learned items per level" to ${Math.max(1, Math.floor(n / 14))} or less.</div>` : ''; })()}</div>
+    ${vAlertRules()}
     ${vGramRules()}
     <div class="panel"><div class="kicker">What counts</div>
       <div class="set-row"><span>His name<div class="hint">Shown on the home screen</div></span><input type="text" data-str="name" value="${esc(CFG.name)}"></div>
@@ -1879,6 +1892,11 @@ function vSetup() {
       <div class="set-row"><span>His phone's token</span><input type="password" id="a-son" placeholder="github_pat_…"></div>
       <button class="btn gold" data-act="makelink" style="margin-top:10px" ${A && KEY ? '' : 'disabled'}>Make the link</button>
       <textarea id="a-link" readonly class="hidden" rows="5" data-site="${esc(site)}"></textarea><button class="btn hidden" id="a-copy" data-act="copylink" style="margin-top:8px">Copy the link</button></div>
+    <div class="panel"><div class="kicker">4 · Shredder Guard (Android alert app)</div>
+      <div class="hint" style="margin:8px 0">The small app on his phone that interrupts whatever he is doing with your alert video until his session is done. Uses the same token as above. The PIN protects its settings on his phone (he can't change or switch it off without it).</div>
+      <div class="set-row"><span>Guard PIN<div class="hint">4–8 digits, only for you</div></span><input type="password" id="g-pin" inputmode="numeric" maxlength="8" placeholder="e.g. 4821"></div>
+      <button class="btn gold" data-act="makeguard" style="margin-top:10px" ${A ? '' : 'disabled'}>Make the Guard code</button>
+      <textarea id="g-code" readonly class="hidden" rows="4" data-site="${esc(site)}"></textarea><button class="btn hidden" id="g-copy" data-act="copyguard" style="margin-top:8px">Copy the code</button></div>
     <div class="foot">Dad's desk ${ADMIN_VERSION}</div>`;
 }
 
@@ -1983,6 +2001,10 @@ document.addEventListener('click', async e => {
       if (tok === A.token) return toast('That is YOUR token. His phone needs its own, weaker one.', 6000);
       const pay = b64.utf8(JSON.stringify({ o: A.owner, t: tok, k: KEY.pub, ...(A.api ? { a: A.api } : {}) })).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
       const box = $('#a-link'); box.value = box.dataset.site + '#link=' + pay; box.classList.remove('hidden'); $('#a-copy').classList.remove('hidden'); return; }
+    case 'makeguard': { const tok = $('#a-son').value.trim(), pin = $('#g-pin').value.trim();
+      if (!tok) return toast("Paste his phone's token in step 3 first."); if (!/^\d{4,8}$/.test(pin)) return toast('The PIN must be 4–8 digits.');
+      const box = $('#g-code'); box.value = 'WSG1:' + b64.utf8(JSON.stringify({ o: A.owner, t: tok, r: DATA_REPO, s: box.dataset.site, p: pin, ...(A.api ? { a: A.api } : {}) })); box.classList.remove('hidden'); $('#g-copy').classList.remove('hidden'); return; }
+    case 'copyguard': { const box = $('#g-code'); box.select(); try { await navigator.clipboard.writeText(box.value); toast('Copied. Paste it into Shredder Guard on his phone, then delete the message.', 6000); } catch { document.execCommand('copy'); } return; }
     case 'copylink': { const box = $('#a-link'); box.select(); try { await navigator.clipboard.writeText(box.value); toast('Copied. Send it to his phone, open it once, then delete the message.', 6000); } catch { document.execCommand('copy'); } return; }
   }
 });
@@ -2087,6 +2109,32 @@ document.addEventListener('change', e => {
   CFG.grammar = { ...gramCfg(), [k]: k === 'on' ? t.checked : k === 'open' ? t.value : Math.max(0, Math.round(+t.value || 0)) };
   touch();
 });
+
+/* ---------- 🚨 strict alerts + 🛡️ Shredder Guard ---------- */
+let GUARD = null;                                // log/guard.json written by Shredder Guard on his phone
+const alertCfg = () => ({ ...CFG_DEFAULT.alert, ...(CFG.alert || {}) });
+function vAlertRules() {
+  const a = alertCfg();
+  return `<div class="panel"><div class="kicker">🚨 Strict alerts · English time is not a request</div>
+    <div class="set-row"><span>Alerts on<div class="hint">While a session window is open and that session isn't done, his alert video (Studio → Media → 🚨) interrupts him: in Word Shredder and, with Shredder Guard installed, over any app.</div></span><label class="sw"><input type="checkbox" data-alert="on" ${a.on ? 'checked' : ''}><i></i></label></div>
+    ${a.on ? `<div class="set-row"><span>Every (minutes)<div class="hint">How often it comes back until he starts and finishes the session</div></span><input type="number" min="3" max="60" data-alert="every" value="${a.every}"></div>
+    <div class="set-row"><span>First alert after (minutes)<div class="hint">0 = as soon as the window opens. Gives him time to start by himself.</div></span><input type="number" min="0" max="120" data-alert="delay" value="${a.delay}"></div>
+    <div class="hint" style="margin-top:6px">Never during a session, never on excused days, and it stops as soon as the session is counted. Windows: ${CFG.slots.map(s => `${s.from}–${s.to}`).join(', ')}.</div>` : ''}</div>`;
+}
+document.addEventListener('change', e => {
+  const t = e.target, k = t.dataset?.alert; if (!k) return;
+  CFG.alert = { ...alertCfg(), [k]: k === 'on' ? t.checked : Math.max(k === 'every' ? 3 : 0, Math.round(+t.value || 0)) };
+  touch();
+});
+function vGuard() {
+  const a = alertCfg(); if (!a.on && !GUARD) return '';
+  if (!GUARD) return `<div class="panel alert"><div class="kicker">🛡️ Shredder Guard</div><div class="hint">Not installed on his phone yet (or it has never reported). Setup → 4 · Shredder Guard.</div></div>`;
+  const ago = Date.now() - (GUARD.at || 0), silent = ago > 45 * 60000, bad = silent || !GUARD.overlay;
+  return `<div class="panel ${bad ? 'alert' : ''}"><div class="kicker">🛡️ Shredder Guard · ${silent ? `⚠ silent for ${Math.round(ago / 60000)} min` : `last check ${Math.max(0, Math.round(ago / 60000))} min ago`}</div>
+    <div class="hint">${GUARD.overlay ? '✓ allowed to show over other apps' : '⚠ <b>"Display over other apps" is switched off</b>: the alerts can\'t appear. Switch it back on, on his phone.'}
+    · alerts today: <b>${GUARD.day === ymd() ? GUARD.alerts || 0 : 0}</b>${GUARD.battery === false ? ' · ⚠ battery saver may stop it' : ''} · Guard ${esc(GUARD.v || '?')}</div>
+    ${silent ? '<div class="hint" style="margin-top:4px">Silent means: phone off or no internet, or Guard was force-stopped or uninstalled.</div>' : ''}</div>`;
+}
 
 </script>
 </body>
