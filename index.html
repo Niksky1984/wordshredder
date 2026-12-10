@@ -415,7 +415,7 @@ div#snow{position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.5;
 .askdlg{max-width:420px;text-align:left}.askdlg .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .askdlg .chip{padding:10px 16px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--text);font-size:16px}.askdlg .chip.on{background:var(--gold2);color:#1a1300;border-color:transparent;font-weight:700}
 .msg-pop{text-align:center;max-width:400px}.msg-anim{width:min(250px,60vw);aspect-ratio:9/16;margin:0 auto 12px;border-radius:18px;overflow:hidden;background:#000;display:flex;align-items:center;justify-content:center}
-.msg-anim video,.msg-anim img{width:100%;height:100%;object-fit:cover}.msg-ico{font-size:96px}.msg-text{font-size:18px;margin:6px 0 0;white-space:pre-wrap}
+.msg-anim video,.msg-anim img{width:100%;height:100%;object-fit:contain}.msg-ico{font-size:96px}.msg-text{font-size:18px;margin:6px 0 0;white-space:pre-wrap}
 
 </style>
 </head>
@@ -510,7 +510,7 @@ const CFG_DEFAULT = {
   talk: { on: true, coins: 300 },    // 🎤 speaking challenge: coins when Mom or Dad approve
   speakOk: {},            // recording id -> {ok, at, coins, by}
   keys: [],               // 🔑 parent remotes allowed to sign rules: {id, name, pub, at} (only the master key changes this list)
-  control: { mode: 'off', night: { on: false, from: '22:00', to: '07:00' }, freeUntil: 0, apps: {}, earn: { on: false, rate: 3, cap: 120, base: 0 }, protect: { reset: true, safe: true, unknown: true, appsCtl: true, time: true, users: true, debug: false, accounts: false } },   // 🚨 strict alerts: his alert video every N minutes while a session window is open and not done (in the app and by Shredder Guard)
+  control: { mode: 'off', night: { on: false, from: '23:10', to: '06:10', all: true }, freeUntil: 0, apps: {}, earn: { on: false, rate: 3, cap: 120, base: 0 }, protect: { reset: true, safe: true, unknown: true, appsCtl: true, time: true, users: true, debug: false, accounts: false, hide: false } },   // 🚨 strict alerts: his alert video every N minutes while a session window is open and not done (in the app and by Shredder Guard)
   needNet: true,          // sessions start only online, after checking the phone's clock against the internet
 };
 const RULE_TYPES = {
@@ -1057,7 +1057,7 @@ function ctlWhy(now = clock(), used = null) {
   const c = ctlCfg();
   if (Date.now() < (c.freeUntil || 0)) return null;
   if (c.mode === 'lock') return `${c.by || 'Dad'} locked the phone`;
-  if (c.night.on) { const m = nowMin(now), f = hm(c.night.from), t = hm(c.night.to); if (f <= t ? m >= f && m < t : m >= f || m < t) return 'Night time'; }
+  if (c.night.on) { const m = nowMin(now), f = hm(c.night.from), t = hm(c.night.to); if (f <= t ? m >= f && m < t : m >= f || m < t) return 'Sleep time'; }
   if (c.mode === 'study' && !excused(ymd(now))) { const done = new Set(sessOn(ymd(now)).filter(x => x.slot >= 0).map(x => x.slot)); if (CFG.slots.some((s, i) => nowMin(now) >= hm(s.from) && !done.has(i))) return 'English first'; }
   if (c.earn.on && used != null && earnState(used).left <= 0) return 'No game time left';
   return null;
@@ -1860,7 +1860,7 @@ const speakToday = () => { const d = Math.floor(new Date(ymd() + 'T12:00').getTi
    Words/media: content/words.json (published from Studio)
    Storage: IndexedDB · Rules (schedule, rewards): CFG
    ========================================================= */
-const APP_VERSION = '1.8';   // 0.1 app + Studio · 0.2 online link, signed rules, admin page · 0.3 avatar, real snow · 0.4 irregular verbs
+const APP_VERSION = '1.9';   // 0.1 app + Studio · 0.2 online link, signed rules, admin page · 0.3 avatar, real snow · 0.4 irregular verbs
 const DAY = 86400000;
 const REVIEW_DAYS = [2, 5, 12, 30, 60, 120];
 const ACTIVE_CAP = 12;                                   // items in rotation at a time
