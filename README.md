@@ -48,6 +48,41 @@ Then **Publish to site** (Studio) or **Save & send to his phone** (admin page).
 
 100 verbs built into Studio, in learning order (10 sets of 10). Verbs have **their own button** (home screen and Verbs tab), their own blue practice window and their own score. Verb practice never fills a word session and does not count for word levels; word sessions contain no verbs. Admin page → Rules: *Verb practice length* (default 5 min) and *Irregular verbs in rotation* (default 6). Rewards can use the rule *Every N irregular verbs learned*. First meeting: pick the right forms out of 6. After that: type **both** the past simple and the past participle; one wrong form = miss. Both learnt/learned, burnt/burned, was/were and got/gotten are accepted. His **Verbs** tab shows the sets and his progress.
 
+## New in 1.8 · ⏰ Ask for time · 💬 Messages
+- **⏰ Ask for time**: while phone control is on, his home screen has "Ask for time". He picks Mom or Dad, 15 / 30 / 60 min, and can add why. You get an alert (ntfy) and it appears in the remote under ✋ Waiting (and in Dad's desk → 📱 Phone).
+  - **One at a time**: no new question until someone answers (Mom or Dad). If nobody answers within 3 hours, it expires.
+  - **After "No"** he can't ask anyone for 15 min (both parents, so he can't try Dad right after Mom).
+  - **Give** = free time starts at once (Guard unlocks within ~2 min). Put coins in the box to charge for it (Dad's desk sets a suggested price; 0 = free). The coins come off his balance automatically; the remote warns you if he doesn't have enough.
+- **💬 Messages** (remote → "Message to …", or Dad's desk → 📱 Phone): text + a GIF / MP4 from your **Studio animation set**, with **Send** or **🔒 Lock + send**. Answers to his questions send one too (🎁 gave you 30 min / ❌ said no), with your text and animation.
+  - Animations: Studio → Media & levels → animation set (9:16 looks best). Names with *gift / yes / party* are suggested for "yes", *no / sorry* for "no", *lock / stop / yeti* for locking; your last choice is remembered.
+  - **Shredder Guard 2.4** shows the message full screen over any app (OK after 3 s). With older Guard, he sees it when he opens Word Shredder.
+- Settings: Dad's desk → 📱 Phone → "Rules for asking" (on/off, minutes, wait after no, expiry, price). Alerts: Setup → 6 → "⏰ He asks for phone time".
+
+## New in 1.7 · Phase 2 of the top 10
+- **🔔 Alerts on your phone (ntfy)**: Dad's desk → Setup → 6. Install the free **ntfy** app (Android / iPhone), tap +, subscribe to the topic shown there (keep it secret). Pick which events you want; "Send a test" checks it. His phone and Guard send: session done / quit / did not count, missed session, task done, speaking recorded, withdrawal & shop requests, tricks caught.
+- **🛡️ Guard silent alarm**: Dad's desk → Setup → 6 → "Guard silent" → Copy, then in your **wordshredder-data** repo: Add file → Create new file → `.github/workflows/guard-watchdog.yml` → paste → Commit (the same file is in the zip as `extras/guard-watchdog.yml`). It checks every hour and alerts if Guard stopped reporting for over an hour.
+- **📖 Story time**: 10 short B1 stories on his home screen. Read or listen (🔊), tap a word for Russian, "Listen only" hides the text. 5 questions; 3+ right counts as English time (up to 8 min each, adds game time).
+- **🎤 Speaking challenge**: one question a day (32 rotating, with a grammar hint). He records 20–60 s and sends it to the private repo (`log/voice/`). You or Mom tap ▶ Listen and Approve (coins, default 300) or Try again — in the remote (✋ Waiting) or Dad's desk (Overview → Tasks). Switch + coins: Dad's desk → Rules.
+- **📗 Grammar ×2**: every unit now has 20 questions (480 in total). **✏️ Your own**: Dad's desk → Rules → Grammar → ⬇ Excel, add rows (unit, type choose/type/build, question with ___, answer, options, Russian), ⬆ Upload, Save. They go to his phone with the signed rules.
+
+## New in 1.6 · Phase 1 of the top 10
+- **600 words**: `WordShredder_600_words_levels.xlsx` (80 Baby · 280 Boy-shmoi with 200 new A2 · 240 Pro-Snowboarder with 200 new B1, each with a topic). Studio → Import Excel → Publish.
+- **🎮 Earn game time** (Dad's desk → 📱 Phone): apps that follow the rules work only while he has game time; every English minute gives N game minutes (default 3), up to a daily maximum. His home screen shows "🎮 Game time today". Needs Shredder Guard 2.2 with Usage access.
+- **🔑 A key per parent remote**: each remote link now has its own key. Dad's desk → Setup → 5 lists the remotes with **Remove** (a lost phone stops working at once). Only your master key can change this list. Old remote links still work; make new ones when you can.
+- **🔐 Encrypted key backup**: Setup → 2 → "Back up to your private repo (password)". On a new PC: "Restore from your repo" + password.
+- **✋ Waiting for you** in the remote: withdrawals, shop, coin rewards, penalties and tasks, with a red badge. **📅 This week**: sessions, perfect days, words, answers right, grammar, English vs phone time, coins, hardest words.
+
+## New in 1.5 · 👪 Parent remote · 📋 Tasks · 🧊 Yeti · 🚫 No cheating
+- **Parent remote** (`parent.html`, add it to the home screen): his day, 🔒 Lock now / 📘 English first / 🔓 Free, 🎁 free time, 📋 tasks with coins, 📊 phone usage (today + 7 days). Link: Dad's desk → Setup → 5 · Parent apps (Mom or Dad). All other settings stay in Dad's desk.
+- **Tasks**: Mom/Dad send "Wash the dishes · +500"; his phone pops it up; he taps Done; Mom/Dad approve → coins in his treasury ("Not done" sends it back). Also in Dad's desk → Overview → 📋 Tasks.
+- **Studio → Media**: 🧊 Blocked app (Yeti_control, 9:16 MP4) plays when he tries a paused app; 🚫 Cheating caught (No_cheating_notice, 9:16 MP4) plays when Guard catches a trick (clock changed by hand, permissions switched off). Both close by themselves. Needs Shredder Guard 2.1 with "Usage access".
+- Dad's desk → Overview → 🛡️ Guard lists the tricks caught.
+- Your pictures for the parent remote: `icons/parent-180.png`, `parent-192.png`, `parent-512.png` (app icon) and `img/parent/header.png` (round picture top right).
+
+## New in 1.4 · 📱 Phone control (with Shredder Guard 2.0)
+- Dad's desk → 📱 Phone: Free / Until English is done / Locked now (saves at once), free time +30 min / +1 h / +2 h, night lock with your hours, every app on his phone as ✅ Allowed / ⏱ Rules / ⛔ Blocked, and protections (no factory reset, safe mode, unknown apps, force stop, date/time changes, new users, USB debugging, account changes).
+- Works when Shredder Guard 2.0 is the phone's Device Owner (one-time PC setup, Guard README part 5).
+
 ## New in 1.3 · 🚨 Strict alerts + 🛡️ Shredder Guard
 - Studio → Media → 🚨 English-time alert: your 9:16 MP4.
 - Dad's desk → Rules → 🚨 Strict alerts: on/off, every N minutes, first alert after N minutes. While a session window is open and that session is not counted, the video interrupts him. The buttons ("Start my session now" / "Again in N min") appear only after the video has played. Never during a session, never on excused days; it stops as soon as the session counts.

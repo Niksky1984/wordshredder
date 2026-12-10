@@ -389,6 +389,31 @@ div#snow{position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.5;
 .al-ph{text-align:center;padding:24px;color:#fff}.al-ic{font-size:72px;animation:tw 1s ease-in-out infinite}.al-ph h2{font-family:var(--serif);font-size:38px;margin:8px 0}
 .al-acts{position:absolute;left:16px;right:16px;bottom:calc(var(--sb,0px) + 24px);display:flex;flex-direction:column;gap:10px}.al-acts.hidden{display:none}
 .al-acts .ghost{background:rgba(0,0,0,.55)}
+/* 📋 tasks */
+.chores .ch-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.chores .ch-row:first-of-type{border-top:0}
+.chores .ch-row small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}.chores .ch-row.ok{opacity:.6}.ch-done{height:38px;padding:0 14px;font-weight:800}
+.earn .row{display:flex;gap:12px;align-items:center}.earn .ico{font-size:30px}.earn .tx b{display:block;font-size:18px}.earn .bar i{background:linear-gradient(90deg,#6fe3a5,#e9a85a)}
+/* 📖 stories */
+.storybtn .vb-ico{background:rgba(111,227,165,.15)}
+.st-list{max-width:460px;width:min(92vw,460px);max-height:86vh;overflow:auto;text-align:left}
+.st-item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px;border-radius:14px;margin-top:6px;background:rgba(255,255,255,.05);border:1px solid var(--line)}
+.st-item.done{opacity:.7}.st-ic{font-size:26px}.st-t{flex:1}.st-t b{display:block}.st-t small{color:var(--muted)}
+.story{position:relative;width:min(94vw,620px);max-height:92vh;overflow:auto;margin:4vh auto;background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:22px 18px}
+.story h2{font-family:var(--serif);font-size:26px;margin:6px 0 10px}
+.st-tools{display:flex;gap:8px;flex-wrap:wrap}.st-tools .ghost{height:40px;padding:0 12px;font-size:14px}
+.st-words{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.st-w{height:32px;padding:0 10px;border-radius:99px;background:rgba(233,168,90,.14);border:1px solid rgba(233,168,90,.4);color:var(--gold2);font-weight:700;font-size:13px}
+.st-text p{font-size:17px;line-height:1.6;margin:0 0 10px}.st-text.blur{filter:blur(7px);user-select:none}
+.st-quiz{max-width:460px;text-align:left}
+/* 🎤 speaking */
+.speakbtn .vb-ico{background:rgba(143,211,255,.15)}.speakbtn.off{opacity:.75}
+.speak{max-width:440px;text-align:left}.speak h2{font-family:var(--serif);font-size:24px;margin:6px 0}
+.sp-rec{display:flex;flex-direction:column;align-items:center;gap:8px;margin:14px 0 4px}.sp-rec .say-btn.on{background:var(--bad);animation:tw 1s ease-in-out infinite}
+/* ⏰ ask · 💬 messages */
+.askbtn .vb-ico{background:rgba(255,200,90,.16)}.askbtn.off{opacity:.8}
+.askdlg{max-width:420px;text-align:left}.askdlg .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.askdlg .chip{padding:10px 16px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--text);font-size:16px}.askdlg .chip.on{background:var(--gold2);color:#1a1300;border-color:transparent;font-weight:700}
+.msg-pop{text-align:center;max-width:400px}.msg-anim{width:min(250px,60vw);aspect-ratio:9/16;margin:0 auto 12px;border-radius:18px;overflow:hidden;background:#000;display:flex;align-items:center;justify-content:center}
+.msg-anim video,.msg-anim img{width:100%;height:100%;object-fit:cover}.msg-ico{font-size:96px}.msg-text{font-size:18px;margin:6px 0 0;white-space:pre-wrap}
 
 /* admin page additions (on top of app.css) */
 body{user-select:text;-webkit-user-select:text}
@@ -512,6 +537,10 @@ body{background:radial-gradient(1200px 500px at 15% -10%,rgba(46,160,110,.16),tr
 @media(max-width:640px){.xm-trees{display:none}.xm-hill{height:80px;opacity:.6}}
 .g-map{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px}.g-map span{display:inline-flex;align-items:center;gap:3px}
 .g-map i{width:14px;height:14px;border-radius:4px;background:rgba(255,255,255,.1);display:inline-block}.g-map i.done{background:#6fe3a5}.g-map i.now{background:var(--gold);box-shadow:0 0 0 2px rgba(233,168,90,.35)}
+.app-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.app-row small{display:block;color:var(--muted);font-size:11px}
+.seg3{display:flex;gap:4px}.seg3 .btn{height:34px;padding:0 10px;font-size:13px;opacity:.55}
+.seg3 .btn.on-always{opacity:1;background:#16382c;border-color:#6fe3a5;color:#6fe3a5}.seg3 .btn.on-rules{opacity:1;background:rgba(233,168,90,.18);border-color:var(--gold);color:var(--gold2)}.seg3 .btn.on-off{opacity:1;background:rgba(216,71,63,.2);border-color:var(--bad);color:#ff9a8a}
 
 </style>
 </head>
@@ -519,7 +548,7 @@ body{background:radial-gradient(1200px 500px at 15% -10%,rgba(46,160,110,.16),tr
 <div id="snow"></div>
 <div id="wrap">
   <div class="top"><div><div class="kicker">Word Shredder</div><h1>Dad's desk 🔐</h1></div><button class="btn" data-act="reload">Refresh</button></div>
-  <nav id="tabs"><button data-tab="overview">Overview</button><button data-tab="sessions">Sessions</button><button data-tab="charts">Charts</button><button data-tab="words">Words</button><button data-tab="rules">Rules</button><button data-tab="rewards">Rewards</button><button data-tab="setup">Setup</button></nav>
+  <nav id="tabs"><button data-tab="overview">Overview</button><button data-tab="sessions">Sessions</button><button data-tab="charts">Charts</button><button data-tab="words">Words</button><button data-tab="rules">Rules</button><button data-tab="rewards">Rewards</button><button data-tab="phone">📱 Phone</button><button data-tab="setup">Setup</button></nav>
   <main id="main"></main>
 </div>
 <div id="savebar" class="hidden"><span>You have unsaved changes</span><button class="btn gold" data-act="save">Save &amp; send to his phone</button></div>
@@ -581,7 +610,19 @@ const CFG_DEFAULT = {
   speak: true,            // speaking test (Chrome speech recognition)
   adaptive: true,         // each word's timer shrinks as he answers it fast
   hardMult: 1.5,          // Hard mode: coins × this for sessions played in Hard mode
-  alert: { on: false, every: 7, delay: 0 },   // 🚨 strict alerts: his alert video every N minutes while a session window is open and not done (in the app and by Shredder Guard)
+  chores: [],             // 📋 small tasks from Mom / Dad: {id, title, coins, by, at}
+  choreOk: {},            // his 'done' claims decided by a parent: requestId -> {ok, at, coins, title, by}
+  alert: { on: false, every: 7, delay: 0 },
+  // 📱 phone control (Shredder Guard as Device Owner): mode off / study (apps that follow the rules pause until English is done) / lock;
+  // night lock; free time until a moment; per app: always / rules / off; protections
+  notify: { on: false, topic: '', server: 'https://ntfy.sh', ev: { done: true, missed: true, quit: true, chore: true, speak: true, ask: true, request: true, cheat: true, guard: true } },   // 🔔 alerts on Mom's / Dad's phones (ntfy app)
+  ask: { on: true, mins: [15, 30, 60], cool: 15, wait: 180, price: 0 },   // ⏰ he asks Mom / Dad for phone time: one at a time; after a No he waits `cool` min; no answer in `wait` min = expired
+  askOk: {},              // ask id -> {ok, min, coins, by, at}
+  msgs: [],               // 💬 messages to him (pop up on his phone, with a GIF/MP4 from the Studio animation set): last 20
+  talk: { on: true, coins: 300 },    // 🎤 speaking challenge: coins when Mom or Dad approve
+  speakOk: {},            // recording id -> {ok, at, coins, by}
+  keys: [],               // 🔑 parent remotes allowed to sign rules: {id, name, pub, at} (only the master key changes this list)
+  control: { mode: 'off', night: { on: false, from: '22:00', to: '07:00' }, freeUntil: 0, apps: {}, earn: { on: false, rate: 3, cap: 120, base: 0 }, protect: { reset: true, safe: true, unknown: true, appsCtl: true, time: true, users: true, debug: false, accounts: false } },   // 🚨 strict alerts: his alert video every N minutes while a session window is open and not done (in the app and by Shredder Guard)
   needNet: true,          // sessions start only online, after checking the phone's clock against the internet
 };
 const RULE_TYPES = {
@@ -735,9 +776,17 @@ function treasury(requests = [], opt = {}) {
     }
   }
   for (const f of CFG.fines || []) if (!CFG.penNo?.[f.id]) { const p = (CFG.penalties || []).find(x => x.id === f.pid); hist.push({ kind: 'penalty', amount: -Math.abs(f.amount), title: `⚠️ ${p?.title || 'Fine'}`, label: f.note || '', at: f.at, key: f.id, pid: f.pid }); }
+  for (const [id, d] of Object.entries(CFG.speakOk || {})) if (d.ok && d.coins > 0) hist.push({ kind: 'speak', amount: Math.round(d.coins), title: '🎤 Speaking challenge', label: d.by ? `OK from ${d.by}` : '', at: d.at || 0, id });
+  for (const [id, d] of Object.entries(CFG.askOk || {})) if (d.ok && d.coins > 0) hist.push({ kind: 'ask', amount: -Math.round(d.coins), title: `⏰ ${d.min} min phone time`, label: d.by ? `from ${d.by}` : '', at: d.at || 0, id });
   for (const b of CFG.bank || []) hist.push({ kind: 'bank', amount: b.amount, title: b.amount >= 0 ? 'From Dad' : 'Taken by Dad', label: b.note || '', at: b.at });
   const pending = [];
   for (const q of requests) {
+    if (q.ask) continue;                           // ⏰ asking for phone time (coins it cost: from CFG.askOk below)
+    if (q.chore) {                                 // 📋 a task he says is done: coins once Mom or Dad approve
+      const d = CFG.choreOk?.[q.id];
+      if (d?.ok && d.coins > 0) hist.push({ kind: 'chore', amount: Math.round(d.coins), title: `📋 ${d.title || 'Task'}`, label: d.by ? `OK from ${d.by}` : '', at: d.at || q.at, id: q.id });
+      continue;
+    }
     if (q.deal) {                                  // 🏦 a bank deal: coins go in, maybe some come out early, all come back with interest at the end
       const D = dealState(q); if (!D) continue;
       hist.push({ kind: 'deal', amount: -q.amount, title: `🏦 Into the bank: ${D.T.title}`, label: `${D.T.weeks} week${D.T.weeks === 1 ? '' : 's'} · ${D.rate}%`, at: q.at, id: q.id });
@@ -1077,6 +1126,100 @@ function dealState(q, now = Date.now()) {
   return { q, o, T, end, maxEarly, taken, canTake: maxEarly - taken, left, rate, interest, payout: left + interest, due: now >= end, paid: !!q.collected && q.collected >= end - 5 * 60000 };
 }
 
+/* ---------- 📋 chores: state of each task for him and for the parents ---------- */
+// open: not done yet · wait: he said done, waiting for Mom/Dad · ok / no: decided (no = do it again)
+function choreState(ch, requests) {
+  const mine = requests.filter(q => q.chore === ch.id && !q.cancelled).sort((a, b) => b.at - a.at);
+  for (const q of mine) { const d = CFG.choreOk?.[q.id]; if (!d) return { st: 'wait', q }; if (d.ok) return { st: 'ok', q, d }; }
+  const last = mine[0], d = last && CFG.choreOk?.[last.id];
+  return { st: d && !d.ok ? 'no' : 'open', q: last, d };
+}
+
+/* ---------- 📱 phone control rules (Dad's desk, parent app; Guard has the same in Java) ---------- */
+/* ---------- ⏰ asking for phone time · 💬 messages to him ---------- */
+const askCfg = () => ({ ...CFG_DEFAULT.ask, ...(CFG.ask || {}) });
+function askState(requests = [], now = Date.now()) {
+  const A = askCfg(), asks = requests.filter(q => q.ask && !q.cancelled).sort((a, b) => b.at - a.at), last = asks[0], d = last && CFG.askOk?.[last.id];
+  const pending = last && !d && now - last.at < A.wait * 60000 ? last : null, cool = d && !d.ok ? d.at + A.cool * 60000 : 0;
+  return { last, d, pending, coolUntil: cool > now ? cool : 0 };
+}
+const parentNames = () => [...new Set(['Mom', 'Dad', ...(CFG.keys || []).map(k => k.name).filter(Boolean)])];
+function sendMsg(C, m) {   // m: {kind: gift | no | lock | msg, by, text, anim, url, min, coins}
+  const title = m.kind === 'gift' ? `🎁 ${m.by} gave you ${m.min} min${m.coins ? ` for ${fullCoins(m.coins)} coins` : ''}` : m.kind === 'no' ? `❌ ${m.by} said no` : m.kind === 'lock' ? `🔒 ${m.by} locked your phone` : `💬 ${m.by}`;
+  C.msgs = [...(C.msgs || []), { id: 'm-' + uid().slice(0, 8), at: Date.now(), title, ...m, text: String(m.text || '').slice(0, 200) }].slice(-20);
+}
+const MSG_ANIM_RX = { gift: /gift|present|time|yes|bonus|reward|party|celebr|win/i, no: /\bno\b|nope|declin|sad|sorry|fail/i, lock: /lock|block|stop|yeti|ban|angry/i, msg: /hello|\bhi\b|love|heart|message|wave/i };
+function msgAnimDefault(kind, anims) { let v = ''; try { v = localStorage.getItem('ws-anim-' + kind) || ''; } catch {} if (v === '-' ) return ''; if (v && anims?.[v]) return v; return Object.keys(anims || {}).find(n => MSG_ANIM_RX[kind]?.test(n)) || ''; }
+const msgAnimSelect = (kind, anims) => { const cur = msgAnimDefault(kind, anims), names = Object.keys(anims || {}).sort((a, b) => a.localeCompare(b));
+  return names.length ? `<select class="msg-anim-pick" data-kind="${kind}"><option value="">🎞️ no animation</option>${names.map(n => `<option ${n === cur ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>` : ''; };
+const msgAnimRemember = (kind, n) => { try { localStorage.setItem('ws-anim-' + kind, n || '-'); } catch {} };
+function askAnswer(C, q, o) {   // o: {ok, min, coins, by, text, anim, url}; C is the rules object being changed
+  const now = Date.now(), min = o.ok ? Math.max(1, Math.round(o.min || q.ask || 15)) : 0, coins = o.ok ? Math.max(0, Math.round(o.coins || 0)) : 0;
+  C.askOk = { ...(C.askOk || {}), [q.id]: { ok: !!o.ok, min, coins, by: o.by, at: now } };
+  if (o.ok) { const c = { ...CFG_DEFAULT.control, ...(C.control || {}) }; C.control = { ...c, freeUntil: Math.max(now, c.freeUntil || 0) + min * 60000 }; }
+  sendMsg(C, { kind: o.ok ? 'gift' : 'no', by: o.by, min, coins, text: o.text, anim: o.anim || '', url: o.url || '' });
+}
+const ctlCfg = () => { const d = CFG_DEFAULT.control, c = CFG.control || {}; return { ...d, ...c, night: { ...d.night, ...(c.night || {}) }, earn: { ...d.earn, ...(c.earn || {}) }, protect: { ...d.protect, ...(c.protect || {}) }, apps: { ...(c.apps || {}) } }; };
+const ctlDefault = p => ['dialer', 'contacts', 'messaging', 'mms', 'camera', 'deskclock', 'clock', '.maps', 'com.whatsapp', 'com.android.chrome', 'org.chromium.webapk', 'calculator', 'com.android.settings', 'com.wordshredder'].some(a => p.includes(a)) ? 'always' : 'rules';
+// the same rules as Guard on his phone (Control.lockWhy)
+// 🎮 earned game time: English minutes today × rate (+ a daily base), up to the cap; used = minutes in apps that follow the rules (Guard counts them)
+const englishMinutes = (d = ymd()) => LOG.filter(x => x.day === d && x.ok && !x.quit && x.kind !== 'exam' && x.kind !== 'spot').reduce((a, x) => a + Math.min(x.kind === 'story' ? 8 : x.kind === 'speak' ? 3 : 60, Math.round((x.end - x.start) / 60000)), 0);
+function earnState(used) { const e = ctlCfg().earn, english = englishMinutes(), earned = Math.min(e.cap, Math.round(e.base + english * e.rate)); return { english, earned, used: used ?? null, left: used == null ? null : Math.max(0, earned - used) }; }
+function ctlWhy(now = clock(), used = null) {
+  const c = ctlCfg();
+  if (Date.now() < (c.freeUntil || 0)) return null;
+  if (c.mode === 'lock') return `${c.by || 'Dad'} locked the phone`;
+  if (c.night.on) { const m = nowMin(now), f = hm(c.night.from), t = hm(c.night.to); if (f <= t ? m >= f && m < t : m >= f || m < t) return 'Night time'; }
+  if (c.mode === 'study' && !excused(ymd(now))) { const done = new Set(sessOn(ymd(now)).filter(x => x.slot >= 0).map(x => x.slot)); if (CFG.slots.some((s, i) => nowMin(now) >= hm(s.from) && !done.has(i))) return 'English first'; }
+  if (c.earn.on && used != null && earnState(used).left <= 0) return 'No game time left';
+  return null;
+}
+
+/* ---------- 🔑 several signers: Dad's master key + one key per parent remote.
+   Only rules signed with the master key may change the list of parent keys (CFG.keys); his phone, Dad's desk and the remotes
+   remember the list from the last master-signed rules, so a removed remote can't put itself back. ---------- */
+const keysSig = ks => JSON.stringify((ks || []).map(k => [k.id, k.pub?.x, k.pub?.y]).sort());
+async function verifyAny(file, masterPub, trusted) {
+  if (!file) return null;
+  if (!file.kid || file.kid === 'master') { const cfg = await verifyRules(file, masterPub); return cfg ? { cfg, by: 'master' } : null; }
+  const k = (trusted || []).find(x => x.id === file.kid); if (!k) return null;
+  const cfg = await verifyRules(file, k.pub);
+  return cfg && keysSig(cfg.keys) === keysSig(trusted) ? { cfg, by: k.name || 'parent' } : null;
+}
+/* ---------- 🔐 the master key, encrypted with Dad's password, kept in the private repo ---------- */
+async function passKey(pass, salt) {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 250000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+async function sealKey(obj, pass) {
+  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+  const data = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await passKey(pass, salt), new TextEncoder().encode(JSON.stringify(obj)));
+  return { v: 1, at: Date.now(), salt: b64.enc(salt), iv: b64.enc(iv), data: b64.enc(data) };
+}
+async function openKey(box, pass) {
+  try { const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64.dec(box.iv) }, await passKey(pass, b64.dec(box.salt)), b64.dec(box.data)); return JSON.parse(new TextDecoder().decode(plain)); }
+  catch { return null; }
+}
+
+// When the newest rules come from a remote this device doesn't know yet: find Dad's newest master-signed rules in the history and take its list of remotes
+async function masterKeysFromHistory(gh, masterPub) {
+  try {
+    const list = await gh.commits('rules.json');
+    for (const c of list.slice(0, 30)) {
+      const t = await gh.textAt('rules.json', c.sha); let file = null; try { file = JSON.parse(t); } catch {}
+      if (file && (!file.kid || file.kid === 'master')) { const cfg = await verifyRules(file, masterPub); if (cfg) return cfg.keys || []; }
+    }
+  } catch {}
+  return null;
+}
+
+/* ---------- 🔔 alerts on Mom's and Dad's phones (free ntfy app, a secret topic only you know) ---------- */
+const notifyCfg = () => { const d = CFG_DEFAULT.notify, n = CFG.notify || {}; return { ...d, ...n, ev: { ...d.ev, ...(n.ev || {}) } }; };
+async function notify(ev, title, message, tags = [], priority = 3) {
+  const n = notifyCfg(); if (!n.on || !n.topic || n.ev[ev] === false) return false;
+  try { const r = await fetch(n.server.replace(/\/$/, ''), { method: 'POST', body: JSON.stringify({ topic: n.topic, title, message, tags, priority }) }); return r.ok; } catch { return false; }
+}
+
 /* =========================================================
    B1 grammar course: 5 topics, each opening with a short recap of the A2 form it needs.
    Item types:  C(question with ___, right answer, [options incl. the right one], ru)   choose
@@ -1305,7 +1448,137 @@ const GRAMMAR = [
       C('"When Mom came home, I had cleaned my room." What happened first? ___', 'I cleaned my room', ['I cleaned my room', 'Mom came home'], 'Что случилось раньше?'), T('They were tired because they ___ (walk) all day.', 'had walked', 'Они устали, потому что шли весь день.')] },
 ] },
 ];
-const G_UNITS = GRAMMAR.flatMap((tp, ti) => tp.units.map((u, ui) => ({ ...u, topic: tp, ti, ui, items: u.items.map((it, k) => ({ ...it, id: `${u.id}.${k}`, unit: u.id })) })));
+
+/* ---------- 📗 Grammar, second set: 10 more questions per unit (they join the unit's first 10; ids continue .10–.19) ---------- */
+const GRAMMAR_MORE = {
+  pp0: [T('come – came – ___', 'come', 'приходить'), C('swim – swam – ___', 'swum', ['swum', 'swam', 'swimmed'], 'плавать'), T('give – gave – ___', 'given', 'давать'),
+    C('ride – rode – ___', 'ridden', ['ridden', 'rode', 'rided'], 'кататься'), T('make – made – ___', 'made', 'делать, создавать'), C('fly – flew – ___', 'flown', ['flown', 'flew', 'flied'], 'летать'),
+    T('speak – spoke – ___', 'spoken', 'говорить'), C('watch – watched – ___', 'watched', ['watched', 'watchen', 'wotch'], 'смотреть'), T('forget – forgot – ___', 'forgotten', 'забывать'),
+    C('win – won – ___', 'won', ['won', 'winned', 'wan'], 'побеждать')],
+  pp1: [C('My friends ___ to the cinema.', 'have gone', ['have gone', 'has gone', 'have went'], 'Мои друзья ушли в кино.'), C('Mom ___ a cake for us.', 'has made', ['has made', 'have made', 'has make'], 'Мама испекла нам торт.'),
+    T('We ___ (finish) the project.', 'have finished', 'Мы закончили проект.'), T('Oh no! I ___ (break) my glasses.', 'have broken', 'О нет! Я разбил очки.'),
+    C('___ he found his phone?', 'Has', ['Has', 'Have', 'Did'], 'Он нашёл свой телефон?'), C('They ___ arrived yet.', "haven't", ["haven't", "hasn't", "didn't"], 'Они ещё не приехали.'),
+    O('She has cut her hair.', 'Она подстриглась.'), T('The shop ___ (close). We can\'t go in.', 'has closed', 'Магазин закрылся. Мы не можем войти.'),
+    O('Have you seen my keys?', 'Ты видел мои ключи?'), T('Max ___ (not / call) me.', ["hasn't called", 'has not called'], 'Макс мне не позвонил.')],
+  pp2: [C('Have you ever ___ a camel?', 'ridden', ['ridden', 'rode', 'ride'], 'Ты когда-нибудь катался на верблюде?'), C('My grandma has ___ used a smartphone.', 'never', ['never', 'ever', 'yet'], 'Бабушка никогда не пользовалась смартфоном.'),
+    T('Have you ever ___ (eat) a durian?', 'eaten', 'Ты когда-нибудь ел дуриан?'), C('Has your dad ever been to Japan? – Yes, he ___.', 'has', ['has', 'have', 'is'], 'Твой папа был в Японии? – Да.'),
+    C('I have never ___ in a hot air balloon.', 'flown', ['flown', 'flew', 'fly'], 'Я никогда не летал на воздушном шаре.'), O('Have you ever broken your arm?', 'Ты когда-нибудь ломал руку?'),
+    T('We ___ (never / see) the Northern Lights.', 'have never seen', 'Мы никогда не видели северное сияние.'), O('I have never been on TV.', 'Меня никогда не показывали по ТВ.'),
+    C('It\'s the most exciting game I have ___ played!', 'ever', ['ever', 'never', 'yet'], 'Это самая интересная игра, в которую я когда-либо играл!'),
+    T('Have you ever ___ (meet) a famous pop star?', 'met', 'Ты когда-нибудь встречал знаменитого певца?')],
+  pp3: [C('Don\'t call him now. He has ___ gone to bed.', 'just', ['just', 'yet', 'ever'], 'Не звони ему. Он только что лёг спать.'), C('Have you packed your bag ___?', 'yet', ['yet', 'already', 'just'], 'Ты уже собрал сумку?'),
+    C('I can\'t come. I haven\'t finished my homework ___.', 'yet', ['yet', 'already', 'just'], 'Я не могу прийти. Я ещё не сделал домашку.'), C('She has ___ read this book. She read it last month.', 'already', ['already', 'yet', 'ever'], 'Она уже читала эту книгу.'),
+    T('We ___ (just / arrive) at the airport.', 'have just arrived', 'Мы только что приехали в аэропорт.'), O('Have you called Grandma yet?', 'Ты уже позвонил бабушке?'),
+    T('Dad ___ (already / cook) dinner.', 'has already cooked', 'Папа уже приготовил ужин.'), O('I have just seen a shark!', 'Я только что видел акулу!'),
+    C('Is the pizza here? – No, it hasn\'t come ___.', 'yet', ['yet', 'just', 'already'], 'Пиццу привезли? – Нет, ещё нет.'), T('He ___ (not / reply) yet.', ["hasn't replied", 'has not replied'], 'Он ещё не ответил.')],
+  pp4: [C('I have waited ___ twenty minutes!', 'for', ['for', 'since', 'ago'], 'Я жду уже двадцать минут!'), C('We have had our dog ___ last summer.', 'since', ['since', 'for', 'from'], 'У нас собака с прошлого лета.'),
+    C('She has studied English ___ she was seven.', 'since', ['since', 'for', 'ago'], 'Она учит английский с семи лет.'), C('They have been friends ___ ages.', 'for', ['for', 'since', 'during'], 'Они дружат целую вечность.'),
+    T('I ___ (have) this phone for two years.', 'have had', 'У меня этот телефон два года.'), C('How long ___ she known her best friend?', 'has', ['has', 'have', 'did'], 'Как давно она знает свою лучшую подругу?'),
+    T('We ___ (live) in Vietnam since 2022.', 'have lived', 'Мы живём во Вьетнаме с 2022 года.'), O('I have known him for a long time.', 'Я знаю его давно.'),
+    C('It hasn\'t rained ___ three weeks.', 'for', ['for', 'since', 'ago'], 'Дождя не было три недели.'), O('How long have you had your snowboard?', 'Сколько у тебя уже твой сноуборд?')],
+  pp5: [C('I ___ my homework an hour ago.', 'finished', ['finished', 'have finished', 'finish'], 'Я сделал домашку час назад.'), C('I ___ my homework. Can I go out now?', 'have finished', ['have finished', 'finished', 'finish'], 'Я сделал домашку. Можно погулять?'),
+    C('Where ___ you go last summer?', 'did', ['did', 'have', 'were'], 'Куда ты ездил прошлым летом?'), C('She ___ this film three times.', 'has seen', ['has seen', 'saw', 'sees'], 'Она смотрела этот фильм три раза.'),
+    T('Last night I ___ (watch) a great film.', 'watched', 'Вчера вечером я смотрел отличный фильм.'), T('He ___ (be) ill since Monday.', 'has been', 'Он болеет с понедельника.'),
+    C('We ___ to Dalat in 2023.', 'went', ['went', 'have gone', 'have been'], 'Мы ездили в Далат в 2023 году.'), C('___ you ever tried pho?', 'Have', ['Have', 'Did', 'Do'], 'Ты когда-нибудь пробовал фо?'),
+    O('We moved to Vietnam three years ago.', 'Мы переехали во Вьетнам три года назад.'), O('I have already eaten, thanks.', 'Я уже поел, спасибо.')],
+  cd0: [C('Look at those clouds! It ___ rain soon.', 'will', ['will', 'would', 'is']), C('I ___ like to be a pilot.', 'would', ['would', 'will', 'am'], 'Я бы хотел быть пилотом.'),
+    T('He ___ come to the party. He is ill. (not)', ["won't", 'will not'], 'Он не придёт на вечеринку. Он болен.'), T('Past simple of "can": ___', 'could'),
+    T('Past simple of "buy": ___', 'bought'), C('I ___ never eat a spider, not for a million dollars!', 'would', ['would', 'will', 'did'], 'Я бы никогда не съел паука!'),
+    C('Maybe I ___ see you tomorrow.', 'will', ['will', 'would', 'am']), T('Past simple of "know": ___', 'knew'),
+    O('It will be sunny tomorrow.', 'Завтра будет солнечно.'), O('Would you like some water?', 'Хочешь воды?')],
+  cd1: [C('If you put oil in water, it ___.', 'floats', ['floats', 'will float', 'floated'], 'Если налить масло в воду, оно плавает.'), C('If I ___ too much, I feel sick.', 'eat', ['eat', 'ate', 'will eat'], 'Если я переем, мне плохо.'),
+    T('If you don\'t sleep, you ___ (feel) tired.', 'feel', 'Если не спишь, чувствуешь усталость.'), C('When the sun ___, it gets dark.', 'goes down', ['goes down', 'will go down', 'went down'], 'Когда солнце садится, темнеет.'),
+    T('If my mom ___ (cook) pho, the whole house smells good.', 'cooks', 'Когда мама готовит фо, весь дом пахнет вкусно.'), C('If you ___ ice in the sun, it melts.', 'leave', ['leave', 'left', 'will leave'], 'Если оставить лёд на солнце, он тает.'),
+    O('If I am late, my teacher gets angry.', 'Если я опаздываю, учитель злится.'), T('If you ___ (not / water) flowers, they die.', ["don't water", 'do not water'], 'Если не поливать цветы, они вянут.'),
+    C('Snow ___ if the temperature is above zero.', 'melts', ['melts', 'melted', 'would melt'], 'Снег тает, если температура выше нуля.'), O('When it is hot, we go to the beach.', 'Когда жарко, мы ходим на пляж.')],
+  cd2: [C('If we leave now, we ___ the bus.', 'will catch', ['will catch', 'catch', 'would catch'], 'Если выйдем сейчас, успеем на автобус.'), C('If you ___ me, I will tell you a secret.', 'help', ['help', 'will help', 'helped'], 'Если поможешь мне, я расскажу тебе секрет.'),
+    T('If it ___ (snow), we will go snowboarding.', 'snows', 'Если пойдёт снег, мы поедем кататься.'), T('If you are hungry, I ___ (make) you a sandwich.', 'will make', 'Если ты голоден, я сделаю тебе бутерброд.'),
+    C('He won\'t pass the test if he ___ study.', "doesn't", ["doesn't", "won't", "didn't"], 'Он не сдаст тест, если не будет учиться.'), O('If you call me, I will answer.', 'Если позвонишь, я отвечу.'),
+    T('If we ___ (not / leave) now, we will be late.', ["don't leave", 'do not leave'], 'Если мы не выйдем сейчас, мы опоздаем.'), C('What will you buy if you ___ the money?', 'get', ['get', 'will get', 'got'], 'Что ты купишь, если получишь деньги?'),
+    O('If it is cold, I will wear my jacket.', 'Если будет холодно, я надену куртку.'), T('Mom ___ (be) happy if you clean your room.', 'will be', 'Мама обрадуется, если ты уберёшь комнату.')],
+  cd3: [C('If I ___ rich, I would travel around the world.', 'were', ['were', 'am', 'will be'], 'Если бы я был богатым, я бы путешествовал по миру.'), C('If she lived near the sea, she ___ every day.', 'would swim', ['would swim', 'will swim', 'swims'], 'Если бы она жила у моря, она бы плавала каждый день.'),
+    T('If I ___ (know) the answer, I would tell you.', 'knew', 'Если бы я знал ответ, я бы сказал тебе.'), T('If we had a car, we ___ (drive) to the mountains.', 'would drive', 'Если бы у нас была машина, мы бы поехали в горы.'),
+    C('What ___ you do if you saw a ghost?', 'would', ['would', 'will', 'did'], 'Что бы ты сделал, если бы увидел привидение?'), O('If I had more time, I would read more books.', 'Если бы у меня было больше времени, я бы больше читал.'),
+    T('If he ___ (not / play) games all night, he wouldn\'t be so tired.', ["didn't play", 'did not play'], 'Если бы он не играл всю ночь, он бы так не устал.'), C('I ___ buy that phone. It is too expensive.', "wouldn't", ["wouldn't", "won't", "don't"], 'Я бы не стал покупать этот телефон. Он слишком дорогой.'),
+    O('If I were a superhero, I would help people.', 'Если бы я был супергероем, я бы помогал людям.'), C('If cats ___ fly, the birds would be in trouble.', 'could', ['could', 'can', 'will'], 'Если бы кошки умели летать, у птиц были бы проблемы.')],
+  cd4: [C('If you mix blue and yellow, you ___ green.', 'get', ['get', 'would get', 'got'], 'Если смешать синий и жёлтый, получится зелёный.'), C('If I ___ a million dollars, I would buy a plane.', 'won', ['won', 'win', 'will win'], 'Если бы я выиграл миллион, я бы купил самолёт.'),
+    C('If you finish your homework, you ___ play for an hour.', 'can', ['can', 'could', 'would']), C('If people ___ on Mars, they would need special suits.', 'lived', ['lived', 'live', 'will live'], 'Если бы люди жили на Марсе, им нужны были бы скафандры.'),
+    T('If it ___ (rain) tomorrow, we will stay at home.', 'rains', 'Если завтра будет дождь, мы останемся дома.'), T('If I were the teacher, I ___ (give) everybody an A.', 'would give', 'Если бы я был учителем, я бы всем ставил пятёрки.'),
+    O('If you heat water, it boils.', 'Если нагреть воду, она закипает.'), O('If I see Anna, I will say hello.', 'Если увижу Анну, передам привет.'),
+    C('If I ___ you, I would say sorry.', 'were', ['were', 'am', 'will be'], 'На твоём месте я бы извинился.'), C('If you touch a hot pan, you ___ yourself.', 'burn', ['burn', 'would burn', 'burned'], 'Если тронешь горячую сковородку, обожжёшься.')],
+  pv0: [C('The shop ___ open now.', 'is', ['is', 'are', 'was']), C('My shoes ___ wet after the rain yesterday.', 'were', ['were', 'was', 'are']),
+    T('give – gave – ___', 'given'), T('break – broke – ___', 'broken'), T('send – sent – ___', 'sent'), C('paint – painted – ___', 'painted', ['painted', 'paint', 'painten']),
+    T('grow – grew – ___', 'grown'), C('We ___ at home last night.', 'were', ['were', 'was', 'are']), T('take – took – ___', 'taken'), C('The pizza ___ hot. Be careful!', 'is', ['is', 'are', 'were'])],
+  pv1: [C('Coffee ___ in Vietnam.', 'is grown', ['is grown', 'are grown', 'grows by']), C('The rooms ___ every day.', 'are cleaned', ['are cleaned', 'is cleaned', 'clean']),
+    T('Rice ___ (eat) in many Asian countries.', 'is eaten', 'Рис едят во многих странах Азии.'), T('These toys ___ (make) of wood.', 'are made', 'Эти игрушки сделаны из дерева.'),
+    C('Spanish ___ in Mexico.', 'is spoken', ['is spoken', 'speaks', 'are spoken']), O('Cars are made in this factory.', 'На этом заводе делают машины.'),
+    T('Milk ___ (keep) in the fridge.', 'is kept', 'Молоко хранят в холодильнике.'), C('Pho ___ for breakfast in Vietnam.', 'is eaten', ['is eaten', 'eats', 'are eaten'], 'Фо во Вьетнаме едят на завтрак.'),
+    O('The streets are cleaned every night.', 'Улицы убирают каждую ночь.'), T('Emails ___ (send) every minute all over the world.', 'are sent', 'Письма отправляют каждую минуту по всему миру.')],
+  pv2: [C('The Eiffel Tower ___ in 1889.', 'was built', ['was built', 'were built', 'is built'], 'Эйфелеву башню построили в 1889 году.'), C('The windows ___ yesterday.', 'were cleaned', ['were cleaned', 'was cleaned', 'are cleaned']),
+    T('The phone ___ (find) under the sofa.', 'was found', 'Телефон нашли под диваном.'), T('These photos ___ (take) in Dalat.', 'were taken', 'Эти фото сделаны в Далате.'),
+    C('My bike ___ last week.', 'was repaired', ['was repaired', 'were repaired', 'repaired']), O('The game was cancelled because of the rain.', 'Игру отменили из-за дождя.'),
+    T('The money ___ (steal) from the bank.', 'was stolen', 'Деньги украли из банка.'), C('When ___ the first iPhone made?', 'was', ['was', 'were', 'did']),
+    O('The letters were sent last Monday.', 'Письма отправили в прошлый понедельник.'), T('The song ___ (sing) by a famous singer.', 'was sung', 'Песню спела известная певица.')],
+  pv3: [C('Mom washed the car. → The car ___ by Mom.', 'was washed', ['was washed', 'washed', 'is washed']), C('People make cheese from milk. → Cheese ___ from milk.', 'is made', ['is made', 'was made', 'makes']),
+    T('A dog bit my brother. → My brother ___ (bite) by a dog.', 'was bitten'), C('This song was written ___ my favourite band.', 'by', ['by', 'from', 'with']),
+    T('They grow bananas here. → Bananas ___ (grow) here.', 'are grown'), O('The window was broken by a ball.', 'Окно разбили мячом.'),
+    C('The police caught the thief. → The thief ___ by the police.', 'was caught', ['was caught', 'caught', 'is caught']), T('Dad built this house. → This house ___ (build) by Dad.', 'was built'),
+    O('This cake was made by my sister.', 'Этот торт испекла моя сестра.'), C('Somebody stole my bike. → My bike ___.', 'was stolen', ['was stolen', 'stole', 'is stealing'])],
+  rs0: [C('say → ___', 'said', ['said', 'says', 'sayed']), C('want → ___', 'wanted', ['wanted', 'wants', 'would want']), C("can't → ___", "couldn't", ["couldn't", "can't", "didn't"]),
+    T('play → ___', 'played'), T('know → ___', 'knew'), T("won't → ___", ["wouldn't", 'would not']), C('see → ___', 'saw', ['saw', 'seen', 'sees']), T('are → ___', 'were'),
+    C('need → ___', 'needed', ['needed', 'needs', 'need']), T("doesn't like → ___ like", ["didn't", 'did not'])],
+  rs1: [C('He ___ me a funny story.', 'told', ['told', 'said', 'say']), C('She ___ goodbye and left.', 'said', ['said', 'told', 'tell']),
+    C('Please ___ me the truth.', 'tell', ['tell', 'say', 'talk']), C('What did he ___? I didn\'t hear.', 'say', ['say', 'tell', 'told']),
+    C('Mom ___ us to be quiet.', 'told', ['told', 'said', 'say']), T('Max ___ (say) that he was hungry.', 'said'),
+    T('The teacher ___ (tell) the class a secret.', 'told'), O('She told me a secret.', 'Она рассказала мне секрет.'),
+    C('Don\'t ___ anyone!', 'tell', ['tell', 'say', 'said'], 'Никому не говори!'), O('Dad said that he was tired.', 'Папа сказал, что устал.')],
+  rs2: [C('"I am cold." → She said that she ___ cold.', 'was', ['was', 'is', 'were']), C('"We like this song." → They said that they ___ that song.', 'liked', ['liked', 'like', 'likes']),
+    C('"I will help you." → He said that he ___ help me.', 'would', ['would', 'will', 'could']), T('"I can\'t come." → She said that she ___ come.', ["couldn't", 'could not']),
+    T('"I want a dog." → He said that he ___ a dog.', 'wanted'), C('"My phone is broken." → She said that ___ phone was broken.', 'her', ['her', 'my', 'his']),
+    T('"We are late." → They said that they ___ late.', 'were'), O('She said that she liked pizza.', 'Она сказала, что любит пиццу.'),
+    C('"I don\'t understand." → He said that he ___ understand.', "didn't", ["didn't", "doesn't", "don't"]), T('"I play football." → He said that he ___ football.', 'played')],
+  rs3: [C('this week → ___', 'that week', ['that week', 'this week', 'next week']), C('next Monday → ___', 'the following Monday', ['the following Monday', 'next Monday', 'last Monday']),
+    C('"I saw him yesterday." → She said she had seen him ___.', 'the day before', ['the day before', 'yesterday', 'the next day']), C('"I will come tomorrow." → He said he would come ___.', 'the next day', ['the next day', 'tomorrow', 'the day before']),
+    T('"I live here." → He said that he lived ___.', 'there'), C('"Look at this!" → She told me to look at ___.', 'that', ['that', 'this', 'there']),
+    T('"I am busy today." → She said she was busy ___.', 'that day'), O('He said that he was tired then.', 'Он сказал, что тогда устал.'),
+    C('"We are leaving now." → They said they were leaving ___.', 'then', ['then', 'now', 'there']), T('tonight → ___ night', 'that')],
+  rs4: [C('"Are you OK?" → She asked if I ___ OK.', 'was', ['was', 'am', 'were']), C('"Where is the bus stop?" → He asked where the bus stop ___.', 'was', ['was', 'is', 'were']),
+    C('"Do you like snow?" → She asked ___ I liked snow.', 'if', ['if', 'that', 'do']), T('"Can you help me?" → He asked if I ___ help him.', 'could'),
+    T('"What time is it?" → She asked what time it ___.', 'was'), O('Mom asked if I was hungry.', 'Мама спросила, голоден ли я.'),
+    C('Which one is correct? ___', 'She asked what I wanted.', ['She asked what I wanted.', 'She asked what did I want.', 'She asked what do I want?']),
+    T('"Will it rain?" → He asked if it ___ rain.', 'would'), O('He asked me what my name was.', 'Он спросил, как меня зовут.'),
+    C('"Have you finished?" → The teacher asked if we ___ finished.', 'had', ['had', 'have', 'did'])],
+  cx0: [C('She ___ cooking dinner at 7 pm.', 'was', ['was', 'were', 'is']), C('You ___ sleeping when I came home.', 'were', ['were', 'was', 'are']),
+    T('sit + ing → ___', 'sitting'), T('write + ing → ___', 'writing'), T('stop + ing → ___', 'stopping'), T('play + ing → ___', 'playing'),
+    T('We ___ (watch) a film at 9 pm.', 'were watching', 'В 9 вечера мы смотрели фильм.'), C('It ___ raining all morning.', 'was', ['was', 'were', 'did']),
+    O('They were swimming in the sea.', 'Они плавали в море.'), T('He ___ (not / listen) to the teacher.', ["wasn't listening", 'was not listening'], 'Он не слушал учителя.')],
+  cx1: [C('I ___ my homework when Max called.', 'was doing', ['was doing', 'did', 'am doing'], 'Я делал домашку, когда позвонил Макс.'), C('While she was cooking, she ___ her finger.', 'cut', ['cut', 'was cutting', 'cuts'], 'Готовя, она порезала палец.'),
+    T('We ___ (walk) in the park when it started to snow.', 'were walking'), T('The phone rang while I ___ (have) a shower.', 'was having'),
+    C('When I saw him, he ___ a red jacket.', 'was wearing', ['was wearing', 'wore', 'wears']), O('I was sleeping when the phone rang.', 'Я спал, когда зазвонил телефон.'),
+    T('He ___ (fall) while he was running.', 'fell'), C('What were you doing when the lights ___ out?', 'went', ['went', 'were going', 'go']),
+    O('While we were playing, it started to rain.', 'Пока мы играли, пошёл дождь.'), C('___ the teacher came in, we stopped talking.', 'When', ['When', 'While', 'During'])],
+  cx2: [C('I ___ watch cartoons every morning.', 'used to', ['used to', 'use to', 'was used to'], 'Раньше я каждое утро смотрел мультики.'), C('Did she ___ have a cat?', 'use to', ['use to', 'used to', 'using to']),
+    C('He ___ to like fish, but now he loves it.', "didn't use", ["didn't use", "didn't used", "not used"]), T('We ___ go to the beach every day when we lived there.', 'used to'),
+    O('I used to live in Moscow.', 'Раньше я жил в Москве.'), T('There ___ be a big tree here.', 'used to'),
+    C('My grandpa ___ smoke, but he stopped.', 'used to', ['used to', 'use to', 'uses to']), O('Did you use to have long hair?', 'У тебя раньше были длинные волосы?'),
+    T('I ___ like vegetables, but now I do. (didn\'t …)', ["didn't use to", 'did not use to']), C('People ___ write letters, now they send messages.', 'used to', ['used to', 'use to', 'were used'])],
+  cx3: [C('By the time we arrived, the party ___.', 'had finished', ['had finished', 'has finished', 'finished'], 'Когда мы пришли, вечеринка уже закончилась.'), C('I ___ never been on a plane before that trip.', 'had', ['had', 'have', 'was']),
+    T('She was sad because she ___ (lose) her cat.', 'had lost', 'Она грустила, потому что потеряла кошку.'), T('When I got home, Mom ___ (already / cook) dinner.', 'had already cooked'),
+    C('He didn\'t eat because he ___ lunch.', 'had already had', ['had already had', 'has already had', 'already has'], 'Он не ел, потому что уже пообедал.'), O('The film had started when we arrived.', 'Фильм уже начался, когда мы пришли.'),
+    T('After we ___ (eat), we went to the beach.', 'had eaten'), C('"When I woke up, Dad had gone to work." What happened first? ___', 'Dad went to work', ['Dad went to work', 'I woke up']),
+    O('She had already left when I called.', 'Она уже ушла, когда я позвонил.'), T('I ___ (not / finish) my homework before the game started.', ["hadn't finished", 'had not finished'])],
+};
+for (const tp of GRAMMAR) for (const u of tp.units) if (GRAMMAR_MORE[u.id]) u.items = [...u.items, ...GRAMMAR_MORE[u.id]];
+const G_BASE = GRAMMAR.flatMap((tp, ti) => tp.units.map((u, ui) => ({ ...u, topic: tp, ti, ui, items: u.items.map((it, k) => ({ ...it, id: `${u.id}.${k}`, unit: u.id })) })));
+const G_UNITS = G_BASE.map(u => ({ ...u, items: u.items.slice() }));
+/* ✏️ Dad's own questions (Dad's desk → Rules → Grammar → Excel): CFG.gExtra = { unitId: [{t,q,a,o,ru}] }, signed with the rules */
+const gHash = s => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.codePointAt(0), 16777619); return (h >>> 0).toString(36); };
+function gApplyExtra(ex = (typeof CFG !== 'undefined' && CFG.gExtra) || {}) {
+  G_UNITS.forEach((u, i) => { const add = (ex[u.id] || []).filter(it => it && (it.t === 'o' ? it.a : it.q && it.a)).map(it => ({ ...it, a: it.t === 't' ? [].concat(it.a) : it.a, id: `${u.id}.x${gHash((it.t === 'o' ? it.a : it.q) + '|' + [].concat(it.a)[0])}`, unit: u.id, mine: true }));
+    u.items = [...G_BASE[i].items, ...add]; });
+  return G_UNITS.reduce((a, u) => a + u.items.length, 0);
+}
+const gItem = id => { const u = G_UNITS[gUnitIx(String(id).split('.')[0])]; return u && u.items.find(it => it.id === id); };
 const gUnitIx = id => G_UNITS.findIndex(u => u.id === id);
 const gramCfg = () => ({ on: true, perSession: 4, min: 2, pass: 80, open: '', ...(CFG.grammar || {}) });
 
@@ -1320,6 +1593,7 @@ const TAB_HELP = {
   words: 'Every word and verb he has, how well he knows each one, and which ones trip him up. Words themselves are added in Studio, not here.',
   rules: 'How the app behaves on his phone: when he must train, how hard it is, which words he gets. Nothing changes on his phone until you press "Save & send to his phone".',
   rewards: 'Everything about coins: his treasury, penalties, seasonal events, and the reward cards. Each card says what he must do and what he gets. Press Save to send changes.',
+  phone: 'His whole phone, through Shredder Guard: when his apps are paused (until English is done, locked, at night), free time, which apps always work or never work, and what he can\'t do in Settings. Needs the one-time PC setup (Guard README part 5).',
   setup: 'One-time setup: the GitHub connection, your signing key, his phone link and a health check. You rarely need this tab after the first day.',
 };
 const HELP = [
@@ -1338,6 +1612,11 @@ const HELP = [
   ['Items (', 'All his words and verbs, the most-missed first. Words are added and edited in Studio.'],
   ['Schedule', 'The time windows for his daily sessions. He must START each session inside its window. Missing one can trigger the "Missed a session" penalty.'],
   ['Difficulty levels', 'The three slopes. He starts on 🍼 Baby; the others open when he reaches the level you set. "Pays %" = how much of each reward\'s coins he gets on that slope: 100% = the amount written on the reward card.'],
+  ['📱 Phone control', 'Whether Guard controls his phone, and whether his phone is locked right now (and why).'],
+  ['When apps that follow', 'Free = nothing paused by the mode. Until English is done = paused from the start of each session window until that session counts. Locked now = paused until you change it. Free time beats all of these.'],
+  ['🎮 Earn game time', 'Game apps work only while he has game time. He earns it with English: e.g. 3 = every English minute gives 3 game minutes, up to the daily maximum. Guard counts the minutes he spends in games.'],
+  ['His apps', 'Every app on his phone. ✅ Allowed always works (phone, WhatsApp, maps…). ⏱ Rules: paused while the phone is locked. ⛔ Blocked: never opens, until you switch it back.'],
+  ['🛡️ Protections', 'What he can\'t do in Android\'s Settings while Guard owns the phone. Switch "No apps from outside Google Play" off for a moment when you install a Guard update.'],
   ['🚨 Strict alerts', 'Your alert video interrupts him every few minutes while a session window is open and the session is not done yet. Inside Word Shredder it always works; over other apps it needs Shredder Guard on his phone (Setup → 4).'],
   ['What counts', 'What a session must contain to count: length, how many correct answers, how many correct tests before a word counts as learned. The grey text under each line says what that line does.'],
   ['⛷️ Black Run', 'A weekly exam on words he already learned. All typed, one try each. Pay coins for it with a reward card set to "Black Run passed".'],
@@ -1366,6 +1645,11 @@ const HELP = [
   ['Token expiry', 'Enter when your GitHub tokens expire, and this page reminds you before they do.'],
   ['🩺 Health check', 'Tests every part (website, token, key, his phone) and says how to fix what is broken.'],
   ['4 · Shredder Guard', 'Makes the setup code for Shredder Guard. Paste the code into Guard on his phone once. The PIN is yours: Guard asks for it before anyone can change or remove its settings.'],
+  ['🎤 Speaking challenge', 'His daily recordings. ▶ Listen, then Approve (he gets the coins set in Rules) or Try again (he can record once more). Mom can do the same in her remote.'],
+  ['⏰ He asks for time', 'His questions for phone time: Give (free time starts now; put coins in to charge him) or No (he must wait before asking again). Messages: text + an animation from your Studio set; Lock + send also locks his phone. Mom can do all of this in her remote.'],
+  ['6 · 🔔 Alerts', 'Messages on your and Mom\'s phones when something happens: a session done or missed, a task done, a withdrawal request, a trick caught. Install the free ntfy app and subscribe to your secret topic.'],
+  ['5 · Parent apps', 'Makes the link for the simple remote on Mom\'s or your phone: his day, lock / unlock, free time, tasks, phone usage. All other settings stay here on the PC.'],
+  ['📋 Tasks', 'Small jobs with coins. He taps Done on his phone, you (or Mom) approve, and the coins go to his treasury. "Not done" sends it back to him.'],
   ['3 · Link his phone', 'Makes the one-time link that sets up his app. Open it on HIS phone only.'],
 ];
 const RW_HELP = `<div class="panel about-card"><div class="kicker">🎁 Reward cards · how one card works</div><div class="about-grid">
@@ -1418,7 +1702,7 @@ const DAY = 86400000;
 let A = JSON.parse(localStorage.getItem('ws-admin') || 'null');     // {owner, token, api?}
 let KEY = JSON.parse(localStorage.getItem('ws-key') || 'null');     // {priv: JWK, pub: JWK}
 let CFG = structuredClone(CFG_DEFAULT), LOG = [], STATE = null, rulesSha, foreignRules = false;
-let tab = 'overview', dirty = false, busy = '';
+let tab = 'overview', dirty = false, busy = '', SEALED = 0;     // SEALED: time of the encrypted key backup in the repo (0 = none)
 const gh = ghClient(() => A);
 // "now" on HIS phone's clock, so slots and days match what he sees
 const clock = () => new Date(Date.now() + (STATE ? (new Date().getTimezoneOffset() - STATE.tz) * 60000 : 0));
@@ -1455,16 +1739,22 @@ async function loadAll() {
     foreignRules = false;
     if (f) {
       rulesSha = f.sha; let file = null; try { file = JSON.parse(f.text); } catch {}
-      const cfg = file && KEY && await verifyRules(file, KEY.pub);
-      if (cfg) CFG = { ...structuredClone(CFG_DEFAULT), ...cfg };
-      else { foreignRules = true; const mine = JSON.parse(localStorage.getItem('ws-last') || 'null'); if (mine) CFG = { ...structuredClone(CFG_DEFAULT), ...mine }; }   // not signed with this browser's key: fall back to my own last saved rules
+      const trust = JSON.parse(localStorage.getItem('ws-trust') || 'null');
+      let ok = file && KEY && await verifyAny(file, KEY.pub, trust || []);
+      if (!ok && file && KEY && file.kid) { const h = await masterKeysFromHistory(gh, KEY.pub); if (h) { ok = await verifyAny(file, KEY.pub, h); if (ok) localStorage.setItem('ws-trust', JSON.stringify(h)); } }   // a remote this PC doesn't know yet: the list from Dad's newest master-signed rules
+      const cfg = ok?.cfg;
+      if (ok?.by === 'master') localStorage.setItem('ws-trust', JSON.stringify(cfg.keys || []));
+      if (cfg) { CFG = { ...structuredClone(CFG_DEFAULT), ...cfg }; gApplyExtra(); }
+      else { foreignRules = true; const mine = JSON.parse(localStorage.getItem('ws-last') || 'null'); if (mine) { CFG = { ...structuredClone(CFG_DEFAULT), ...mine }; gApplyExtra(); } }   // not signed with this browser's key: fall back to my own last saved rules
     } else rulesSha = null;
     const dir = await gh.meta('log').catch(() => null);
     LOG = [];
     for (const e of Array.isArray(dir) ? dir : []) if (/^sessions-\d{4}-\d{2}\.json$/.test(e.name)) { const t = await gh.text('log/' + e.name); try { LOG.push(...JSON.parse(t.text)); } catch {} }
     LOG.sort((a, b) => a.start - b.start);
     const st = await gh.text('log/state.json').catch(() => null); STATE = null; if (st) try { STATE = JSON.parse(st.text); } catch {}
+    const sk = await gh.meta('keys/master.enc.json').catch(() => null); SEALED = sk ? (JSON.parse(b64.text(sk.content || '')).at || 1) : 0;
     const gd = await gh.text('log/guard.json').catch(() => null); GUARD = null; if (gd) try { GUARD = JSON.parse(gd.text); } catch {}
+    const ga = await gh.text('log/guard-apps.json').catch(() => null); GAPPS = null; if (ga) try { GAPPS = JSON.parse(ga.text); } catch {}
     busy = ''; dirty = false; setTimeout(popRequests, 300); checkIntegrity(); loadAnims();
   } catch (e) { busy = ''; toast(e.message, 7000); if (/Token|repo/.test(e.message)) tab = 'setup'; }
   render();
@@ -1477,7 +1767,7 @@ async function saveRules(msg = 'rules') {
     CFG.v = Math.max(CFG.v || 0, Date.now());            // always newer than anything he could put back
     const text = JSON.stringify(CFG, (k, x) => k === 'animURL' ? undefined : x), file = { text, sig: await signText(text) };   // animURL is only a local preview
     rulesSha = await gh.put('rules.json', b64.utf8(JSON.stringify(file)), msg, rulesSha || null, true);   // strict: a change made on the other device is never overwritten
-    localStorage.setItem('ws-last', text);
+    localStorage.setItem('ws-last', text); localStorage.setItem('ws-trust', JSON.stringify(CFG.keys || []));
     dirty = false; foreignRules = false; busy = ''; toast('Saved ✓ His phone gets it next time the app opens.');
   } catch (e) {
     busy = '';
@@ -1494,7 +1784,7 @@ function render() {
   $('#savebar').classList.toggle('hidden', !dirty);
   $('#busy').textContent = busy; $('#busy').classList.toggle('hidden', !busy);
   if (!A && tab !== 'setup') tab = 'setup';
-  $('#main').innerHTML = ({ overview: vOverview, sessions: vSessions, charts: vCharts, words: vWords, rules: vRules, rewards: vRewards, setup: vSetup })[tab]();
+  $('#main').innerHTML = ({ overview: vOverview, sessions: vSessions, charts: vCharts, words: vWords, rules: vRules, rewards: vRewards, phone: vPhone, setup: vSetup })[tab]();
   mountPreview(); addHelp(); xmasDecor();
 }
 const slotRow = d => dayStatus(d).map((s, i) => `<div class="slot ${s}"><b>${s === 'done' ? '✅' : s === 'missed' ? '❌' : s === 'excused' ? '🤒' : CFG.slots[i] ? slotIcon(CFG.slots[i]) : '·'}</b>${CFG.slots[i] ? slotName(CFG.slots[i]) : 'Slot ' + (i + 1)}<small>${CFG.slots[i] ? CFG.slots[i].from + '–' + CFG.slots[i].to : ''}</small></div>`).join('');
@@ -1544,6 +1834,7 @@ function vOverview() {
       <div class="stats four" style="margin:10px 0 0"><div class="stat"><b>${STATE?.verbs ?? '–'}${STATE?.verbTotal ? ' / ' + STATE.verbTotal : ''}</b><span>verbs learned</span></div><div class="stat"><b>${STATE ? STATE.items.filter(i => i.verb && i.seen && !i.learned).length : '–'}</b><span>verbs in progress</span></div>
         <div class="stat"><b>${v7.filter(x => !x.quit).length}${v7.filter(x => x.quit).length ? ` <small class="hint">(+${v7.filter(x => x.quit).length} quit)</small>` : ''}</b><span>verb practices · last 7 days</span></div><div class="stat"><b>${v7.reduce((a, x) => a + x.cards, 0) ? Math.round(v7.reduce((a, x) => a + x.correct, 0) / v7.reduce((a, x) => a + x.cards, 0) * 100) + '%' : '–'}</b><span>verb answers correct</span></div></div></div>
     ${vGuard()}
+    ${vChores()}
     ${vGrammar()}
     ${vSpots()}
     ${vTreasury(false)}
@@ -1559,7 +1850,7 @@ function vSessions() {
   const rows = [...LOG].reverse().slice(0, 200);
   return `<div class="panel"><div class="kicker">Sessions (${LOG.length}) · times are his local time</div>${rows.length ? `<div class="tbl"><table><thead><tr><th>Day</th><th>Time</th><th>Result</th><th>Correct</th><th>Flags</th></tr></thead><tbody>
     ${rows.map(x => `<tr><td>${x.day.slice(5)}</td><td>${fmtT(x.start)}–${fmtT(x.end)}</td>
-      <td>${x.kind === 'spot' ? `<span class="pill ${x.passed ? 'ok' : 'no'}">🚨 spot ${x.score}%</span>` : x.kind === 'exam' ? `<span class="pill ${x.passed ? 'ok' : 'no'}">⛷️ Black Run ${x.score}%</span>` : x.kind === 'fix' ? `<span class="pill verb">🎯 mistakes${x.quit ? ' · quit' : ''}</span>` : x.kind === 'verbs' ? (x.quit ? '<span class="pill no">verbs · quit</span>' : '<span class="pill verb">🔁 verbs</span>') : x.ok ? (x.slot >= 0 ? `<span class="pill ok">slot ${x.slot + 1}</span>` : '<span class="pill wait">extra</span>') : x.quit ? '<span class="pill no">quit</span>' : '<span class="pill no">not counted</span>'}</td>
+      <td>${x.kind === 'story' ? `<span class="pill ${x.passed ? 'ok' : 'no'}">📖 story ${x.score}%</span>` : x.kind === 'speak' ? `<span class="pill verb">🎤 speaking</span>` : x.kind === 'spot' ? `<span class="pill ${x.passed ? 'ok' : 'no'}">🚨 spot ${x.score}%</span>` : x.kind === 'exam' ? `<span class="pill ${x.passed ? 'ok' : 'no'}">⛷️ Black Run ${x.score}%</span>` : x.kind === 'fix' ? `<span class="pill verb">🎯 mistakes${x.quit ? ' · quit' : ''}</span>` : x.kind === 'verbs' ? (x.quit ? '<span class="pill no">verbs · quit</span>' : '<span class="pill verb">🔁 verbs</span>') : x.ok ? (x.slot >= 0 ? `<span class="pill ok">slot ${x.slot + 1}</span>` : '<span class="pill wait">extra</span>') : x.quit ? '<span class="pill no">quit</span>' : '<span class="pill no">not counted</span>'}</td>
       <td>${x.tier ? tierById(x.tier).icon + ' ' : ''}${x.hard ? '🔥 ' : ''}${x.correct} / ${x.cards}${x.need ? ` <span class="hint">(needs ${x.need})</span>` : ''}</td><td class="${flags(x) ? 'warnc' : 'hint'}">${flags(x) || '—'}</td></tr>`).join('')}</tbody></table></div>` : '<div class="hint">No sessions yet.</div>'}</div>`;
 }
 function vWords() {
@@ -1605,6 +1896,8 @@ function vRules() {
       <div class="set-row"><span>Timers learn his pace<div class="hint">A word he answers fast gets a shorter timer next time (down to 60%). A timeout gives some time back.</div></span><label class="sw"><input type="checkbox" data-bool="adaptive" ${CFG.adaptive !== false ? 'checked' : ''}><i></i></label></div>
       ${num('hardMult', 'Hard mode coin bonus (×)', 'He can switch on Hard mode in his Settings: −25% time, no picking from options. Session rewards pay × this.', 1, 5, 0.1)}
       <div class="set-row"><span>Speaking test<div class="hint">Sometimes he must say the word out loud; the phone checks it (needs internet and the microphone). He can switch to typing instead.</div></span><label class="sw"><input type="checkbox" data-bool="speak" ${CFG.speak !== false ? 'checked' : ''}><i></i></label></div>
+      <div class="set-row"><span>🎤 Daily speaking challenge<div class="hint">One question a day. He records 20–60 s and sends it; you or Mom listen in the remote and approve. Coins on approval.</div></span><label class="sw"><input type="checkbox" data-talk="on" ${CFG.talk?.on !== false ? 'checked' : ''}><i></i></label></div>
+      ${CFG.talk?.on !== false ? `<div class="set-row"><span>Coins for an approved answer</span><input type="number" min="0" max="5000" step="50" data-talk="coins" value="${CFG.talk?.coins ?? 300}"></div>` : ''}
       <div class="set-row"><span>🏂 Shred run (mini-game)<div class="hint">One lift ticket per session that counts (or bought with coins). One run per ticket. The game gives no coins.</div></span><label class="sw"><input type="checkbox" data-game="on" ${gameCfg().on ? 'checked' : ''}><i></i></label></div>
       <div class="set-row"><span>Lift ticket price (coins)</span><input type="number" min="0" data-gamen="price" value="${gameCfg().price}"></div>
       <div class="set-row"><span>Tickets per session that counts</span><input type="number" min="0" max="5" data-gamen="perSession" value="${gameCfg().perSession}"></div>
@@ -1791,7 +2084,7 @@ let ANIMS = null, ANIMS_ERR = '';                               // name -> URL o
 const siteBase = () => /^https?:$/.test(location.protocol) ? new URL('./', location.href).href : `https://${(A?.owner || '').toLowerCase()}.github.io/wordshredder/`;
 async function loadAnims() {
   try { const base = siteBase(), r = await fetch(base + 'content/words.json', { cache: 'no-store' }); if (!r.ok) { ANIMS_ERR = base; if (tab === 'rewards') render(); return; } ANIMS_ERR = '';
-    const m = (await r.json()).media || {}; ANIMS = Object.fromEntries(Object.entries(m.anims || {}).map(([n, p]) => [n, base + p])); autoAnims(); if (tab === 'rewards') render(); } catch { ANIMS_ERR = siteBase(); if (tab === 'rewards') render(); }
+    const m = (await r.json()).media || {}; ANIMS = Object.fromEntries(Object.entries(m.anims || {}).map(([n, p]) => [n, base + p])); autoAnims(); if (tab === 'rewards' || tab === 'phone') render(); } catch { ANIMS_ERR = siteBase(); if (tab === 'rewards') render(); }
 }
 /* An animation in the Studio set is put on a reward / penalty by itself when its name matches:
    the same title ("Perfect week" ↔ perfect_week.gif), or a word of the rule ("streak", "exam", "teeth"…),
@@ -1881,7 +2174,8 @@ function vSetup() {
       <button class="btn gold" data-act="connect" style="margin-top:10px">Connect</button> ${A ? '<span class="pill ok">connected</span>' : ''}</div>
     <div class="panel"><div class="kicker">2 · Signing key</div>
       <div class="hint" style="margin:8px 0">${KEY ? 'This browser has your signing key ✓. Only rules signed with it are accepted by his phone. <b>Back it up</b>: without it, on another PC you would have to link his phone again.' : 'No key in this browser yet. Create one (first time), or restore your backup.'}${foreignRules ? '<br><b style="color:var(--gold2)">The rules file on GitHub is not signed with this key. If you did not save from another PC, someone edited it. Press Save on any tab to put your rules back.</b>' : ''}</div>
-      ${KEY ? '<button class="btn" data-act="keybackup">Back up the key (file)</button>' : '<button class="btn gold" data-act="keynew">Create a key</button>'} <button class="btn" data-act="keyrestore">Restore from backup</button></div>
+      ${KEY ? '<button class="btn gold" data-act="keyseal">🔐 Back up to your private repo (password)</button> <button class="btn" data-act="keybackup">Back up the key (file)</button>' : '<button class="btn gold" data-act="keynew">Create a key</button> <button class="btn gold" data-act="keyunseal">🔐 Restore from your repo (password)</button>'} <button class="btn" data-act="keyrestore">Restore from a file</button>
+      <div class="hint" style="margin-top:6px">${SEALED ? `🔐 Encrypted copy in your repo from ${new Date(SEALED).toLocaleDateString()}. On a new PC: Setup → Restore from your repo → your password.` : 'Tip: the encrypted copy in your private repo is the easiest backup. Use a password of 10+ characters that only you know.'}</div></div>
     <div class="panel"><div class="kicker">Token expiry dates · so Dad's desk can remind you</div>
       <div class="set-row"><span>Your token expires</span><input type="date" id="exp-dad" value="${tokExp().dad}"></div>
       <div class="set-row"><span>His phone's token expires</span><input type="date" id="exp-son" value="${tokExp().son}"></div>
@@ -1897,6 +2191,14 @@ function vSetup() {
       <div class="set-row"><span>Guard PIN<div class="hint">4–8 digits, only for you</div></span><input type="password" id="g-pin" inputmode="numeric" maxlength="8" placeholder="e.g. 4821"></div>
       <button class="btn gold" data-act="makeguard" style="margin-top:10px" ${A ? '' : 'disabled'}>Make the Guard code</button>
       <textarea id="g-code" readonly class="hidden" rows="4" data-site="${esc(site)}"></textarea><button class="btn hidden" id="g-copy" data-act="copyguard" style="margin-top:8px">Copy the code</button></div>
+    ${vNotify()}
+    <div class="panel"><div class="kicker">5 · Parent apps (Mom & Dad on their phones)</div>
+      <div class="hint" style="margin:8px 0">A simple remote: his day, lock / unlock his phone, free time, tasks with coins, phone usage. The link carries your signing key and a token, so send it only to Mom or to yourself, open it once, then delete the message.</div>
+      <div class="set-row"><span>For</span><select id="p-name" class="anim-pick"><option>Mom</option><option>Dad</option></select></div>
+      <div class="set-row"><span>Token for this phone<div class="hint">Best: a new fine-grained token, only <b>${DATA_REPO}</b>, Contents: Read and write. Empty = your own token.</div></span><input type="password" id="p-tok" placeholder="github_pat_… (optional)"></div>
+      <button class="btn gold" data-act="makeparent" style="margin-top:10px" ${A && KEY ? '' : 'disabled'}>Make the link</button>
+      ${(CFG.keys || []).length ? `<div class="kicker" style="margin-top:14px">Remotes that can change his rules</div>${CFG.keys.map(k => `<div class="hist"><span>🔑 <b>${esc(k.name)}</b><br><span class="hint">since ${new Date(k.at).toLocaleDateString()}</span></span><button class="btn x" data-keydel="${k.id}">Remove</button></div>`).join('')}<div class="hint">Lost a phone? Remove its key: that remote stops working at once, nothing else changes.</div>` : ''}
+      <textarea id="p-link" readonly class="hidden" rows="4" data-site="${esc(site)}"></textarea><button class="btn hidden" id="p-copy" data-act="copyparent" style="margin-top:8px">Copy the link</button></div>
     <div class="foot">Dad's desk ${ADMIN_VERSION}</div>`;
 }
 
@@ -1994,16 +2296,36 @@ document.addEventListener('click', async e => {
       CFG.bank = [...(CFG.bank || []), { id: uid().slice(0, 8), at: Date.now(), amount: amt, note: $('#bank-note').value.trim() }]; return saveRules(amt > 0 ? 'coins added' : 'coins taken'); }
     case 'addrw': CFG.rewards.push({ id: 'r-' + uid().slice(0, 8), title: 'New reward', text: '', rule: { type: 'perfect_week' } }); autoAnims(true); return touch();
     case 'connect': { A = { ...(A || {}), owner: $('#a-owner').value.trim(), token: $('#a-token').value.trim() }; localStorage.setItem('ws-admin', JSON.stringify(A)); await loadAll(); if (A && !busy && tab === 'setup') toast('Connected ✓'); return; }
+    case 'keyseal': { const a = prompt('Choose a password for the key backup (10 or more characters). Without it the backup can\'t be opened.'); if (a === null) return;
+      if (a.length < 10) return toast('Use at least 10 characters.', 5000); if (prompt('Type the password again') !== a) return toast('The passwords are different.', 5000);
+      busy = 'Encrypting…'; render();
+      try { const box = await sealKey(KEY, a); await gh.put('keys/master.enc.json', b64.utf8(JSON.stringify(box)), 'key backup (encrypted)'); SEALED = box.at; localStorage.setItem('ws-keybk', Date.now()); busy = ''; toast('🔐 Backed up ✓ Keep the password safe.', 5000); }
+      catch (e) { busy = ''; toast('Could not back up: ' + e.message, 6000); }
+      return render(); }
+    case 'keyunseal': { const f = await gh.text('keys/master.enc.json').catch(() => null); if (!f) return toast('No encrypted backup in your repo yet.', 5000);
+      const a = prompt('Password of your key backup'); if (a === null) return;
+      busy = 'Opening…'; render(); const k = await openKey(JSON.parse(f.text), a); busy = '';
+      if (!k?.priv) { render(); return toast('Wrong password.', 5000); }
+      KEY = { priv: k.priv, pub: k.pub }; localStorage.setItem('ws-key', JSON.stringify(KEY)); localStorage.setItem('ws-keybk', Date.now()); toast('🔐 Key restored ✓', 4000); return loadAll(); }
     case 'keynew': await newKey(); localStorage.removeItem('ws-keybk'); toast('Key created. Back it up now.'); return render();
     case 'keybackup': { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ wordshredderKey: 1, ...KEY })], { type: 'application/json' })); a.download = 'wordshredder-signing-key.json'; a.click(); localStorage.setItem('ws-keybk', Date.now()); setTimeout(render, 300); return; }
     case 'keyrestore': { const f = $('#f-any'); f.accept = '.json'; f.onchange = async () => { try { const j = JSON.parse(await f.files[0].text()); if (!j.priv || !j.pub) throw 0; KEY = { priv: j.priv, pub: j.pub }; localStorage.setItem('ws-key', JSON.stringify(KEY)); toast('Key restored ✓'); if (A) loadAll(); else render(); } catch { toast('That is not a key backup.'); } }; f.value = ''; return f.click(); }
     case 'makelink': { const tok = $('#a-son').value.trim(); if (!tok) return toast("Paste his phone's token first.");
       if (tok === A.token) return toast('That is YOUR token. His phone needs its own, weaker one.', 6000);
-      const pay = b64.utf8(JSON.stringify({ o: A.owner, t: tok, k: KEY.pub, ...(A.api ? { a: A.api } : {}) })).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      const pay = b64.utf8(JSON.stringify({ o: A.owner, t: tok, k: KEY.pub, r: CFG.keys || [], ...(A.api ? { a: A.api } : {}) })).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
       const box = $('#a-link'); box.value = box.dataset.site + '#link=' + pay; box.classList.remove('hidden'); $('#a-copy').classList.remove('hidden'); return; }
     case 'makeguard': { const tok = $('#a-son').value.trim(), pin = $('#g-pin').value.trim();
       if (!tok) return toast("Paste his phone's token in step 3 first."); if (!/^\d{4,8}$/.test(pin)) return toast('The PIN must be 4–8 digits.');
       const box = $('#g-code'); box.value = 'WSG1:' + b64.utf8(JSON.stringify({ o: A.owner, t: tok, r: DATA_REPO, s: box.dataset.site, p: pin, ...(A.api ? { a: A.api } : {}) })); box.classList.remove('hidden'); $('#g-copy').classList.remove('hidden'); return; }
+    case 'makeparent': { const tok = $('#p-tok').value.trim() || A.token, n = $('#p-name').value;
+      const kp = await crypto.subtle.generateKey(SIG, true, ['sign', 'verify']), id = 'p-' + uid().slice(0, 8);
+      const mine = { priv: await crypto.subtle.exportKey('jwk', kp.privateKey), pub: await crypto.subtle.exportKey('jwk', kp.publicKey) };
+      CFG.keys = [...(CFG.keys || []), { id, name: n, pub: mine.pub, at: Date.now() }];
+      await saveRules('parent remote: ' + n); if (dirty) return;              // not saved: no link
+      const pay = b64.utf8(JSON.stringify({ o: A.owner, t: tok, k: mine, id, m: KEY.pub, keys: CFG.keys, n, ...(A.api ? { a: A.api } : {}) })).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      render(); $('#p-name').value = n;
+      const box = $('#p-link'); box.value = box.dataset.site + 'parent.html#parent=' + pay; box.classList.remove('hidden'); $('#p-copy').classList.remove('hidden'); return; }
+    case 'copyparent': { const box = $('#p-link'); box.select(); try { await navigator.clipboard.writeText(box.value); toast(`Copied. Open it once on ${$('#p-name').value}'s phone, add it to the home screen, then delete the message.`, 7000); } catch { document.execCommand('copy'); } return; }
     case 'copyguard': { const box = $('#g-code'); box.select(); try { await navigator.clipboard.writeText(box.value); toast('Copied. Paste it into Shredder Guard on his phone, then delete the message.', 6000); } catch { document.execCommand('copy'); } return; }
     case 'copylink': { const box = $('#a-link'); box.select(); try { await navigator.clipboard.writeText(box.value); toast('Copied. Send it to his phone, open it once, then delete the message.', 6000); } catch { document.execCommand('copy'); } return; }
   }
@@ -2084,7 +2406,7 @@ function vGrammar() {
   const P = gramCfg(); if (P.on === false) return '';
   const g = STATE?.grammar, cu = g ? Math.min(g.unit, G_UNITS.length) : 0, u = G_UNITS[Math.min(cu, G_UNITS.length - 1)], wk = LOG.filter(x => x.g != null && x.day >= addDays(ymd(), -6));
   const gA = wk.reduce((a, x) => a + x.g, 0), gO = wk.reduce((a, x) => a + x.gok, 0);
-  const miss = (g?.miss || []).map(id => { const [uid, k] = id.split('.'), un = G_UNITS[gUnitIx(uid)], it = un?.items[+k]; return it ? (it.t === 'o' ? it.a : it.q) : ''; }).filter(Boolean).slice(0, 5);
+  const miss = (g?.miss || []).map(id => { const it = gItem(id); return it ? (it.t === 'o' ? it.a : it.q) : ''; }).filter(Boolean).slice(0, 5);
   return `<div class="panel"><div class="kicker">📘 Grammar · B1 course</div>
     ${!g ? '<div class="hint">No grammar data from his phone yet (it comes with app 1.2 after his first session).</div>' : `
     <div class="stats four" style="margin:10px 0 0"><div class="stat"><b>${Math.min(cu + 1, G_UNITS.length)} / ${G_UNITS.length}</b><span>${cu >= G_UNITS.length ? '🎓 course finished' : `unit now · ${esc(u.topic.icon + ' ' + u.title)}`}</span></div>
@@ -2102,8 +2424,52 @@ function vGramRules() {
     <div class="set-row"><span>Grammar questions per session<div class="hint">They come every 3rd card until this number, then every 5th</div></span><input type="number" min="1" max="20" data-gram="perSession" value="${P.perSession}"></div>
     <div class="set-row"><span>Correct grammar answers needed<div class="hint">A session counts only with at least this many (and the usual correct answers). 0 = grammar never blocks a session.</div></span><input type="number" min="0" max="20" data-gram="min" value="${P.min}"></div>
     <div class="set-row"><span>Pass mark for a unit (%)<div class="hint">Of his last 10 answers in the unit (at least 8 answered). Then the next unit opens with its rule card.</div></span><input type="number" min="50" max="100" step="5" data-gram="pass" value="${P.pass}"></div>
-    <div class="set-row"><span>Open the course up to<div class="hint">If he already knows the first units. He never goes back; units before it count as done.</div></span><select data-gram="open" class="anim-pick"><option value="">— from the start —</option>${G_UNITS.map((u, i) => `<option value="${u.id}" ${P.open === u.id ? 'selected' : ''}>${i + 1}. ${esc(u.topic.icon + ' ' + u.title)}</option>`).join('')}</select></div>` : ''}</div>`;
+    <div class="set-row"><span>Open the course up to<div class="hint">If he already knows the first units. He never goes back; units before it count as done.</div></span><select data-gram="open" class="anim-pick"><option value="">— from the start —</option>${G_UNITS.map((u, i) => `<option value="${u.id}" ${P.open === u.id ? 'selected' : ''}>${i + 1}. ${esc(u.topic.icon + ' ' + u.title)}</option>`).join('')}</select></div>
+    ${vGramExcel()}` : ''}</div>`;
 }
+/* ✏️ grammar questions in Excel: download all (built-in + yours), add or change rows, upload → your rows go to his phone with the signed rules */
+const G_TYPES = { c: 'choose', t: 'type', o: 'build' }, G_TYPES_IN = { choose: 'c', c: 'c', type: 't', t: 't', build: 'o', o: 'o', order: 'o' };
+function vGramExcel() {
+  const n = Object.values(CFG.gExtra || {}).reduce((a, l) => a + l.length, 0), base = G_BASE.reduce((a, u) => a + u.items.length, 0);
+  return `<div class="set-row"><span>✏️ Grammar questions in Excel<div class="hint">${base} built-in${n ? ` + <b>${n} of yours</b>` : ''}. Download, add your own rows (any unit), upload. Built-in rows stay as they are; rows you add or change become yours and go to his phone when you Save.</div></span>
+    <span style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button class="btn" data-act="gxdown">⬇ Excel</button><button class="btn gold" data-act="gxup">⬆ Upload</button>${n ? '<button class="btn x" data-act="gxclear">Remove mine</button>' : ''}</span></div>`;
+}
+function gramRows() {
+  const rows = [['Unit', 'Unit title', 'Type (choose / type / build)', 'Question (use ___ for the gap)', 'Answer (more answers: a | b)', 'Options for choose (a | b | c)', 'Russian', 'Source']];
+  for (const u of G_UNITS) for (const it of u.items) rows.push([u.id, `${u.topic.title}: ${u.title}`, G_TYPES[it.t], it.t === 'o' ? '' : it.q, it.t === 'o' ? it.a : [].concat(it.a).join(' | '), it.t === 'c' ? it.o.join(' | ') : '', it.ru || '', it.mine ? 'yours' : 'built-in']);
+  return rows;
+}
+function gramFromRows(rows) {
+  const ex = {}, errs = [], key = it => (it.t === 'o' ? it.a : it.q + '|' + [].concat(it.a).join('|') + '|' + (it.o || []).join('|')).trim().toLowerCase();
+  const builtin = new Set(G_BASE.flatMap(u => u.items.map(key)));
+  rows.slice(1).forEach((r, i) => { const [uid, , ty, q, a, o, ru] = r.map(x => String(x ?? '').trim()), line = i + 2; if (!uid && !q && !a) return;
+    const u = G_UNITS[gUnitIx(uid)], t = G_TYPES_IN[ty.toLowerCase()];
+    if (!u) return errs.push(`row ${line}: unknown unit "${uid}"`); if (!t) return errs.push(`row ${line}: type must be choose, type or build`);
+    const ans = a.split('|').map(x => x.trim()).filter(Boolean), opts = o.split('|').map(x => x.trim()).filter(Boolean);
+    if (!ans.length) return errs.push(`row ${line}: no answer`);
+    let it;
+    if (t === 'o') it = { t, a: ans[0], ru };
+    else { if ((q.match(/___/g) || []).length !== 1) return errs.push(`row ${line}: the question needs exactly one ___`);
+      if (t === 'c') { if (opts.length < 2) return errs.push(`row ${line}: choose needs 2+ options`); if (!opts.includes(ans[0])) opts.unshift(ans[0]); it = { t, q, a: ans[0], o: opts.slice(0, 6), ru }; }
+      else it = { t, q, a: ans, ru }; }
+    if (builtin.has(key(it))) return;
+    (ex[u.id] = ex[u.id] || []).push(it); });
+  return { ex, errs, n: Object.values(ex).reduce((a, l) => a + l.length, 0) };
+}
+async function gramUpload() {
+  if (!window.XLSX) return toast('Excel reader needs an internet connection the first time.');
+  const f = await new Promise(res => { const i = document.createElement('input'); i.type = 'file'; i.accept = '.xlsx,.xls,.csv'; i.onchange = () => res(i.files[0]); i.click(); }); if (!f) return;
+  const wb = XLSX.read(await f.arrayBuffer(), { type: 'array' }), rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '' });
+  const { ex, errs, n } = gramFromRows(rows);
+  if (errs.length && !confirm(`${errs.length} row(s) skipped:\n${errs.slice(0, 8).join('\n')}${errs.length > 8 ? '\n…' : ''}\n\nUse the other ${n} question(s) of yours?`)) return;
+  CFG.gExtra = ex; gApplyExtra(); touch(); toast(`✏️ ${n} question${n === 1 ? '' : 's'} of yours. Press Save to send them to his phone.`, 5000);
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b) return;
+  if (b.dataset.act === 'gxdown') { if (!window.XLSX) return toast('Needs an internet connection the first time.'); const wb = XLSX.utils.book_new(), ws = XLSX.utils.aoa_to_sheet(gramRows());
+    ws['!cols'] = [8, 34, 12, 60, 28, 40, 40, 9].map(w => ({ wch: w })); XLSX.utils.book_append_sheet(wb, ws, 'Grammar'); XLSX.writeFile(wb, 'WordShredder_grammar.xlsx'); }
+  if (b.dataset.act === 'gxup') gramUpload();
+  if (b.dataset.act === 'gxclear' && confirm('Remove all your own grammar questions? Built-in ones stay.')) { CFG.gExtra = {}; gApplyExtra(); touch(); }
+});
 document.addEventListener('change', e => {
   const t = e.target, k = t.dataset?.gram; if (!k) return;
   CFG.grammar = { ...gramCfg(), [k]: k === 'on' ? t.checked : k === 'open' ? t.value : Math.max(0, Math.round(+t.value || 0)) };
@@ -2133,8 +2499,181 @@ function vGuard() {
   return `<div class="panel ${bad ? 'alert' : ''}"><div class="kicker">🛡️ Shredder Guard · ${silent ? `⚠ silent for ${Math.round(ago / 60000)} min` : `last check ${Math.max(0, Math.round(ago / 60000))} min ago`}</div>
     <div class="hint">${GUARD.overlay ? '✓ allowed to show over other apps' : '⚠ <b>"Display over other apps" is switched off</b>: the alerts can\'t appear. Switch it back on, on his phone.'}
     · alerts today: <b>${GUARD.day === ymd() ? GUARD.alerts || 0 : 0}</b>${GUARD.battery === false ? ' · ⚠ battery saver may stop it' : ''} · Guard ${esc(GUARD.v || '?')}</div>
-    ${silent ? '<div class="hint" style="margin-top:4px">Silent means: phone off or no internet, or Guard was force-stopped or uninstalled.</div>' : ''}</div>`;
+    ${silent ? '<div class="hint" style="margin-top:4px">Silent means: phone off or no internet, or Guard was force-stopped or uninstalled.</div>' : ''}
+    ${GUARD.usage === false ? '<div class="hint" style="margin-top:4px">⚠ "Usage access" is off: no Yeti video on blocked apps and no phone usage.</div>' : ''}
+    ${(GUARD.cheats || []).length ? `<div class="hint" style="margin-top:6px"><b style="color:var(--bad)">🚫 Tricks caught:</b> ${(GUARD.cheats || []).slice(-5).reverse().map(c => `${esc(c.what)} (${new Date(c.at).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })})`).join(' · ')}</div>` : ''}</div>`;
 }
+
+/* ---------- 📱 Phone control (Shredder Guard as Device Owner) ---------- */
+let GAPPS = null;                                // log/guard-apps.json: the apps on his phone
+const setCtl = patch => { CFG.control = { ...ctlCfg(), ...patch }; };
+function vAskMsg() {
+  const A = askCfg(), S = askState(REQS()), q = S.pending, T = treasury(REQS()), asks = REQS().filter(x => x.ask).slice(-5).reverse(), msgs = (CFG.msgs || []).slice(-5).reverse();
+  return `<div class="panel ${q ? 'alert' : ''}"><div class="kicker">⏰ He asks for time · 💬 messages to him</div>
+    ${q ? `<div class="ptask-a"><b>⏰ Asks ${esc(q.to || 'you')} for ${q.ask} min</b> · ${new Date(q.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}${q.why ? ` · "${esc(q.why)}"` : ''} · he has ${fullCoins(T.balance)} coins
+      <div class="times" style="flex-wrap:wrap;margin-top:6px"><select id="ak-min">${[...new Set([...A.mins, q.ask])].sort((a, b) => a - b).map(m => `<option value="${m}" ${m === q.ask ? 'selected' : ''}>${m} min</option>`).join('')}</select>
+      <input type="number" id="ak-coins" min="0" step="50" value="${A.price || ''}" placeholder="free · or coins" style="width:130px"><input type="text" id="ak-text" maxlength="200" placeholder="Message (optional)" style="flex:1;min-width:160px">${msgAnimSelect('gift', ANIMS)}
+      <button class="btn x" data-akno="${esc(q.id)}">No</button><button class="btn gold" data-akok="${esc(q.id)}">Give</button></div></div>` : `<div class="hint">${S.coolUntil ? `He heard "no" · he can ask again at ${new Date(S.coolUntil).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : 'Nothing waiting.'}</div>`}
+    <div class="times" style="flex-wrap:wrap;margin-top:10px"><input type="text" id="msg-text" maxlength="200" placeholder="Message to him, e.g. Dinner is ready!" style="flex:1;min-width:200px"><span id="msg-anim-w">${msgAnimSelect('msg', ANIMS)}</span>
+      <button class="btn" data-act="dmsg">💬 Send</button><button class="btn x" data-act="dmsglock">🔒 Lock + send</button></div>
+    <div class="hint" style="margin-top:4px">Animations come from your Studio animation set (9:16 GIF / MP4 look best). Shredder Guard 2.4 shows the message over any app; the app shows it too.</div>
+    ${asks.length || msgs.length ? `<details style="margin-top:8px"><summary class="hint">Recent</summary>${asks.map(x => { const d = CFG.askOk?.[x.id]; return `<div class="hint">⏰ ${new Date(x.at).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} · asked ${esc(x.to)} for ${x.ask} min → ${d ? (d.ok ? `✅ ${d.min} min from ${esc(d.by)}${d.coins ? ` · ${fullCoins(d.coins)} coins` : ''}` : `❌ no (${esc(d.by)})`) : 'no answer'}</div>`; }).join('')}${msgs.map(m => `<div class="hint">💬 ${new Date(m.at).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} · ${esc(m.title)}${m.text ? `: ${esc(m.text)}` : ''}${m.anim ? ` · 🎞️ ${esc(m.anim)}` : ''}</div>`).join('')}</details>` : ''}
+    <div class="kicker" style="margin-top:14px">Rules for asking</div>
+    <div class="set-row"><span>He can ask for time<div class="hint">A button on his home screen while phone control is on. One question at a time.</div></span><label class="sw"><input type="checkbox" data-ask="on" ${A.on !== false ? 'checked' : ''}><i></i></label></div>
+    ${A.on !== false ? `<div class="set-row"><span>Minutes he can ask for</span><input type="text" data-ask="mins" value="${A.mins.join(', ')}" style="width:130px"></div>
+    <div class="set-row"><span>After a "no", wait (min)<div class="hint">No new question before that</div></span><input type="number" min="0" max="240" step="5" data-ask="cool" value="${A.cool}"></div>
+    <div class="set-row"><span>No answer: he can ask again after (min)</span><input type="number" min="10" max="1440" step="10" data-ask="wait" value="${A.wait}"></div>
+    <div class="set-row"><span>Suggested price (coins)<div class="hint">Filled in when you answer; 0 = free. You can change it each time.</div></span><input type="number" min="0" step="50" data-ask="price" value="${A.price}"></div>` : ''}</div>`;
+}
+function vPhone() {
+  const g = GUARD, used = g && g.day === ymd() && g.gameMin >= 0 ? g.gameMin : null, c = ctlCfg(), why = ctlWhy(clock(), used), owner = g?.owner, free = Date.now() < (c.freeUntil || 0), E = earnState(used);
+  const t = ts => new Date(ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  const seg = (k, v, lbl) => `<button class="btn ${c.mode === v ? 'gold' : ''}" data-ctlmode="${v}">${lbl}</button>`;
+  const apps = (GAPPS?.apps || []).slice().sort((a, b) => a.l.localeCompare(b.l));
+  const catOf = p => c.apps[p] || ctlDefault(p);
+  const P = [['reset', 'No factory reset', 'He can\'t wipe the phone from Settings'], ['safe', 'No safe mode', 'Safe mode would start the phone without Guard'], ['unknown', 'No apps from outside Google Play', 'Switch off for a moment to install a Guard update'],
+    ['appsCtl', 'No force stop / clear data / disable', 'For every app, Guard and Word Shredder included'], ['time', 'Date & time can\'t be changed', 'Automatic time on: the clock tricks don\'t work'], ['users', 'No new users / guest mode', ''],
+    ['debug', 'No USB debugging', 'Leave OFF while you may still need the PC setup'], ['accounts', 'No adding or removing accounts', 'Google, WhatsApp, … accounts stay as they are']];
+  return `<div class="panel ${!owner ? 'alert' : ''}"><div class="kicker">📱 Phone control · ${owner ? 'ON' : 'not active yet'}</div>
+      ${!g ? '<div class="hint">Shredder Guard has not reported yet.</div>' : owner ? `<div class="hint">His phone: ${g.locked ? `<b style="color:var(--bad)">🔒 locked · ${esc(g.why || '')}</b>` : '<b style="color:#6fe3a5">🔓 free</b>'} · reported ${Math.max(0, Math.round((Date.now() - g.at) / 60000))} min ago. Your changes reach it within about 2 minutes.</div>`
+        : '<div class="hint">Guard runs, but it is not the phone\'s <b>Device Owner</b> yet, so it can\'t pause apps or stop resets. Do the one-time PC setup (Shredder Guard README, part 5). Until then these settings wait here.</div>'}
+      <div class="hint" style="margin-top:6px">By these rules, now: ${why ? `<b>🔒 ${esc(why)}</b>` : free ? `<b>🎁 free time until ${t(c.freeUntil)}</b>` : '<b>🔓 free</b>'}</div></div>
+    ${vAskMsg()}
+    <div class="panel"><div class="kicker">When apps that follow the rules are paused</div>
+      <div class="times" style="flex-wrap:wrap;margin-top:6px">${seg('mode', 'off', '🔓 Free')}${seg('mode', 'study', '📘 Until English is done')}${seg('mode', 'lock', '🔒 Locked now')}</div>
+      <div class="hint" style="margin-top:6px">${c.mode === 'study' ? 'From the start of each session window until that session counts. A missed session keeps them paused for the rest of the day.' : c.mode === 'lock' ? 'Paused until you choose something else (or give free time).' : 'Nothing paused by the mode (the night lock and blocked apps still apply).'} These buttons save at once.</div>
+      <div class="kicker" style="margin-top:14px">🎁 Free time (beats every lock)</div>
+      <div class="times" style="flex-wrap:wrap;margin-top:6px"><button class="btn" data-ctlfree="30">+30 min</button><button class="btn" data-ctlfree="60">+1 h</button><button class="btn" data-ctlfree="120">+2 h</button>${free ? `<button class="btn x" data-ctlfree="0">End free time (now until ${t(c.freeUntil)})</button>` : ''}</div>
+      <div class="kicker" style="margin-top:14px">🎮 Earn game time with English</div>
+      <div class="set-row"><span>Earn game time<div class="hint">Apps that follow the rules work only while he has game time left. He earns it with English minutes (sessions that count, verbs, fix my mistakes).</div></span><label class="sw"><input type="checkbox" data-ctl="earn.on" ${c.earn.on ? 'checked' : ''}><i></i></label></div>
+      ${c.earn.on ? `<div class="set-row"><span>Game minutes per 1 English minute<div class="hint">3 = 10 min English gives 30 min games</div></span><input type="number" min="0" max="20" step="0.5" data-ctl="earn.rate" value="${c.earn.rate}"></div>
+      <div class="set-row"><span>Most game time per day (minutes)</span><input type="number" min="0" max="600" step="10" data-ctl="earn.cap" value="${c.earn.cap}"></div>
+      <div class="set-row"><span>Free minutes every day<div class="hint">Before any English. 0 = none.</div></span><input type="number" min="0" max="300" step="5" data-ctl="earn.base" value="${c.earn.base}"></div>
+      <div class="hint">Today: ${E.english} min English → ${E.earned} min earned${used != null ? ` · ${used} used · <b>${E.left} min left</b>` : ' · used: needs Guard with Usage access'}</div>` : ''}
+      <div class="kicker" style="margin-top:14px">🌙 Night lock</div>
+      <div class="set-row"><span>Night lock<div class="hint">Apps that follow the rules are paused at night</div></span><label class="sw"><input type="checkbox" data-ctl="night.on" ${c.night.on ? 'checked' : ''}><i></i></label></div>
+      ${c.night.on ? `<div class="set-row"><span>From – to</span><span class="times"><input type="time" data-ctl="night.from" value="${c.night.from}"> – <input type="time" data-ctl="night.to" value="${c.night.to}"></span></div>` : ''}</div>
+    <div class="panel"><div class="kicker">His apps · ${apps.length || '–'}</div>
+      <div class="hint" style="margin:4px 0 8px">✅ Allowed: always works · ⏱ Rules: paused when locked (mode, night) · ⛔ Blocked: never works (your on/off switch). Then press Save.</div>
+      ${apps.length ? apps.map(a => { const k = catOf(a.p); return `<div class="app-row"><span><b>${esc(a.l)}</b><small>${esc(a.p)}</small></span><span class="seg3">${[['always', '✅ Allowed'], ['rules', '⏱ Rules'], ['off', '⛔ Blocked']].map(([v, l]) => `<button class="btn ${k === v ? 'on-' + v : ''}" data-ctlapp="${esc(a.p)}" data-v="${v}">${l}</button>`).join('')}</span></div>`; }).join('') : '<div class="hint">The list comes from Shredder Guard on his phone (a few minutes after it starts).</div>'}</div>
+    <div class="panel"><div class="kicker">🛡️ Protections (only with phone control ON)</div>
+      ${P.map(([k, l, h]) => `<div class="set-row"><span>${l}${h ? `<div class="hint">${h}</div>` : ''}</span><label class="sw"><input type="checkbox" data-ctlp="${k}" ${c.protect[k] ? 'checked' : ''}><i></i></label></div>`).join('')}
+      <div class="hint" style="margin-top:6px">Guard itself and Word Shredder can't be uninstalled while phone control is on. To switch everything off: Shredder Guard on his phone → 🔒 Dad (PIN) → Release phone control.</div></div>`;
+}
+document.addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b || busy) return; const d = b.dataset;
+  if (d.ctlmode) { setCtl({ mode: d.ctlmode, by: 'Dad' }); return saveRules('phone: ' + d.ctlmode); }
+  if (d.ctlfree !== undefined) { const c = ctlCfg(), m = +d.ctlfree; setCtl({ freeUntil: m ? Math.max(Date.now(), c.freeUntil || 0) + m * 60000 : 0 }); return saveRules(m ? `phone: +${m} min free` : 'phone: free time ended'); }
+  if (d.ctlapp) { const c = ctlCfg(); c.apps[d.ctlapp] = d.v; CFG.control = c; return touch(); }
+  if (d.akok || d.akno) { const ok = !!d.akok, q = REQS().find(x => x.id === (d.akok || d.akno)); if (!q) return;
+    const min = +$('#ak-min').value || q.ask, coins = Math.max(0, Math.round(+$('#ak-coins').value || 0)), text = $('#ak-text').value.trim(), sel = b.closest('.panel').querySelector('.msg-anim-pick[data-kind="gift"]'), anim = ok ? sel?.value || '' : msgAnimDefault('no', ANIMS);
+    if (ok && sel) msgAnimRemember('gift', anim);
+    askAnswer(CFG, q, { ok, min, coins, by: 'Dad', text, anim, url: anim ? ANIMS?.[anim] || '' : '' }); return saveRules(ok ? `phone: +${min} min for him` : 'phone time: no'); }
+  if (d.act === 'dmsg' || d.act === 'dmsglock') { const text = $('#msg-text').value.trim(), sel = $('#msg-anim-w .msg-anim-pick'), lock = d.act === 'dmsglock', anim = sel?.value || (lock ? msgAnimDefault('lock', ANIMS) : '');
+    if (!text && !anim && !lock) return toast('Write a message or pick an animation.');
+    if (sel && !(lock && !sel.value)) msgAnimRemember('msg', anim);
+    if (lock) CFG.control = { ...ctlCfg(), mode: 'lock', freeUntil: 0, by: 'Dad' };
+    sendMsg(CFG, { kind: lock ? 'lock' : 'msg', by: 'Dad', text, anim, url: anim ? ANIMS?.[anim] || '' : '' }); return saveRules(lock ? 'phone: locked + message' : 'message to him'); }
+});
+document.addEventListener('change', e => {
+  const t = e.target, d = t.dataset || {};
+  if (d.ctl) { const c = ctlCfg(), [a, k] = d.ctl.split('.'); c[a] = { ...c[a], [k]: t.type === 'checkbox' ? t.checked : t.type === 'number' ? Math.max(0, +t.value || 0) : t.value }; CFG.control = c; return touch(); }
+  if (d.ctlp) { const c = ctlCfg(); c.protect[d.ctlp] = t.checked; CFG.control = c; return touch(); }
+  if (d.ask) { const v = d.ask === 'on' ? t.checked : d.ask === 'mins' ? [...new Set(t.value.split(/[^0-9]+/).map(Number).filter(n => n > 0 && n <= 600))].sort((a, b) => a - b) : Math.max(0, Math.round(+t.value || 0));
+    if (d.ask === 'mins' && !v.length) return toast('Write minutes like: 15, 30, 60');
+    CFG.ask = { ...askCfg(), [d.ask]: v }; if (d.ask === 'on') render(); return touch(); }
+  if (d.talk) { CFG.talk = { on: true, coins: 300, ...(CFG.talk || {}), [d.talk]: t.type === 'checkbox' ? t.checked : Math.max(0, +t.value || 0) }; if (d.talk === 'on') render(); return touch(); }
+});
+
+/* ---------- 📋 tasks (also in the parent apps) ---------- */
+function vSpeakWait() {
+  const w = LOG.filter(x => x.kind === 'speak').slice(-6).reverse();
+  if (!w.length) return '';
+  return `<div class="kicker" style="margin-top:12px">🎤 Speaking challenge</div>${w.map(x => { const r = CFG.speakOk?.[x.id];
+    return `<div class="hist"><span><b>${esc(x.prompt || 'Speaking')}</b> · ${x.dur || '?'} s · ${new Date(x.end).toLocaleDateString([], { day: 'numeric', month: 'short' })}<br><span class="hint">${r ? (r.ok ? `approved by ${esc(r.by || 'Dad')} ✅` : `asked to try again 🔁`) : '<b style="color:var(--gold2)">waiting for you</b>'}</span>
+      <audio class="hidden" data-for="${esc(x.file)}" controls style="width:100%;margin-top:6px"></audio></span>
+      <span><button class="btn" data-listen="${esc(x.file)}">▶ Listen</button>${r ? '' : ` <button class="btn x" data-spno="${x.id}">Try again</button> <button class="btn gold" data-spok="${x.id}">Approve</button>`}</span></div>`; }).join('')}`;
+}
+function vChores() {
+  const list = (CFG.chores || []).map(ch => ({ ch, ...choreState(ch, REQS()) }));
+  return `<div class="panel"><div class="kicker">📋 Tasks · Mom & Dad give them in the parent app</div>
+    ${list.map(({ ch, st, q }) => `<div class="hist"><span><b>${esc(ch.title)}</b> · from ${esc(ch.by || 'Dad')}${ch.coins ? ` · +${fullCoins(ch.coins)}` : ''}<br><span class="hint">${st === 'wait' ? '<b style="color:var(--gold2)">he says it\'s done</b>' : st === 'ok' ? 'done ✅' : st === 'no' ? 'not done yet ❌' : 'waiting'}</span></span>
+      <span>${st === 'wait' ? `<button class="btn x" data-chno="${q.id}" data-ch="${ch.id}">Not done</button> <button class="btn gold" data-chok="${q.id}" data-ch="${ch.id}">Approve</button>` : `<button class="btn" data-chdel="${ch.id}">${st === 'ok' ? 'Clear' : 'Delete'}</button>`}</span></div>`).join('') || '<div class="hint">No tasks.</div>'}
+    ${vSpeakWait()}
+    <div class="times" style="margin-top:10px;flex-wrap:wrap"><input type="text" id="ch-title" class="wide" placeholder="New task, e.g. Clean your room" style="flex:1;min-width:180px"><input type="number" id="ch-coins" value="500" min="0" step="100" style="width:110px"><button class="btn gold" data-act="chadd">Give the task</button></div></div>`;
+}
+document.addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b || busy) return; const d = b.dataset;
+  if (d.act === 'chadd') { const title = $('#ch-title').value.trim(); if (!title) return toast('Write the task first.');
+    CFG.chores = [...(CFG.chores || []), { id: 'c-' + uid().slice(0, 8), title, coins: Math.max(0, Math.round(+$('#ch-coins').value || 0)), by: 'Dad', at: Date.now() }]; return saveRules('task: ' + title); }
+  if (d.chok || d.chno) { const ch = (CFG.chores || []).find(x => x.id === d.ch), ok = !!d.chok;
+    CFG.choreOk = { ...(CFG.choreOk || {}), [d.chok || d.chno]: { ok, at: Date.now(), coins: ok ? ch?.coins || 0 : 0, title: ch?.title || 'Task', by: 'Dad' } }; return saveRules(`task ${ok ? 'approved' : 'not done'}`); }
+  if (d.spok || d.spno) { const ok = !!d.spok; CFG.speakOk = { ...(CFG.speakOk || {}), [d.spok || d.spno]: { ok, at: Date.now(), coins: ok ? CFG.talk?.coins ?? 300 : 0, by: 'Dad' } }; return saveRules(ok ? 'speaking approved' : 'speaking: try again'); }
+  if (d.listen) { const a = document.querySelector(`audio[data-for="${CSS.escape(d.listen)}"]`); if (!a) return;
+    if (!a.src) { b.textContent = '…'; try { a.src = URL.createObjectURL(await gh.blob(d.listen)); } catch { b.textContent = '▶ Listen'; return toast('Could not load the recording.'); } }
+    a.classList.remove('hidden'); b.remove(); a.play().catch(() => {}); return; }
+  if (d.chdel) { if (!confirm('Remove this task? Coins already given stay.')) return; CFG.chores = (CFG.chores || []).filter(x => x.id !== d.chdel); return saveRules('task removed'); }
+});
+
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-keydel]'); if (!b || busy) return;
+  const k = (CFG.keys || []).find(x => x.id === b.dataset.keydel); if (!k || !confirm(`Remove ${k.name}'s remote? It stops working at once. You can make a new link any time.`)) return;
+  CFG.keys = CFG.keys.filter(x => x.id !== k.id); await saveRules('remote removed: ' + k.name);
+});
+
+/* ---------- 🔔 alerts on your phone (ntfy) ---------- */
+const WATCHDOG_YML = `name: Guard watchdog
+# Put this file into your PRIVATE repo wordshredder-data as .github/workflows/guard-watchdog.yml
+# Every hour it checks when Shredder Guard last reported. Silent for over an hour → alert on your phone (ntfy).
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Is Shredder Guard alive?
+        run: |
+          python3 - <<'PY'
+          import json, time, urllib.request
+          cfg = json.loads(json.load(open('rules.json'))['text'])
+          n = cfg.get('notify') or {}
+          if not n.get('on') or not n.get('topic') or (n.get('ev') or {}).get('guard') is False: raise SystemExit(0)
+          try: age = int((time.time() * 1000 - json.load(open('log/guard.json'))['at']) / 60000)
+          except Exception: age = 99999
+          print('Guard silent for', age, 'min')
+          if 60 < age < 180:
+              body = json.dumps({'topic': n['topic'], 'title': 'Shredder Guard is silent', 'message': f'No report for {age} minutes: phone off, no internet, or Guard was stopped.', 'tags': ['warning'], 'priority': 4}).encode()
+              urllib.request.urlopen(urllib.request.Request(n.get('server', 'https://ntfy.sh'), data=body, method='POST', headers={'Content-Type': 'application/json'}))
+          PY
+`;
+const NOTE_EV = [['done', '✅ Session done / did not count'], ['missed', '❌ Missed a session (from Guard)'], ['quit', '🚪 Quit a session'], ['chore', '📋 He says a task is done'], ['speak', '🎤 Speaking challenge recorded'], ['ask', '⏰ He asks for phone time'], ['request', '💸 Withdrawals and shop'], ['cheat', '🚫 Tricks caught (clock, permissions)'], ['guard', '🛡️ Guard silent (needs the watchdog file)']];
+function vNotify() {
+  const n = notifyCfg(), url = n.topic ? `${n.server.replace(/\/$/, '')}/${n.topic}` : '';
+  return `<div class="panel"><div class="kicker">6 · 🔔 Alerts on your phone</div>
+    <div class="hint" style="margin:8px 0">Uses the free app <b>ntfy</b> (Google Play / App Store). Your secret topic name works like a password: only phones that know it get the alerts.</div>
+    <div class="set-row"><span>Alerts on</span><label class="sw"><input type="checkbox" data-nt="on" ${n.on ? 'checked' : ''}><i></i></label></div>
+    <div class="set-row"><span>Secret topic<div class="hint">${n.topic ? 'In the ntfy app: + → Subscribe to topic → this name' : 'Press New to make one'}</div></span><span class="times"><input type="text" readonly value="${esc(n.topic)}" style="width:220px"><button class="btn" data-act="ntnew">${n.topic ? 'New' : 'Make one'}</button></span></div>
+    ${url ? `<div class="hint">Or open on your phone: <b>${esc(url)}</b> → Subscribe</div>` : ''}
+    ${n.on ? `${NOTE_EV.map(([k, l]) => `<div class="set-row"><span>${l}</span><label class="sw"><input type="checkbox" data-ntev="${k}" ${n.ev[k] !== false ? 'checked' : ''}><i></i></label></div>`).join('')}
+    <button class="btn gold" data-act="nttest" style="margin-top:10px" ${n.topic ? '' : 'disabled'}>Send a test alert</button>
+    <details style="margin-top:10px"><summary class="hint">🛡️ "Guard silent" alerts: one file for your private repo</summary><div class="hint" style="margin:6px 0">GitHub → <b>${DATA_REPO}</b> → Add file → Create new file → name <b>.github/workflows/guard-watchdog.yml</b> → paste → Commit. It checks every hour.</div><textarea readonly rows="8" id="wd-yml">${esc(WATCHDOG_YML)}</textarea><button class="btn" data-act="wdcopy" style="margin-top:6px">Copy</button></details>` : ''}
+    <div class="hint" style="margin-top:6px">Press Save after changes.</div></div>`;
+}
+document.addEventListener('change', e => {
+  const t = e.target, d = t.dataset || {};
+  if (d.nt) { CFG.notify = { ...notifyCfg(), on: t.checked }; if (t.checked && !CFG.notify.topic) CFG.notify.topic = 'ws-' + uid().replace(/-/g, '').slice(0, 20); return touch(); }
+  if (d.ntev) { const n = notifyCfg(); n.ev[d.ntev] = t.checked; CFG.notify = n; return touch(); }
+});
+document.addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b || busy) return; const d = b.dataset;
+  if (d.act === 'ntnew') { if (notifyCfg().topic && !confirm('Make a new topic? Phones subscribed to the old one stop getting alerts.')) return; CFG.notify = { ...notifyCfg(), topic: 'ws-' + uid().replace(/-/g, '').slice(0, 20) }; return touch(); }
+  if (d.act === 'nttest') { const n = notifyCfg(); const was = CFG.notify; CFG.notify = { ...n, on: true };
+    const okk = await notify('done', '🔔 Word Shredder test', 'Alerts reach this phone ✓', ['bell']); CFG.notify = was; toast(okk ? 'Sent ✓ Check your phone.' : 'Could not send. Check the internet.', 5000); return; }
+  if (d.act === 'wdcopy') { try { await navigator.clipboard.writeText(WATCHDOG_YML); toast('Copied.'); } catch { $('#wd-yml').select(); document.execCommand('copy'); } return; }
+});
 
 </script>
 </body>
