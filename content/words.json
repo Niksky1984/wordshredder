@@ -1,8 +1,8 @@
 {
- "format": "wordcrown",
+ "format": "wordshredder",
  "version": 2,
  "kind": "site",
- "updated": "2026-11-18T09:08:25.168Z",
+ "updated": "2026-12-10T19:15:53.050Z",
  "words": [
   {
    "id": "8233ef60-cc0a-4334-8db0-7fc366387485",
@@ -10,6 +10,7 @@
    "ipa": "/rɪˈlaɪəbl/",
    "ru": "надёжный",
    "example": "My old phone is slow, but it is reliable.",
+   "tier": "baby",
    "updated": 1794944312860,
    "image": "content/img/reliable-c3547e1d77.webp"
   },
@@ -19,6 +20,7 @@
    "ipa": "/ˈɔːkwəd/",
    "ru": "неловкий, неудобный",
    "example": "There was an awkward silence after his joke.",
+   "tier": "baby",
    "updated": 1794944320408,
    "image": "content/img/awkward-b77794c269.webp"
   },
@@ -28,6 +30,7 @@
    "ipa": "/ˈdʒenjuɪn/",
    "ru": "настоящий, искренний",
    "example": "She gave me a genuine smile.",
+   "tier": "baby",
    "updated": 1794944334858,
    "image": "content/img/genuine-b954a8a62d.webp"
   },
@@ -37,6 +40,7 @@
    "ipa": "/ˌəʊvəˈwelmd/",
    "ru": "перегруженный, ошеломлённый",
    "example": "I felt overwhelmed by all the homework.",
+   "tier": "baby",
    "updated": 1794944339037,
    "image": "content/img/overwhelmed-74df2b880e.webp"
   },
@@ -46,6 +50,7 @@
    "ipa": "/prəˈkræstɪneɪt/",
    "ru": "откладывать на потом",
    "example": "If you procrastinate, the essay will not write itself.",
+   "tier": "baby",
    "updated": 1794944345409,
    "image": "content/img/procrastinate-ac0c8bca5c.webp"
   },
@@ -55,6 +60,7 @@
    "ipa": "/ˈdedlaɪn/",
    "ru": "крайний срок",
    "example": "The deadline for the project is Friday.",
+   "tier": "baby",
    "updated": 1794944352551,
    "image": "content/img/deadline-e95a3500cb.webp"
   },
@@ -64,6 +70,7 @@
    "ipa": "/əˈkʌmplɪʃ/",
    "ru": "выполнить, достичь",
    "example": "We can accomplish a lot in one week.",
+   "tier": "baby",
    "updated": 1794944356463,
    "image": "content/img/accomplish-a06e31c7b5.webp"
   },
@@ -73,6 +80,7 @@
    "ipa": "/ˈkɒnsɪkwəns/",
    "ru": "последствие",
    "example": "Every choice has a consequence.",
+   "tier": "baby",
    "updated": 1794944361952,
    "image": "content/img/consequence-46d571051f.webp"
   },
@@ -82,6 +90,7 @@
    "ipa": "/ˌɒpəˈtjuːnəti/",
    "ru": "возможность, шанс",
    "example": "This trip is a great opportunity to practise English.",
+   "tier": "baby",
    "updated": 1794944367408,
    "image": "content/img/opportunity-af82be70a7.webp"
   },
@@ -91,6 +100,7 @@
    "ipa": "/səˈfɪʃnt/",
    "ru": "достаточный",
    "example": "Ten minutes is not sufficient for this test.",
+   "tier": "baby",
    "updated": 1794944374416,
    "image": "content/img/sufficient-5df7ffb719.webp"
   },
@@ -100,6 +110,7 @@
    "ipa": "/ˈɒbviəs/",
    "ru": "очевидный",
    "example": "The answer was obvious.",
+   "tier": "baby",
    "updated": 1794944381157,
    "image": "content/img/obvious-9a9a74eaac.webp"
   },
@@ -109,6 +120,7 @@
    "ipa": "/rɪˈlʌktənt/",
    "ru": "неохотный",
    "example": "He was reluctant to leave the party.",
+   "tier": "baby",
    "updated": 1794944386962,
    "image": "content/img/reluctant-a3ebcaadf6.webp"
   },
@@ -118,6 +130,7 @@
    "ipa": "/ɪˈfɪʃnt/",
    "ru": "эффективный",
    "example": "This is a more efficient way to study.",
+   "tier": "baby",
    "updated": 1794944400364,
    "image": "content/img/efficient-0aa5d00747.webp"
   },
@@ -127,6 +140,7 @@
    "ipa": "/əˈprɒksɪmətli/",
    "ru": "приблизительно",
    "example": "The film lasts approximately two hours.",
+   "tier": "baby",
    "updated": 1794944403987,
    "image": "content/img/approximately-3c0e40315d.webp"
   },
@@ -136,6 +150,7 @@
    "ipa": "/ɪnˈvaɪrənmənt/",
    "ru": "окружающая среда",
    "example": "We must protect the environment.",
+   "tier": "baby",
    "updated": 1794944407899,
    "image": "content/img/environment-275c8ccb6f.webp"
   },
@@ -145,6 +160,7 @@
    "ipa": "/kənˈviːniənt/",
    "ru": "удобный",
    "example": "Is Saturday convenient for you?",
+   "tier": "baby",
    "updated": 1794944412896,
    "image": "content/img/convenient-79d98b7ac4.webp"
   },
@@ -154,6 +170,7 @@
    "ipa": "/əˈtʃiːvmənt/",
    "ru": "достижение",
    "example": "Winning the match was a big achievement.",
+   "tier": "baby",
    "updated": 1794944416954,
    "image": "content/img/achievement-b5fbe14c4f.webp"
   },
@@ -163,6 +180,7 @@
    "ipa": "/ˈkɒnfɪdənt/",
    "ru": "уверенный",
    "example": "She feels confident before exams.",
+   "tier": "baby",
    "updated": 1794944423425,
    "image": "content/img/confident-f12efd8533.webp"
   },
@@ -172,6 +190,7 @@
    "ipa": "/ˈkjʊəriəs/",
    "ru": "любопытный",
    "example": "Cats are very curious animals.",
+   "tier": "baby",
    "updated": 1794944427645,
    "image": "content/img/curious-6bd902822d.webp"
   },
@@ -181,6 +200,7 @@
    "ipa": "/səˈspɪʃəs/",
    "ru": "подозрительный",
    "example": "The teacher looked suspicious when I said the dog ate my homework.",
+   "tier": "baby",
    "updated": 1794944434090,
    "image": "content/img/suspicious-d7ebbfdc37.webp"
   },
@@ -190,6 +210,7 @@
    "ipa": "/ɪɡˈzædʒəreɪt/",
    "ru": "преувеличивать",
    "example": "Don't exaggerate, it wasn't that cold.",
+   "tier": "baby",
    "updated": 1794944441054,
    "image": "content/img/exaggerate-6954af020e.webp"
   },
@@ -199,6 +220,7 @@
    "ipa": "/pəˈsweɪd/",
    "ru": "убеждать, уговаривать",
    "example": "I tried to persuade Dad to buy a new console.",
+   "tier": "baby",
    "updated": 1794944446739,
    "image": "content/img/persuade-69a4bde457.webp"
   },
@@ -208,6 +230,7 @@
    "ipa": "/ˌrekəˈmend/",
    "ru": "рекомендовать, советовать",
    "example": "Can you recommend a good book?",
+   "tier": "baby",
    "updated": 1794944454312,
    "image": "content/img/recommend-c99950a7b7.webp"
   },
@@ -217,6 +240,7 @@
    "ipa": "/kəmˈpleɪn/",
    "ru": "жаловаться",
    "example": "He always complains about the weather.",
+   "tier": "baby",
    "updated": 1794944459516,
    "image": "content/img/complain-61637f397e.webp"
   },
@@ -226,6 +250,7 @@
    "ipa": "/ˈtemprəri/",
    "ru": "временный",
    "example": "This is only a temporary password.",
+   "tier": "baby",
    "updated": 1794944464657,
    "image": "content/img/temporary-29b982ab86.webp"
   },
@@ -235,6 +260,7 @@
    "ipa": "/ˈpɜːmənənt/",
    "ru": "постоянный, несмываемый",
    "example": "Don't write on the board with a permanent marker.",
+   "tier": "baby",
    "updated": 1794944471369,
    "image": "content/img/permanent-af0006e21a.webp"
   },
@@ -244,6 +270,7 @@
    "ipa": "/ɪˈsenʃl/",
    "ru": "необходимый, важнейший",
    "example": "Water is essential for life.",
+   "tier": "baby",
    "updated": 1794944475783,
    "image": "content/img/essential-81afefdc1e.webp"
   },
@@ -253,6 +280,7 @@
    "ipa": "/rɪˈdɪkjələs/",
    "ru": "нелепый, смешной",
    "example": "That idea is ridiculous.",
+   "tier": "baby",
    "updated": 1794944480399,
    "image": "content/img/ridiculous-650b5c36a5.webp"
   },
@@ -262,6 +290,7 @@
    "ipa": "/ˌɪndɪˈpendənt/",
    "ru": "независимый, самостоятельный",
    "example": "He wants to be more independent.",
+   "tier": "baby",
    "updated": 1794944490671,
    "image": "content/img/independent-73c089b48d.webp"
   },
@@ -271,6 +300,7 @@
    "ipa": "/rɪˌspɒnsəˈbɪləti/",
    "ru": "ответственность",
    "example": "Feeding the dog is my responsibility.",
+   "tier": "baby",
    "updated": 1794944497560,
    "image": "content/img/responsibility-7a345b3d8f.webp"
   },
@@ -280,6 +310,7 @@
    "ipa": "/ɪnˈkʌrɪdʒ/",
    "ru": "поощрять, поддерживать",
    "example": "My coach encourages me to try harder.",
+   "tier": "baby",
    "updated": 1794944501984,
    "image": "content/img/encourage-6dc5fecf42.webp"
   },
@@ -289,6 +320,7 @@
    "ipa": "/θret/",
    "ru": "угроза",
    "example": "Pollution is a threat to the ocean.",
+   "tier": "baby",
    "updated": 1794944506265,
    "image": "content/img/threat-a43f550d0b.webp"
   },
@@ -298,6 +330,7 @@
    "ipa": "/ˈprɪvəsi/",
    "ru": "личное пространство, конфиденциальность",
    "example": "Please respect my privacy.",
+   "tier": "baby",
    "updated": 1794944510653,
    "image": "content/img/privacy-f68ea6d043.webp"
   },
@@ -307,6 +340,7 @@
    "ipa": "/səbˈskraɪb/",
    "ru": "подписываться",
    "example": "Subscribe to the channel for more videos.",
+   "tier": "baby",
    "updated": 1794944521496,
    "image": "content/img/subscribe-73b1da7dea.webp"
   },
@@ -316,6 +350,7 @@
    "ipa": "/əˈveɪləbl/",
    "ru": "доступный, в наличии",
    "example": "The new game is available online.",
+   "tier": "baby",
    "updated": 1794944525622,
    "image": "content/img/available-8b2e25aeab.webp"
   },
@@ -325,6 +360,7 @@
    "ipa": "/pəˈtɪkjələli/",
    "ru": "особенно",
    "example": "I don't particularly like broccoli.",
+   "tier": "baby",
    "updated": 1794944532891,
    "image": "content/img/particularly-2625e715b5.webp"
   },
@@ -334,6 +370,7 @@
    "ipa": "/ɪˈventʃuəli/",
    "ru": "в конце концов",
    "example": "Eventually, we found the hotel.",
+   "tier": "baby",
    "updated": 1794944539033,
    "image": "content/img/eventually-6d8eb26134.webp"
   },
@@ -343,6 +380,7 @@
    "ipa": "/ɔːlˈðəʊ/",
    "ru": "хотя",
    "example": "Although it was raining, we went skiing.",
+   "tier": "baby",
    "updated": 1794944542608,
    "image": "content/img/although-fa4011e8b2.webp"
   },
@@ -352,6 +390,7 @@
    "ipa": "/θruːˈaʊt/",
    "ru": "на протяжении, по всему",
    "example": "It snowed throughout the night.",
+   "tier": "baby",
    "updated": 1794944547170,
    "image": "content/img/throughout-a1471f5a98.webp"
   },
@@ -361,6 +400,7 @@
    "ipa": "/ˈdefɪnətli/",
    "ru": "определённо, точно",
    "example": "I will definitely come to your party.",
+   "tier": "baby",
    "updated": 1794944553391,
    "image": "content/img/definitely-d7132ac98e.webp"
   },
@@ -2174,8 +2214,13 @@
  "media": {
   "home": "content/media/home-a4d36b9e8f.mp4",
   "done": "content/media/done-2ccdcd9755.mp4",
-  "ok": "content/media/ok-7cd858f9f9.mp4",
+  "ok": "content/media/ok-e722521209.mp4",
   "bad": "content/media/bad-a6d99a59d2.mp4",
+  "alert": "content/media/alert-240a3920f7.mp4",
+  "yeti": "content/media/yeti-a33fbadea1.mp4",
+  "cheat": "content/media/cheat-4cd07eb588.mp4",
+  "goodnight": "content/media/goodnight-a7b75cee38.mp4",
+  "goodmorning": "content/media/goodmorning-b2e116f072.mp4",
   "levels": {
    "1": "content/levels/level-01-43eb3a1c6f.webp",
    "2": "content/levels/level-02-69045e8ca4.webp",
@@ -2192,6 +2237,15 @@
    "13": "content/levels/level-13-8f45dcee08.webp",
    "14": "content/levels/level-14-e2e1984904.webp",
    "15": "content/levels/level-15-0cb4fbebe3.webp"
+  },
+  "anims": {
+   "daily rewards": "content/anims/daily-rewards-412f06685f.gif",
+   "Extra time": "content/anims/extra-time-705192f2d5.gif",
+   "Flawless run": "content/anims/flawless-run-dad37e8c4f.gif",
+   "perfect day": "content/anims/perfect-day-58a0da82b8.gif",
+   "Perfect week": "content/anims/perfect-week-71f8949f83.gif",
+   "Spot Check Passed": "content/anims/spot-check-passed-a03b99a1a4.gif",
+   "Verb practice": "content/anims/verb-practice-6cf825375b.gif"
   },
   "avatars": {},
   "levelNames": [
