@@ -413,7 +413,7 @@ div#snow{position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.5;
 .askdlg{max-width:420px;text-align:left}.askdlg .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .askdlg .chip{padding:10px 16px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--text);font-size:16px}.askdlg .chip.on{background:var(--gold2);color:#1a1300;border-color:transparent;font-weight:700}
 .msg-pop{text-align:center;max-width:400px}.msg-anim{width:min(250px,60vw);aspect-ratio:9/16;margin:0 auto 12px;border-radius:18px;overflow:hidden;background:#000;display:flex;align-items:center;justify-content:center}
-.msg-anim video,.msg-anim img{width:100%;height:100%;object-fit:cover}.msg-ico{font-size:96px}.msg-text{font-size:18px;margin:6px 0 0;white-space:pre-wrap}
+.msg-anim video,.msg-anim img{width:100%;height:100%;object-fit:contain}.msg-ico{font-size:96px}.msg-text{font-size:18px;margin:6px 0 0;white-space:pre-wrap}
 
 /* admin page additions (on top of app.css) */
 body{user-select:text;-webkit-user-select:text}
@@ -622,7 +622,7 @@ const CFG_DEFAULT = {
   talk: { on: true, coins: 300 },    // 🎤 speaking challenge: coins when Mom or Dad approve
   speakOk: {},            // recording id -> {ok, at, coins, by}
   keys: [],               // 🔑 parent remotes allowed to sign rules: {id, name, pub, at} (only the master key changes this list)
-  control: { mode: 'off', night: { on: false, from: '22:00', to: '07:00' }, freeUntil: 0, apps: {}, earn: { on: false, rate: 3, cap: 120, base: 0 }, protect: { reset: true, safe: true, unknown: true, appsCtl: true, time: true, users: true, debug: false, accounts: false } },   // 🚨 strict alerts: his alert video every N minutes while a session window is open and not done (in the app and by Shredder Guard)
+  control: { mode: 'off', night: { on: false, from: '23:10', to: '06:10', all: true }, freeUntil: 0, apps: {}, earn: { on: false, rate: 3, cap: 120, base: 0 }, protect: { reset: true, safe: true, unknown: true, appsCtl: true, time: true, users: true, debug: false, accounts: false, hide: false } },   // 🚨 strict alerts: his alert video every N minutes while a session window is open and not done (in the app and by Shredder Guard)
   needNet: true,          // sessions start only online, after checking the phone's clock against the internet
 };
 const RULE_TYPES = {
@@ -1169,7 +1169,7 @@ function ctlWhy(now = clock(), used = null) {
   const c = ctlCfg();
   if (Date.now() < (c.freeUntil || 0)) return null;
   if (c.mode === 'lock') return `${c.by || 'Dad'} locked the phone`;
-  if (c.night.on) { const m = nowMin(now), f = hm(c.night.from), t = hm(c.night.to); if (f <= t ? m >= f && m < t : m >= f || m < t) return 'Night time'; }
+  if (c.night.on) { const m = nowMin(now), f = hm(c.night.from), t = hm(c.night.to); if (f <= t ? m >= f && m < t : m >= f || m < t) return 'Sleep time'; }
   if (c.mode === 'study' && !excused(ymd(now))) { const done = new Set(sessOn(ymd(now)).filter(x => x.slot >= 0).map(x => x.slot)); if (CFG.slots.some((s, i) => nowMin(now) >= hm(s.from) && !done.has(i))) return 'English first'; }
   if (c.earn.on && used != null && earnState(used).left <= 0) return 'No game time left';
   return null;
@@ -2533,6 +2533,7 @@ function vPhone() {
   const catOf = p => c.apps[p] || ctlDefault(p);
   const P = [['reset', 'No factory reset', 'He can\'t wipe the phone from Settings'], ['safe', 'No safe mode', 'Safe mode would start the phone without Guard'], ['unknown', 'No apps from outside Google Play', 'Switch off for a moment to install a Guard update'],
     ['appsCtl', 'No force stop / clear data / disable', 'For every app, Guard and Word Shredder included'], ['time', 'Date & time can\'t be changed', 'Automatic time on: the clock tricks don\'t work'], ['users', 'No new users / guest mode', ''],
+    ['hide', '🙈 Hide Shredder Guard', 'Its icon disappears from his phone within ~2 min (Guard keeps working). To open it: in the Phone app dial *#*#48273#*#*, or switch this off. Needs Guard 2.5'],
     ['debug', 'No USB debugging', 'Leave OFF while you may still need the PC setup'], ['accounts', 'No adding or removing accounts', 'Google, WhatsApp, … accounts stay as they are']];
   return `<div class="panel ${!owner ? 'alert' : ''}"><div class="kicker">📱 Phone control · ${owner ? 'ON' : 'not active yet'}</div>
       ${!g ? '<div class="hint">Shredder Guard has not reported yet.</div>' : owner ? `<div class="hint">His phone: ${g.locked ? `<b style="color:var(--bad)">🔒 locked · ${esc(g.why || '')}</b>` : '<b style="color:#6fe3a5">🔓 free</b>'} · reported ${Math.max(0, Math.round((Date.now() - g.at) / 60000))} min ago. Your changes reach it within about 2 minutes.</div>`
@@ -2550,9 +2551,10 @@ function vPhone() {
       <div class="set-row"><span>Most game time per day (minutes)</span><input type="number" min="0" max="600" step="10" data-ctl="earn.cap" value="${c.earn.cap}"></div>
       <div class="set-row"><span>Free minutes every day<div class="hint">Before any English. 0 = none.</div></span><input type="number" min="0" max="300" step="5" data-ctl="earn.base" value="${c.earn.base}"></div>
       <div class="hint">Today: ${E.english} min English → ${E.earned} min earned${used != null ? ` · ${used} used · <b>${E.left} min left</b>` : ' · used: needs Guard with Usage access'}</div>` : ''}
-      <div class="kicker" style="margin-top:14px">🌙 Night lock</div>
-      <div class="set-row"><span>Night lock<div class="hint">Apps that follow the rules are paused at night</div></span><label class="sw"><input type="checkbox" data-ctl="night.on" ${c.night.on ? 'checked' : ''}><i></i></label></div>
-      ${c.night.on ? `<div class="set-row"><span>From – to</span><span class="times"><input type="time" data-ctl="night.from" value="${c.night.from}"> – <input type="time" data-ctl="night.to" value="${c.night.to}"></span></div>` : ''}</div>
+      <div class="kicker" style="margin-top:14px">🌙 Sleep time</div>
+      <div class="set-row"><span>Sleep time<div class="hint">His phone sleeps at night. 🌙 goodnight.mp4 plays once when it starts, ☀️ Goodmorning.mp4 once when it ends (Studio → Media; needs Guard 2.6)</div></span><label class="sw"><input type="checkbox" data-ctl="night.on" ${c.night.on ? 'checked' : ''}><i></i></label></div>
+      ${c.night.on ? `<div class="set-row"><span>From – to</span><span class="times"><input type="time" data-ctl="night.from" value="${c.night.from}"> – <input type="time" data-ctl="night.to" value="${c.night.to}"></span></div>
+      <div class="set-row"><span>The whole phone sleeps<div class="hint">On: every app is paused, even ✅ Allowed ones (WhatsApp, Chrome…); only calls and the alarm clock work. Off: only ⏱ Rules apps are paused.</div></span><label class="sw"><input type="checkbox" data-ctl="night.all" ${c.night.all !== false ? 'checked' : ''}><i></i></label></div>` : ''}</div>
     <div class="panel"><div class="kicker">His apps · ${apps.length || '–'}</div>
       <div class="hint" style="margin:4px 0 8px">✅ Allowed: always works · ⏱ Rules: paused when locked (mode, night) · ⛔ Blocked: never works (your on/off switch). Then press Save.</div>
       ${apps.length ? apps.map(a => { const k = catOf(a.p); return `<div class="app-row"><span><b>${esc(a.l)}</b><small>${esc(a.p)}</small></span><span class="seg3">${[['always', '✅ Allowed'], ['rules', '⏱ Rules'], ['off', '⛔ Blocked']].map(([v, l]) => `<button class="btn ${k === v ? 'on-' + v : ''}" data-ctlapp="${esc(a.p)}" data-v="${v}">${l}</button>`).join('')}</span></div>`; }).join('') : '<div class="hint">The list comes from Shredder Guard on his phone (a few minutes after it starts).</div>'}</div>
