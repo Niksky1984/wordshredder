@@ -48,6 +48,12 @@ Then **Publish to site** (Studio) or **Save & send to his phone** (admin page).
 
 100 verbs built into Studio, in learning order (10 sets of 10). Verbs have **their own button** (home screen and Verbs tab), their own blue practice window and their own score. Verb practice never fills a word session and does not count for word levels; word sessions contain no verbs. Admin page → Rules: *Verb practice length* (default 5 min) and *Irregular verbs in rotation* (default 6). Rewards can use the rule *Every N irregular verbs learned*. First meeting: pick the right forms out of 6. After that: type **both** the past simple and the past participle; one wrong form = miss. Both learnt/learned, burnt/burned, was/were and got/gotten are accepted. His **Verbs** tab shows the sets and his progress.
 
+## New in 1.9 · 🌙 Sleep time
+- Dad's desk → 📱 Phone → 🌙 Sleep time (default 23:10 – 06:10; the whole phone sleeps, only calls and the alarm work). Studio → Media → 🌙 goodnight.mp4 and ☀️ Goodmorning.mp4 (9:16). Needs Shredder Guard 2.6.
+
+## New in 1.8.1 · 🙈 Hide Shredder Guard
+- Dad's desk → 📱 Phone → Protections → **🙈 Hide Shredder Guard** (needs Guard 2.5). To open Guard while hidden: dial \*#\*#48273#\*#\* on his phone. Word Shredder must be **installed** (Chrome menu → *Install app*), not just a home-screen shortcut, to be protected from deletion.
+
 ## New in 1.8 · ⏰ Ask for time · 💬 Messages
 - **⏰ Ask for time**: while phone control is on, his home screen has "Ask for time". He picks Mom or Dad, 15 / 30 / 60 min, and can add why. You get an alert (ntfy) and it appears in the remote under ✋ Waiting (and in Dad's desk → 📱 Phone).
   - **One at a time**: no new question until someone answers (Mom or Dad). If nobody answers within 3 hours, it expires.
