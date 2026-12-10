@@ -1,227 +1,104 @@
-# Word Shredder
+# 🛡️ Shredder Guard 2.2: how to get it onto his phone
 
-A strict word trainer (words, phrases, sentences, EN ↔ RU) with a Christmas ski-resort look.
+Shredder Guard is a small Android app. While one of his session windows is open and that session is not done,
+it shows your alert video full screen over any app (games too), every N minutes (Dad's desk → Rules → 🚨 Strict alerts).
+It goes quiet while a session runs and for the rest of the day once the session counts.
 
-| File | What it is |
-|---|---|
-| `index.html` | The app on his phone |
-| `editor.html` | **Studio**: add words and media on the PC, then *Publish to site* |
-| `manifest.webmanifest`, `sw.js`, `icons/` | Make it installable and work offline |
-| `content/` | Created by Studio when you publish: the word list, pictures and media |
+## 1. Build the app on GitHub (once, about 5 minutes, free)
+1. github.com → **New repository** → name `shredder-guard` → Private → **Create repository**.
+2. On the new repo page click **uploading an existing file**. Unzip `ShredderGuard_source.zip` on your PC and drag
+   **everything inside the folder** onto the page (including the `.github` folder) → **Commit changes**.
+3. Check that the file `.github/workflows/build.yml` is in the repo. If it is missing: **Add file → Create new file**,
+   name it `.github/workflows/build.yml`, paste the content of that file from the zip, **Commit**.
+4. Open the **Actions** tab. "Build Shredder Guard" runs by itself (3–6 minutes). When it shows a green ✓, click it →
+   at the bottom under **Artifacts** download **ShredderGuard-apk** (a zip with `ShredderGuard.apk` inside).
+   A red ✗: open it, copy the error lines and send them to Claude.
 
-## How it works
+## 2. Install on his phone
+1. Send `ShredderGuard.apk` to his phone (Telegram to yourself, Google Drive or USB) and open it.
+2. Android asks to allow installing from that app → allow → **Install**.
+   (Do this before you switch on Family Link supervision, which can block installing apps from outside Google Play.)
 
-- **No self-grading.** Every card is a test: choose from 6, type it, hear it and type it, type the missing part, or build the sentence from word tiles. The last step before *Learned* is always typed.
-- **Own keyboard.** There is no text field, so no autocorrect, suggestions, paste or voice typing.
-- **Anti-cheat.** A time limit per answer, leaving the app during a card counts as a miss, no hints, a miss costs 3 points, and fast guesses, time-outs and app switches are logged.
-- **Schedule.** Sessions per day in time windows. A session counts only if the timer is finished with enough correct answers. More sessions than scheduled count as extras.
-- **Rewards.** Perfect week, extra sessions, every N learned items. Status: in progress → earned → paid.
+## 3. Set it up (on his phone, takes 2 minutes)
+1. Dad's desk → **Setup → 4 · Shredder Guard**: type your PIN → **Make the Guard code** → **Copy the code** → send it to his phone.
+2. Open Shredder Guard → paste the code → **Save**. Then delete the message with the code.
+3. Press the 5 buttons until they are green ✅:
+   - Display over other apps · Notifications · Battery: no restrictions · Xiaomi/Redmi: Autostart ON
+   - **Usage access** → Shredder Guard → allow (needed for the 🧊 Yeti video on blocked apps and for phone usage in the parent remote)
+   - Redmi also: Settings → Apps → Shredder Guard → Battery saver → **No restrictions**; and in the recent-apps screen, lock the Guard card (padlock).
+4. **🧪 Test the alert now**, **🧪 Test: blocked app (Yeti)**, **🧪 Test: no cheating**.
 
-## Media (labelled placeholders show until you load yours in Studio → Media & levels)
+## Updating Guard later
+All versions from 2.0 on are signed with the same key, so a new APK installs over the old one (keeps the setup).
+With phone control on: first switch off "No apps from outside Google Play" in Dad's desk → 📱 Phone, install, switch it on again.
 
-| Slot | Ratio | Format |
-|---|---|---|
-| Home scene | 16:9 | silent loop, 6–10 s, MP4 or GIF |
-| Session finished video | 16:9 | MP4 with sound, about 10 s |
-| "Correct" reaction | 16:9 | silent, 2–3 s |
-| "Wrong" reaction | 16:9 | silent, 2–3 s |
-| Word and verb pictures | 4:3 | PNG or JPG, e.g. 1200×900 (any size works; it is cropped to 4:3 from the centre) |
-| Level pictures (15) | 1:1 | PNG or GIF |
-| Avatars (up to 12) | 1:1 | PNG or JPG, shown as a circle. He picks one on the home screen, or uses his own photo |
-| Reward animations | 1:1 | silent loop (stage 2, set in the admin page) |
-| App icon (`icons/`) | 1:1 | PNG 180, 192, 512 px |
+## 4. Turn it on
+- Studio → Media → **🚨 English-time alert** → your 9:16 MP4 → **Publish**.
+- Dad's desk → Rules → **🚨 Strict alerts** → on, every 7 min → **Save**.
 
-## Where your files go
+## Good to know
+- Changing or removing Guard's setup on his phone needs your PIN.
+- He can still force-stop or uninstall it in Android's settings. You will see it: Dad's desk → Overview → 🛡️ Guard turns
+  orange ("silent for … min" or "Display over other apps is switched off"). Use Family Link to block what you can.
+- No internet: Guard keeps alerting with the last rules it saw (switching off Wi-Fi does not stop it).
+- Guard reads the same files as Dad's desk (your private repo) with his phone's token. It reports every 15 minutes.
 
-| What | Where |
-|---|---|
-| Words, phrases, sentences (+ optional pictures) | Studio → **Words** → *Import Excel* or *+ Add word*, then drag the pictures onto the page |
-| Irregular verb pictures (100) | Studio → **Irregular verbs** → drag all of them at once (named like the verb: `go.png`, `cut.jpg`) |
-| Home scene, finished video, correct / wrong reactions | Studio → **Media & levels** |
-| Avatars (up to 12), level pictures (15) | Studio → **Media & levels** |
-| Reward animations | Admin page → **Rewards** → *Add animation* |
-| App icon | Replace the files in `icons/` on GitHub |
+## 5. 📱 Phone control (Guard 2.0, one time, about 20 minutes, PC + USB cable)
+With phone control, Guard becomes the phone's **Device Owner** (the mode companies use for work phones):
+it can pause apps (Dad's desk → 📱 Phone), and he can't uninstall Guard or Word Shredder, force-stop them, factory reset,
+use safe mode, install apps from outside Google Play or change the date and time (each protection can be switched in Dad's desk).
 
-Then **Publish to site** (Studio) or **Save & send to his phone** (admin page).
+### A. Update Guard to 2.0 (first time only)
+Guard 2.0 has its own fixed signing key, so the first time **uninstall the old Guard** (Settings → Apps → Shredder Guard → Uninstall),
+then install the new `ShredderGuard.apk`, paste the Guard code again and turn the 4 buttons green.
+(Later updates install over it. With phone control on, first switch off "No apps from outside Google Play" in Dad's desk → 📱 Phone.)
 
-## Irregular verbs
+### B. On his phone
+1. Settings → About phone → tap **OS version** 7 times → "You are now a developer".
+2. Settings → Additional settings → **Developer options**: switch on **USB debugging**, **Install via USB** and
+   **USB debugging (Security settings)** (Xiaomi asks for a Mi account and a SIM card for this one).
+3. **Remove every account for a moment**: Settings → Accounts & sync → Google, Xiaomi (Mi account), WhatsApp, Telegram, … → remove / sign out.
+   Photos, contacts and chats stay in the cloud; you add the accounts back in step D.
+4. Settings → Apps → **Dual apps**: switch all off. **Second space**: delete it if there is one.
 
-100 verbs built into Studio, in learning order (10 sets of 10). Verbs have **their own button** (home screen and Verbs tab), their own blue practice window and their own score. Verb practice never fills a word session and does not count for word levels; word sessions contain no verbs. Admin page → Rules: *Verb practice length* (default 5 min) and *Irregular verbs in rotation* (default 6). Rewards can use the rule *Every N irregular verbs learned*. First meeting: pick the right forms out of 6. After that: type **both** the past simple and the past participle; one wrong form = miss. Both learnt/learned, burnt/burned, was/were and got/gotten are accepted. His **Verbs** tab shows the sets and his progress.
+### C. On your PC
+1. Unzip this folder and double-click **setup_phone_control.bat**.
+2. Connect his phone with the USB cable, unlock it, press **Allow** on "Allow USB debugging?".
+3. The window shows the accounts (must be empty) and then the result. **"Success: Device owner set"** = done.
 
-## New in 1.9 · 🌙 Sleep time
-- Dad's desk → 📱 Phone → 🌙 Sleep time (default 23:10 – 06:10; the whole phone sleeps, only calls and the alarm work). Studio → Media → 🌙 goodnight.mp4 and ☀️ Goodmorning.mp4 (9:16). Needs Shredder Guard 2.6.
+### D. Back on his phone
+1. Add his accounts again (Google first, then Xiaomi, WhatsApp, …).
+2. Open Shredder Guard: it shows **📱 Phone control: ON**.
+3. Dad's desk → **📱 Phone**: choose the mode, night lock, which apps are ✅ / ⏱ / ⛔, and the protections. Press Save.
+   Leave "No USB debugging" OFF until everything works.
 
-## New in 1.8.1 · 🙈 Hide Shredder Guard
-- Dad's desk → 📱 Phone → Protections → **🙈 Hide Shredder Guard** (needs Guard 2.5). To open Guard while hidden: dial \*#\*#48273#\*#\* on his phone. Word Shredder must be **installed** (Chrome menu → *Install app*), not just a home-screen shortcut, to be protected from deletion.
+### Good to know
+- To switch everything off: Shredder Guard on his phone → 🔒 Dad (PIN) → **Release phone control**.
+- Chrome stays allowed (Word Shredder runs in it), so websites like YouTube in Chrome still open. Block that with Google Family Link if needed.
+- A wipe from the phone's recovery menu (hardware buttons) can't be blocked by any app. After it, the phone asks for his Google account password, and Dad's desk shows Guard as silent.
 
-## New in 1.8 · ⏰ Ask for time · 💬 Messages
-- **⏰ Ask for time**: while phone control is on, his home screen has "Ask for time". He picks Mom or Dad, 15 / 30 / 60 min, and can add why. You get an alert (ntfy) and it appears in the remote under ✋ Waiting (and in Dad's desk → 📱 Phone).
-  - **One at a time**: no new question until someone answers (Mom or Dad). If nobody answers within 3 hours, it expires.
-  - **After "No"** he can't ask anyone for 15 min (both parents, so he can't try Dad right after Mom).
-  - **Give** = free time starts at once (Guard unlocks within ~2 min). Put coins in the box to charge for it (Dad's desk sets a suggested price; 0 = free). The coins come off his balance automatically; the remote warns you if he doesn't have enough.
-- **💬 Messages** (remote → "Message to …", or Dad's desk → 📱 Phone): text + a GIF / MP4 from your **Studio animation set**, with **Send** or **🔒 Lock + send**. Answers to his questions send one too (🎁 gave you 30 min / ❌ said no), with your text and animation.
-  - Animations: Studio → Media & levels → animation set (9:16 looks best). Names with *gift / yes / party* are suggested for "yes", *no / sorry* for "no", *lock / stop / yeti* for locking; your last choice is remembered.
-  - **Shredder Guard 2.4** shows the message full screen over any app (OK after 3 s). With older Guard, he sees it when he opens Word Shredder.
-- Settings: Dad's desk → 📱 Phone → "Rules for asking" (on/off, minutes, wait after no, expiry, price). Alerts: Setup → 6 → "⏰ He asks for phone time".
+## New in 2.6.1
+- Fix: after updating to 2.6 the Guard icon could stay hidden (Xiaomi does not restart Guard after an update). The icon is now always there after installing or updating, until you switch on "Hide Shredder Guard".
 
-## New in 1.7 · Phase 2 of the top 10
-- **🔔 Alerts on your phone (ntfy)**: Dad's desk → Setup → 6. Install the free **ntfy** app (Android / iPhone), tap +, subscribe to the topic shown there (keep it secret). Pick which events you want; "Send a test" checks it. His phone and Guard send: session done / quit / did not count, missed session, task done, speaking recorded, withdrawal & shop requests, tricks caught.
-- **🛡️ Guard silent alarm**: Dad's desk → Setup → 6 → "Guard silent" → Copy, then in your **wordshredder-data** repo: Add file → Create new file → `.github/workflows/guard-watchdog.yml` → paste → Commit (the same file is in the zip as `extras/guard-watchdog.yml`). It checks every hour and alerts if Guard stopped reporting for over an hour.
-- **📖 Story time**: 10 short B1 stories on his home screen. Read or listen (🔊), tap a word for Russian, "Listen only" hides the text. 5 questions; 3+ right counts as English time (up to 8 min each, adds game time).
-- **🎤 Speaking challenge**: one question a day (32 rotating, with a grammar hint). He records 20–60 s and sends it to the private repo (`log/voice/`). You or Mom tap ▶ Listen and Approve (coins, default 300) or Try again — in the remote (✋ Waiting) or Dad's desk (Overview → Tasks). Switch + coins: Dad's desk → Rules.
-- **📗 Grammar ×2**: every unit now has 20 questions (480 in total). **✏️ Your own**: Dad's desk → Rules → Grammar → ⬇ Excel, add rows (unit, type choose/type/build, question with ___, answer, options, Russian), ⬆ Upload, Save. They go to his phone with the signed rules.
+## New in 2.6 · 🌙 Sleep time
+- Dad's desk → 📱 Phone → **🌙 Sleep time** (e.g. 23:10 – 06:10) → Save. **The whole phone sleeps** (on by default): every app is paused, only calls and the alarm clock work.
+- When sleep time starts, **goodnight.mp4** plays once full screen, closes by itself, and the phone sleeps. When it ends, **Goodmorning.mp4** plays once the first time he switches the screen on. If the screen is off at 23:10, the good-night video plays when he next switches it on.
+- Free time from Mom / Dad at night (⏰ Ask for time) works as usual; good night plays when it runs out.
+- Videos: Studio → Media → 🌙 Good night / ☀️ Good morning → Publish. Guard downloads them within 30 min.
 
-## New in 1.6 · Phase 1 of the top 10
-- **600 words**: `WordShredder_600_words_levels.xlsx` (80 Baby · 280 Boy-shmoi with 200 new A2 · 240 Pro-Snowboarder with 200 new B1, each with a topic). Studio → Import Excel → Publish.
-- **🎮 Earn game time** (Dad's desk → 📱 Phone): apps that follow the rules work only while he has game time; every English minute gives N game minutes (default 3), up to a daily maximum. His home screen shows "🎮 Game time today". Needs Shredder Guard 2.2 with Usage access.
-- **🔑 A key per parent remote**: each remote link now has its own key. Dad's desk → Setup → 5 lists the remotes with **Remove** (a lost phone stops working at once). Only your master key can change this list. Old remote links still work; make new ones when you can.
-- **🔐 Encrypted key backup**: Setup → 2 → "Back up to your private repo (password)". On a new PC: "Restore from your repo" + password.
-- **✋ Waiting for you** in the remote: withdrawals, shop, coin rewards, penalties and tasks, with a red badge. **📅 This week**: sessions, perfect days, words, answers right, grammar, English vs phone time, coins, hardest words.
+## New in 2.5 · 🙈 Hidden + can't be deleted
+- **Hide the icon**: Dad's desk → 📱 Phone → Protections → **🙈 Hide Shredder Guard** → Save. Within ~2 min the icon disappears; Guard keeps running.
+- **Open it while hidden**: in the Phone app dial **\*#\*#48273#\*#\*** (G-U-A-R-D). Guard's menu still asks for your PIN. If the dialer on his phone ignores the code, switch the setting off in Dad's desk and the icon comes back within ~2 min.
+- **Its notification** is now "minimum" priority: no icon in the status bar, folded at the bottom of the notification list (Android always keeps one for a running guard; it can't be removed completely).
+- **Can't be deleted** (already since 2.0, with phone control ON): Guard and the installed Word Shredder app can't be uninstalled, force-stopped, disabled or have their data cleared. "Release phone control" in Guard's PIN menu undoes it and brings the icon back.
 
-## New in 1.5 · 👪 Parent remote · 📋 Tasks · 🧊 Yeti · 🚫 No cheating
-- **Parent remote** (`parent.html`, add it to the home screen): his day, 🔒 Lock now / 📘 English first / 🔓 Free, 🎁 free time, 📋 tasks with coins, 📊 phone usage (today + 7 days). Link: Dad's desk → Setup → 5 · Parent apps (Mom or Dad). All other settings stay in Dad's desk.
-- **Tasks**: Mom/Dad send "Wash the dishes · +500"; his phone pops it up; he taps Done; Mom/Dad approve → coins in his treasury ("Not done" sends it back). Also in Dad's desk → Overview → 📋 Tasks.
-- **Studio → Media**: 🧊 Blocked app (Yeti_control, 9:16 MP4) plays when he tries a paused app; 🚫 Cheating caught (No_cheating_notice, 9:16 MP4) plays when Guard catches a trick (clock changed by hand, permissions switched off). Both close by themselves. Needs Shredder Guard 2.1 with "Usage access".
-- Dad's desk → Overview → 🛡️ Guard lists the tricks caught.
-- Your pictures for the parent remote: `icons/parent-180.png`, `parent-192.png`, `parent-512.png` (app icon) and `img/parent/header.png` (round picture top right).
+## New in 2.4
+- **💬 Messages from Mom and Dad** pop up full screen over any app: their GIF / MP4 from the Studio animation set, the title and their text, OK after 3 seconds. They arrive within about 2 minutes.
+- When Mom locks the phone, the lock screen says "Mom locked the phone".
+- Update: Actions → build → install the APK over the old one. Nothing to set up again.
 
-## New in 1.4 · 📱 Phone control (with Shredder Guard 2.0)
-- Dad's desk → 📱 Phone: Free / Until English is done / Locked now (saves at once), free time +30 min / +1 h / +2 h, night lock with your hours, every app on his phone as ✅ Allowed / ⏱ Rules / ⛔ Blocked, and protections (no factory reset, safe mode, unknown apps, force stop, date/time changes, new users, USB debugging, account changes).
-- Works when Shredder Guard 2.0 is the phone's Device Owner (one-time PC setup, Guard README part 5).
+## New in 2.3
+- Sends **🔔 alerts** through ntfy (a missed session, a trick caught) when alerts are on in Dad's desk → Setup → 6. Update the same way as before (Actions → download the APK → install over the old one; nothing to set up again).
 
-## New in 1.3 · 🚨 Strict alerts + 🛡️ Shredder Guard
-- Studio → Media → 🚨 English-time alert: your 9:16 MP4.
-- Dad's desk → Rules → 🚨 Strict alerts: on/off, every N minutes, first alert after N minutes. While a session window is open and that session is not counted, the video interrupts him. The buttons ("Start my session now" / "Again in N min") appear only after the video has played. Never during a session, never on excused days; it stops as soon as the session counts.
-- In Word Shredder it always works. Over other apps it needs Shredder Guard (the Android app, see ShredderGuard_source.zip → README.md).
-- Dad's desk → Setup → 4 · Shredder Guard: makes the Guard code (with your PIN). Overview → 🛡️ Guard: last check, alerts today, warnings when it goes silent or the permission is switched off.
-
-## New in 1.2 · 📘 B1 grammar course
-- 5 topics, 24 units, 240 questions: Present Perfect · Conditionals (zero / first / second) · Passive (present & past) · Reported Speech · Past tenses together (past continuous + past simple, used to, past perfect). Each topic starts with a short recap of the A2 form it needs.
-- Inside his normal sessions: every 3rd card is a grammar question until the number Dad set (default 4), then every 5th. Three kinds: choose, type the gap (haven't / havent / have not all accepted), build the sentence from tiles (with trap words).
-- A new unit starts with its rule card (English, 🇷🇺 button for Russian; he can listen to the examples). A unit is passed at 80% of his last 10 answers; then the next unit opens. Passed units come back for review.
-- A session counts only with enough correct grammar answers (default 2). The session header shows 📘 2/2.
-- His home: "📘 Grammar · unit N of 24" card → his grammar book (all rules he has reached).
-- Dad's desk → Rules → 📘 Grammar: on/off, questions per session, correct answers needed, pass mark, "open the course up to…". Overview → 📘 Grammar: his unit, accuracy, a map of all units, the questions he misses most.
-
-## New in 1.1.1 · polish
-- His Rewards tab shows what a reward really pays on his slope (e.g. "+300 · 30% on 🍼 Baby"), or "only on 🏂 Pro" when it doesn't count on his slope.
-- Bank: "My deals" and "Offers" sections; an offer he can't afford says how many coins he needs; he gets a message when Dad changes the interest of a flexible deal; the "deal done" pop-up is gold.
-- Dad's desk: the treasury shows what is in the bank and when the next deal ends; Rules warns if level 15 can't be reached with his words.
-- "Learned items per level" now defaults to 10 (fits the 200 words). If you saved 30 before, change it in Rules.
-- Hard mode is a proper switch; small fixes (no repeated "690 · 690", Santa hat, the hill on phones).
-
-## New in 1.1 · 🏦 Bank deals
-- Dad's desk → Rewards → 🏦 Bank deals: make offers (e.g. 2 weeks · 5%, 5 weeks · 15%, 10 weeks · 40%). Per offer: weeks locked, interest at the end, how much (%) he may take out early (0 = nothing), "I may change the interest while a deal runs", smallest deal, hidden from him, and a 1:1 GIF from the Studio animation set.
-- His treasury → "🏦 Deal with the Bank": he picks an offer and an amount, sees what he gets back and when, and makes the deal (needs internet: the bank checks the clock). The coins are locked; at the end they come back with interest and a pop-up with the offer's GIF.
-- A deal keeps the terms it was made with. Only the interest of a deal on a "may change" offer can be changed later (Dad's desk → His deals now).
-- Old weekly interest is replaced by deals: if it is still on, Dad's desk shows "Stop it" (interest he already got stays).
-- Slope pay defaults: Baby 30%, Boy-shmoi 45%, Pro-Snowboarder 70% (Rules → Difficulty levels).
-
-## New in 1.0.1
-- Slope pay is set as a percentage (Rules → Difficulty levels → "pays __ % of coins").
-- Animations from the Studio set are put on rewards and penalties by themselves when the file is named like the reward ("perfect_week.gif" ↔ "Perfect week"; "teeth.gif" ↔ "Didn't brush teeth"), or by rule words (streak, black run, spot, missed, clock…). A file named "reward.gif" / "penalty.gif" is the fallback for the rest. Picking "— no animation —" keeps a card empty.
-- admin.html opened from a file on your PC now loads the animation set from your GitHub Pages site.
-- Help notes under every panel (ⓘ Notes at the top turns them off/on).
-- Christmas look for Dad's desk.
-
-## Difficulty levels (1.0)
-Three slopes: 🍼 **Baby** (easy everyday words), 🧢 **Boy-shmoi** (average), 🏂 **Pro-Snowboarder** (hard).
-- He starts on Baby. Boy-shmoi opens at level 5, Pro-Snowboarder at level 15 (change in Dad's desk → Rules → Difficulty levels). Levels go by his best-ever count of learned words, so a slope never locks again.
-- He picks his slope on the home screen. New words come from that slope; learned words from every slope keep coming back for review. When a slope runs out, new words come from his other open slopes.
-- Coins: each slope pays a % of the coins written on the reward card (default 30% / 45% / 70%). The slope is the one he was on in that session. Each reward also has "Counts on: 🍼 🧢 🏂" ticks, so a reward can be limited to one slope (e.g. a Pro-only bonus).
-- **Set "Learned items per level" to 10.** With 200 words, level 5 = 40 learned and level 15 = 140 learned. At 30 he could never reach level 15.
-- Words get their slope from the **Level** column of the Excel (Baby / Boy-shmoi / Pro-Snowboarder) or from the Level menu in Studio. A word with no level counts as Baby.
-
-## Animation set (0.9.1)
-
-Upload your reward and penalty animations **once**, in Studio → **Media & levels** → *Animations for rewards & penalties*: drag them all in (1:1, GIF / WebP / PNG / MP4, up to 8 MB each) and **Publish to site**. In Dad's desk → Rewards, every reward and penalty has a menu: pick one, and you see a preview. One animation can be used for several rewards, and Dad's desk shows them on every device. His phone downloads the set with the other media. (*Upload* next to the menu still adds a one-off file just for that reward.)
-
-## New in 0.9
-
-- **Penalties:** Dad's desk → Rewards → **⚠️ Penalties**. Each one has a name, an amount, an optional text he sees and an optional 1:1 GIF.
-  - *Automatic:* missed session, missed whole day, failed Black Run, missed / failed spot check, quit early, changed the clock. These count only from the moment you create the rule, never backwards. Excused days are never fined.
-  - *By hand:* teeth, dishes, anything. Tap **⚠️ Fine now** and add a note.
-  - Tick *needs my approval* to Apply / Forgive each automatic one yourself. Any fine can be forgiven later.
-  - His treasury can go below zero, down to the **lowest balance** you set (default −20,000). Withdraw is locked while he's in the red.
-  - His phone shows a pop-up with your GIF, the reason, the amount and his new balance. His Rewards tab lists the penalties.
-- **Reminders:** the Overview warns you 30 days before a token expires (enter the dates in Setup), if your signing key isn't backed up, or if his phone hasn't synced for 2 days.
-- **🩺 Health check:** Setup → *Check everything*: website, your token, signing key and backup, his phone's last sync and rules, token dates. Each problem comes with a plain fix.
-
-## New in 0.8
-
-- **Spot checks:** Dad's desk → Overview → **🚨 Spot check now**, or random ones each week (Rules → Spot checks). He gets a surprise 5-word typed quiz with a few hours to do it. Not done in time = "missed". Pay coins with the reward *Spot check passed*.
-- **Log integrity:** Dad's desk compares every session with the time it actually reached GitHub (GitHub's clock). A session that claims a time after its upload is flagged 🚩 (time faked); one that arrived hours later is flagged ⚠.
-- **Excuse a day:** Overview → *excuse* under a day (illness, travel). His streak and perfect week don't break. Only you can do it.
-- **Assignments:** Words → *New assignment*: pick words, a due date and bonus coins. They come first in his sessions, with a countdown on his home screen. Done before the due date = coins.
-- **Faster timers, Hard mode:** each word's timer shrinks as he answers it quickly (down to 60%). In his Settings he can turn on 🔥 Hard mode: −25% time, no picking from options, session coins × 1.5 (Rules).
-- **Studio auto-fill:** ✨ in the word editor, or *Auto-fill missing* in the toolbar. Fills empty IPA, example and opposite from a free online dictionary (dictionaryapi.dev); nothing you typed is overwritten. The Russian is still yours.
-- **Word family & opposite:** two optional fields in Studio (and in Excel: columns *Family*, *Opposite*), e.g. `decision (n), decisive (adj)` and `unreliable`. They add "Type the noun of decide" and "Type the opposite of reliable" questions.
-- **Charts & monthly report:** Dad's desk → **Charts**: sessions per day, % correct, words learned, treasury. *Open the report* → print or save as PDF.
-- **Shredder Wrapped:** his year as a story on his Progress tab (15 Dec – 15 Jan, or switch it on/off in Rules).
-- **Shred run:** a downhill mini-game. One lift ticket per session that counts (or bought with coins, price in Rules); one run per ticket; it never pays coins.
-
-## New in 0.7
-
-- **Progress backup:** his progress is copied to your private repo after every sync. A new or wiped phone gets everything back (learned words, review dates, sessions, coins, requests) the moment you open the link on it.
-- **Clock check:** before each session the app compares the phone's clock with the internet. A changed clock means no session, and Dad's desk shows "His phone's clock was changed". (Rules → *Sessions need internet*. If you switch it off, a wrong clock is caught at the next sync and those sessions don't count.)
-- **Memory:** learned words come back for review after 2, 5, 12, 30, 60 and 120 days, most overdue first. A miss on a learned word sends it back to practice ("forgotten"). Rewards stay safe: they use his best count.
-- **Trouble words:** *Fix my mistakes* (home and Words tab) drills the words he misses most. It never counts as a session. Dad's desk → Words shows memory stats, the top-20 trouble words and which test type trips him up.
-- **Black Run:** a weekly exam (Mon–Sun, one run) on words he has already learned. All typed, one try each, with a pass mark you set. Pay coins for it with the rewards *Weekly Black Run exam passed* and *Black Run with 95% or more*.
-- **Shop, goal, interest:** Rewards → Treasury: shop items with prices, a weekly interest rate, and the goal he is saving for. He buys from the list in his treasury; you approve each purchase.
-- **Verbs in sentences:** 200 sentences (past simple and past participle for all 100 verbs), e.g. "We ___ skiing last weekend (go)".
-- **Speaking:** sometimes he must say the word; the phone checks it (needs internet and the mic). He can switch to typing on the same card. Rules → *Speaking test*.
-- **Badges:** 20 badges from his real history (sessions, words, verbs, streaks, Black Runs, coins). Pay coins with the reward *Every new badge*.
-- **Seasonal events:** Rewards → Seasonal events: coins × N and its own weather for a few days (presets: Christmas week, New Year blizzard, Birthday week). He sees a banner.
-
-## Treasury (game coins)
-
-The gold bag next to his streak shows his coins (12.5K, 1.2M). Tap it to open the treasury (9:16), with his balance, a **Withdraw** button (he asks Dad for an amount) and a **History** list.
-
-- **Coins in:** every reward can pay coins (Dad's desk → Rewards → *coins each time*). Rule types include *Perfect day*, *Every session that counts*, *Every finished verb practice*, *Perfect week*, *Every N items / verbs learned*, *Extra sessions*, *Perfect days in a row* and *Special*. Tick **needs my approval** to approve each payout yourself; otherwise it is credited automatically. You can also add or take coins by hand with a note.
-- **Coins out:** his request pops up in Dad's desk. **Approve** deducts it, **Decline** leaves his balance as it is. While it waits, that amount is held so he can't ask twice.
-- A reward with a text (e.g. "Cinema") is a real-life reward: it shows under *Earned* with **Payment done**. A reward with coins only goes straight to the treasury.
-- Everything you decide is signed with your key, so his phone can't fake coins or approvals.
-
-## Weather (the snow)
-
-Dad's desk → **Rules** → **Weather**, with a live preview. Presets: Calm, Light snow, Snowfall, Heavy snow, Blizzard, Changing weather, No snow. Or set it yourself: *Fixed* intensity 0–100, or *Changing* between a weakest and strongest level at the speed you choose; plus wind, gusts, flake size, falling speed and white-out haze. **Save & send to his phone** and his app changes the next time it opens.
-
-## Using Studio and Dad's desk on two devices (PC + phone)
-
-Both pages work on the PC and on your phone. Open them from the site: `…/wordshredder/editor.html` and `…/wordshredder/admin.html`.
-
-- **Studio on a new device:** Website settings → your token → **Load from site**. It pulls everything straight from GitHub.
-- **Neither device can undo the other's work.** If you publish from the phone, Studio on the PC stops with *"Changed on your other device"* when you try to publish. Press **Load from site** (your own unpublished words stay), then publish.
-- **Dad's desk on a new device:** Setup → your token → **Restore from backup** (the key file). If you saved rules on one device, the other one warns, loads the latest, and you make your change again. It also refreshes by itself when you come back to the page.
-
-## Dad's desk (admin page): `admin.html`
-
-Manage everything from anywhere: schedule, scoring, time limits, rewards with their animations, **Payment done**, his sessions and the honesty report.
-
-**How the link works**
-
-- A **private** repo `wordshredder-data` holds `rules.json` (your rules) and `log/` (his sessions).
-- Your rules are **signed** with a key that stays in your browser. His phone only accepts rules with your signature, and never an older copy. If the file is changed by anyone else, the app ignores it and reports it to you.
-- His phone has its own token that can only reach `wordshredder-data`.
-
-**One-time setup**
-
-1. On GitHub create a **private** repo named `wordshredder-data`.
-2. Tokens (github.com → Settings → Developer settings → Fine-grained tokens), both with *Contents: Read and write*:
-   - **Yours:** access to `wordshredder` and `wordshredder-data` (also use it in Studio).
-   - **His phone's:** access to `wordshredder-data` only.
-3. Open `https://YOUR-NAME.github.io/wordshredder/admin.html` → **Setup**:
-   - paste your token → **Connect**
-   - **Create a key** → **Back up the key** (keep the file safe)
-   - set **Rules** and **Rewards** → **Save & send to his phone**
-4. **Setup → Link his phone:** paste his phone's token → **Make the link** → send it to his phone → open it once in Chrome → delete the message.
-5. On his phone: Chrome **⋮ → Add to Home screen**.
-
-After that his phone sends each session when it has internet, and picks up your changes every time the app opens.
-
-**Limits**
-
-- Not instant: you see a session a few seconds to a minute after he finishes (or later if he was offline).
-- Tokens expire after at most a year; make new ones and link again.
-- A new PC needs your key backup (Setup → Restore), otherwise you must link his phone again.
-- His phone's token can write the session log, so a determined kid with a PC could fake log entries. The GitHub history of `wordshredder-data` shows every change with date and time.
+## New in 2.2
+- 🎮 Counts the minutes he spends in apps that follow the rules, for **Earn game time** (Dad's desk → 📱 Phone). When his earned time is used up, those apps pause until he does more English.
