@@ -119,6 +119,7 @@ td.num{color:var(--faint);width:44px;font-variant-numeric:tabular-nums}
 }
   td.lvl{white-space:nowrap;color:var(--muted);font-size:13px}
   select.big-sel{width:100%;background:var(--surface);border:1px solid var(--line);color:var(--text);border-radius:11px;padding:10px 12px;font-size:15px}
+.pun-list{display:flex;flex-direction:column;gap:10px;margin-bottom:22px}.pun-row{display:flex;gap:12px;align-items:center;background:rgba(255,255,255,.04);border-radius:14px;padding:10px}.pun-row input,.pun-row select{padding:8px;border-radius:8px}
 </style>
 </head>
 <body>
@@ -183,7 +184,43 @@ td.num{color:var(--faint);width:44px;font-variant-numeric:tabular-nums}
       <div class="mcard"><h3>☀️ Good morning (Goodmorning.mp4)</h3><p>Plays once when sleep time ends and his phone opens again (the first time he switches the screen on). 9:16, MP4 with sound, about 10 s.</p>
         <div class="prev" style="aspect-ratio:9/16;max-height:320px;margin:0 auto" id="pv-goodmorning">Placeholder shown in the app</div>
         <button class="btn" data-pick="goodmorning">Choose file</button> <button class="btn danger" data-clear="goodmorning">Remove</button><div id="info-goodmorning" class="warn" style="margin-top:8px"></div></div>
+      <div class="mcard"><h3>🖼️ Screen border (optional)</h3><p>A frame laid over the 9:16 videos on his phone. PNG, WebP or GIF with a <b>see-through middle</b> (an animated WebP twinkles). 9:16, e.g. 1080×1920. MP4 can't be see-through, so it can't be a border.</p>
+        <div class="prev" style="aspect-ratio:9/16;max-height:320px;margin:0 auto;background:repeating-conic-gradient(#2a3b4d 0 25%,#1a2836 0 50%) 0 0/20px 20px" id="pv-border">No border</div>
+        <button class="btn" data-pick="border">Choose file</button> <button class="btn danger" data-clear="border">Remove</button><div id="info-border" class="warn" style="margin-top:8px"></div>
+        <div class="note" style="margin-top:8px">Use it on: <span id="bfor"></span></div></div>
     </div>
+    <div class="h2">📱 Parent remote videos</div>
+    <p class="note">For Mom's and Dad's remotes: the vibe screen at the top and the lock status of his phone. All 16:9.</p>
+    <div class="cards">
+      <div class="mcard"><h3>👩 Mom vibe screen</h3><p>The video at the top of Mom's remote. 16:9, MP4, about 10 s, silent loop.</p>
+        <div class="prev" style="aspect-ratio:16/9" id="pv-mom_vibe">Placeholder shown in the remote</div>
+        <button class="btn" data-pick="mom_vibe">Choose file</button> <button class="btn danger" data-clear="mom_vibe">Remove</button><div id="info-mom_vibe" class="warn" style="margin-top:8px"></div></div>
+      <div class="mcard"><h3>👨 Dad vibe screen</h3><p>The video at the top of Dad's remote. 16:9, MP4, about 10 s, silent loop.</p>
+        <div class="prev" style="aspect-ratio:16/9" id="pv-dad_vibe">Placeholder shown in the remote</div>
+        <button class="btn" data-pick="dad_vibe">Choose file</button> <button class="btn danger" data-clear="dad_vibe">Remove</button><div id="info-dad_vibe" class="warn" style="margin-top:8px"></div></div>
+      <div class="mcard"><h3>⛔👩 Mom's punishment: locked</h3><p>Shown in both remotes while Mom's punishment runs (and on his phone if no punishment video). 16:9, MP4, about 10 s, silent loop.</p>
+        <div class="prev" style="aspect-ratio:16/9" id="pv-mom_pun_on">Placeholder shown in the remote</div>
+        <button class="btn" data-pick="mom_pun_on">Choose file</button> <button class="btn danger" data-clear="mom_pun_on">Remove</button><div id="info-mom_pun_on" class="warn" style="margin-top:8px"></div></div>
+      <div class="mcard"><h3>🔓👩 Mom's punishment: unlocked</h3><p>After Mom's punishment ends (remotes, and the pop-up on his phone). 16:9, MP4, about 10 s, silent loop.</p>
+        <div class="prev" style="aspect-ratio:16/9" id="pv-mom_pun_off">Placeholder shown in the remote</div>
+        <button class="btn" data-pick="mom_pun_off">Choose file</button> <button class="btn danger" data-clear="mom_pun_off">Remove</button><div id="info-mom_pun_off" class="warn" style="margin-top:8px"></div></div>
+      <div class="mcard"><h3>⛔👨 Dad's punishment: locked</h3><p>While Dad's punishment runs. 16:9, MP4, about 10 s, silent loop.</p>
+        <div class="prev" style="aspect-ratio:16/9" id="pv-dad_pun_on">Placeholder shown in the remote</div>
+        <button class="btn" data-pick="dad_pun_on">Choose file</button> <button class="btn danger" data-clear="dad_pun_on">Remove</button><div id="info-dad_pun_on" class="warn" style="margin-top:8px"></div></div>
+      <div class="mcard"><h3>🔓👨 Dad's punishment: unlocked</h3><p>After Dad's punishment ends. 16:9, MP4, about 10 s, silent loop.</p>
+        <div class="prev" style="aspect-ratio:16/9" id="pv-dad_pun_off">Placeholder shown in the remote</div>
+        <button class="btn" data-pick="dad_pun_off">Choose file</button> <button class="btn danger" data-clear="dad_pun_off">Remove</button><div id="info-dad_pun_off" class="warn" style="margin-top:8px"></div></div>
+      <div class="mcard"><h3>🔒 LOCK ON</h3><p>His phone is locked (no punishment). 16:9, MP4, about 10 s, silent loop.</p>
+        <div class="prev" style="aspect-ratio:16/9" id="pv-lock_on">Placeholder shown in the remote</div>
+        <button class="btn" data-pick="lock_on">Choose file</button> <button class="btn danger" data-clear="lock_on">Remove</button><div id="info-lock_on" class="warn" style="margin-top:8px"></div></div>
+      <div class="mcard"><h3>🔓 LOCK OFF</h3><p>His phone is free. 16:9, MP4, about 10 s, silent loop.</p>
+        <div class="prev" style="aspect-ratio:16/9" id="pv-lock_off">Placeholder shown in the remote</div>
+        <button class="btn" data-pick="lock_off">Choose file</button> <button class="btn danger" data-clear="lock_off">Remove</button><div id="info-lock_off" class="warn" style="margin-top:8px"></div></div>
+    </div>
+    <div class="h2">⛔ Punishments</div>
+    <p class="note">Each parent's own list. Name (e.g. "Argued with Mom"), whose it is, and a video (16:9, about 10 s) that plays on his phone when the punishment starts. Mom and Dad set the minutes each time in their remote. Then <b>Publish to site</b>.</p>
+    <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px"><button class="btn gold" data-a="pun-add">+ Add a punishment</button><span class="note" id="pun-n"></span></div>
+    <div id="pun-list" class="pun-list"></div>
     <div class="h2">Avatars</div>
     <p class="note">Up to 12 avatars he can choose from on the home screen (1:1, PNG or JPG; shown as a circle). He can also use a photo from his own phone.</p>
     <div class="levels" id="avatars" style="grid-template-columns:repeat(6,1fr);margin-bottom:22px"></div>
@@ -222,7 +259,8 @@ const putWords = ws => tx('words', 'readwrite', s => { ws.forEach(w => s.put(w))
 
 let words = [];   // {id,en,ipa,ru,example,image(dataURL),imageName,order,updated}
 const VERBS = [["cut",["cut"],["cut"],"резать",""],["put",["put"],["put"],"класть, ставить",""],["let",["let"],["let"],"позволять",""],["hit",["hit"],["hit"],"ударять",""],["set",["set"],["set"],"ставить, устанавливать",""],["shut",["shut"],["shut"],"закрывать",""],["cost",["cost"],["cost"],"стоить",""],["hurt",["hurt"],["hurt"],"причинять боль",""],["read",["read"],["read"],"читать","past and participle sound like 'red'"],["quit",["quit"],["quit"],"бросать (занятие)",""],["spread",["spread"],["spread"],"распространять, намазывать",""],["bet",["bet"],["bet"],"спорить (на что-то)",""],["burst",["burst"],["burst"],"лопаться",""],["split",["split"],["split"],"раскалывать, делить",""],["have",["had"],["had"],"иметь",""],["make",["made"],["made"],"делать, создавать",""],["say",["said"],["said"],"сказать",""],["get",["got"],["got","gotten"],"получать","British: got · American: gotten"],["find",["found"],["found"],"находить",""],["tell",["told"],["told"],"рассказывать",""],["think",["thought"],["thought"],"думать",""],["buy",["bought"],["bought"],"покупать",""],["bring",["brought"],["brought"],"приносить",""],["teach",["taught"],["taught"],"учить (кого-то)",""],["catch",["caught"],["caught"],"ловить",""],["fight",["fought"],["fought"],"драться",""],["sell",["sold"],["sold"],"продавать",""],["pay",["paid"],["paid"],"платить",""],["lay",["laid"],["laid"],"класть, накрывать (стол)",""],["hold",["held"],["held"],"держать",""],["stand",["stood"],["stood"],"стоять",""],["understand",["understood"],["understood"],"понимать",""],["sit",["sat"],["sat"],"сидеть",""],["win",["won"],["won"],"выигрывать",""],["lose",["lost"],["lost"],"терять, проигрывать",""],["send",["sent"],["sent"],"отправлять",""],["spend",["spent"],["spent"],"тратить",""],["build",["built"],["built"],"строить",""],["lend",["lent"],["lent"],"одалживать (кому-то)",""],["leave",["left"],["left"],"уходить, оставлять",""],["feel",["felt"],["felt"],"чувствовать",""],["keep",["kept"],["kept"],"хранить, держать",""],["sleep",["slept"],["slept"],"спать",""],["meet",["met"],["met"],"встречать",""],["lead",["led"],["led"],"вести",""],["feed",["fed"],["fed"],"кормить",""],["hear",["heard"],["heard"],"слышать",""],["mean",["meant"],["meant"],"значить",""],["light",["lit"],["lit"],"зажигать",""],["shoot",["shot"],["shot"],"стрелять",""],["dig",["dug"],["dug"],"копать",""],["hang",["hung"],["hung"],"вешать",""],["stick",["stuck"],["stuck"],"приклеивать, застревать",""],["learn",["learnt","learned"],["learnt","learned"],"учить, узнавать","learned is also correct"],["burn",["burnt","burned"],["burnt","burned"],"гореть, жечь","burned is also correct"],["shine",["shone"],["shone"],"светить, сиять",""],["slide",["slid"],["slid"],"скользить",""],["come",["came"],["come"],"приходить",""],["become",["became"],["become"],"становиться",""],["run",["ran"],["run"],"бежать",""],["be",["was","were"],["been"],"быть","was: I/he/she/it · were: you/we/they"],["go",["went"],["gone"],"идти, ехать",""],["do",["did"],["done"],"делать",""],["see",["saw"],["seen"],"видеть",""],["eat",["ate"],["eaten"],"есть",""],["give",["gave"],["given"],"давать",""],["take",["took"],["taken"],"брать",""],["write",["wrote"],["written"],"писать",""],["speak",["spoke"],["spoken"],"говорить",""],["break",["broke"],["broken"],"ломать",""],["choose",["chose"],["chosen"],"выбирать",""],["drive",["drove"],["driven"],"водить (машину)",""],["ride",["rode"],["ridden"],"ездить (на велосипеде, лошади)",""],["rise",["rose"],["risen"],"подниматься",""],["fall",["fell"],["fallen"],"падать",""],["forget",["forgot"],["forgotten"],"забывать",""],["know",["knew"],["known"],"знать",""],["grow",["grew"],["grown"],"расти",""],["throw",["threw"],["thrown"],"бросать",""],["blow",["blew"],["blown"],"дуть",""],["fly",["flew"],["flown"],"летать",""],["draw",["drew"],["drawn"],"рисовать",""],["show",["showed"],["shown"],"показывать",""],["wear",["wore"],["worn"],"носить (одежду)",""],["tear",["tore"],["torn"],"рвать",""],["steal",["stole"],["stolen"],"красть",""],["freeze",["froze"],["frozen"],"замерзать",""],["wake",["woke"],["woken"],"просыпаться",""],["hide",["hid"],["hidden"],"прятать",""],["bite",["bit"],["bitten"],"кусать",""],["begin",["began"],["begun"],"начинать",""],["drink",["drank"],["drunk"],"пить",""],["swim",["swam"],["swum"],"плавать",""],["sing",["sang"],["sung"],"петь",""],["ring",["rang"],["rung"],"звонить",""],["sink",["sank"],["sunk"],"тонуть",""],["shake",["shook"],["shaken"],"трясти",""],["forgive",["forgave"],["forgiven"],"прощать",""],["beat",["beat"],["beaten"],"бить, побеждать",""],["lie",["lay"],["lain"],"лежать","not 'lie, lied' = врать"]];   // [base, past forms, participle forms, Russian, note] in learning order
-const MEDIA_KEYS = ['home', 'done', 'ok', 'bad', 'alert', 'yeti', 'cheat', 'goodnight', 'goodmorning'];   // home scene · finished video · correct / wrong reaction · 🚨 English-time alert (9:16)
+const MEDIA_KEYS = ['home', 'done', 'ok', 'bad', 'alert', 'yeti', 'cheat', 'goodnight', 'goodmorning', 'border', 'mom_vibe', 'dad_vibe', 'mom_pun_on', 'mom_pun_off', 'dad_pun_on', 'dad_pun_off', 'lock_on', 'lock_off'];
+const BORDER_FOR = [['alert', '🚨 alert'], ['yeti', '🧊 Yeti'], ['cheat', '🚫 cheating'], ['goodnight', '🌙 good night'], ['goodmorning', '☀️ good morning'], ['msg', '💬 messages from Mom & Dad']];   // home scene · finished video · correct / wrong reaction · 🚨 English-time alert (9:16)
 let media = { home: null, done: null, ok: null, bad: null, avatars: {}, anims: {}, levels: {}, levelNames: DEFAULT_LEVEL_NAMES.slice(), wordsPerLevel: 100, updated: 0 };
 let VIMG = {}, VON = true;   // verb pictures {base: dataURL}; publish verbs or not
 let lastExport = 0, filter = 'all', query = '';
@@ -462,8 +500,21 @@ function downloadTemplate() {
 
 /* ---------- media ---------- */
 function mediaHTML(u, fit = 'cover') { if (!u) return null; return u.startsWith('data:video') ? `<video src="${u}" controls playsinline style="object-fit:${fit}"></video>` : `<img src="${u}" alt="">`; }
+/* ⛔ punishment types: {id, name, owner: Mom | Dad, video} */
+function renderPunTypes() {
+  media.punish = media.punish || []; const el = $('#pun-list'); if (!el) return;
+  $('#pun-n').textContent = media.punish.length ? `${media.punish.filter(p => p.owner === 'Mom').length} Mom · ${media.punish.filter(p => p.owner !== 'Mom').length} Dad` : 'None yet';
+  el.innerHTML = media.punish.map((p, i) => `<div class="pun-row"><div class="prev" style="aspect-ratio:16/9;width:180px">${mediaHTML(p.video) || 'No video'}</div>
+    <div style="flex:1;display:flex;flex-direction:column;gap:6px"><input data-pun-name="${i}" value="${esc(p.name)}" placeholder="e.g. Argued with Mom">
+      <div style="display:flex;gap:6px;align-items:center"><select data-pun-owner="${i}"><option ${p.owner === 'Mom' ? 'selected' : ''}>Mom</option><option ${p.owner !== 'Mom' ? 'selected' : ''}>Dad</option></select>
+      <button class="btn" data-pun-vid="${i}">Choose video</button><button class="btn danger" data-pun-del="${i}">Remove</button></div></div></div>`).join('') || '<div class="note">No punishments yet.</div>';
+  el.querySelectorAll('video').forEach(v => { v.controls = false; v.muted = true; v.loop = true; v.play().catch(() => {}); });
+}
 function renderMedia() {
-  MEDIA_KEYS.forEach(k => { $('#pv-' + k).innerHTML = mediaHTML(media[k]) || 'Placeholder shown in the app';
+  media.borderFor = { alert: true, yeti: true, cheat: true, goodnight: true, goodmorning: true, msg: true, ...(media.borderFor || {}) };
+  if ($('#bfor')) $('#bfor').innerHTML = BORDER_FOR.map(([k, l]) => `<label style="display:inline-flex;gap:4px;margin:2px 10px 2px 0;align-items:center"><input type="checkbox" data-bfor="${k}" ${media.borderFor[k] ? 'checked' : ''}>${l}</label>`).join('');
+  renderPunTypes();
+  MEDIA_KEYS.forEach(k => { $('#pv-' + k).innerHTML = mediaHTML(media[k]) || (k === 'border' ? 'No border' : /_vibe|_pun_|lock_/.test(k) ? 'Placeholder shown in the remote' : 'Placeholder shown in the app');
     const v = $('#pv-' + k + ' video'); if (v && k !== 'done') { v.controls = false; v.muted = true; v.loop = true; v.autoplay = true; v.play().catch(() => {}); } });
   media.avatars = media.avatars || {}; media.anims = media.anims || {};
   const an = Object.entries(media.anims).sort((a, b) => a[0].localeCompare(b[0]));
@@ -479,16 +530,19 @@ function renderMedia() {
       <input data-lvname="${n}" value="${esc(media.levelNames[i])}"></div>`;
   }).join('');
 }
+async function alphaCheck(url) {   // is the centre of the border transparent?
+  try { const img = await loadImg(url), c = document.createElement('canvas'); c.width = 9; c.height = 16; const x = c.getContext('2d'); x.drawImage(img, 0, 0, 9, 16); return x.getImageData(4, 8, 1, 1).data[3] < 40; } catch { return null; } }
 async function pickMedia(k) {
-  const [f] = await pickFile(['done', 'alert', 'yeti', 'cheat', 'goodnight', 'goodmorning'].includes(k) ? 'video/mp4,video/*' : 'image/gif,image/webp,image/png,video/mp4,video/*'); if (!f) return;
+  const [f] = await pickFile(k === 'border' ? 'image/png,image/webp,image/gif' : ['done', 'alert', 'yeti', 'cheat', 'goodnight', 'goodmorning'].includes(k) ? 'video/mp4,video/*' : 'image/gif,image/webp,image/png,video/mp4,video/*'); if (!f) return;
   const url = await fileToDataURL(f);
   let info = `${f.name} · ${fmtMB(f.size)}`, w = 0, h = 0;
   if (f.type.startsWith('video')) {
     const meta = await new Promise(r => { const v = document.createElement('video'); v.preload = 'metadata'; v.onloadedmetadata = () => r({ w: v.videoWidth, h: v.videoHeight, d: v.duration }); v.onerror = () => r(null); v.src = url; });
     if (meta) { w = meta.w; h = meta.h; info += ` · ${w}×${h} · ${meta.d.toFixed(1)} s`; }
   } else { const img = await loadImg(url); w = img.naturalWidth; h = img.naturalHeight; info += ` · ${w}×${h}`; }
-  if (w && Math.abs(w / h - (['alert', 'yeti', 'cheat', 'goodnight', 'goodmorning'].includes(k) ? 9 / 16 : 16 / 9)) > .05) info += ` · ⚠ not ${['alert', 'yeti', 'cheat', 'goodnight', 'goodmorning'].includes(k) ? '9:16' : '16:9'}, the edges will be cropped`;
+  if (w && Math.abs(w / h - (['alert', 'yeti', 'cheat', 'goodnight', 'goodmorning', 'border'].includes(k) ? 9 / 16 : 16 / 9)) > .05) info += ` · ⚠ not ${['alert', 'yeti', 'cheat', 'goodnight', 'goodmorning', 'border'].includes(k) ? '9:16' : '16:9'}, the edges will be cropped`;
   if (f.size > 6 * 1048576) info += ' · ⚠ large file: his phone downloads it once, but smaller is better';
+  if (k === 'border' && /png|webp|gif/.test(f.type)) { const a = await alphaCheck(url); if (a === false) info += ' · ⚠ the middle is not see-through: it would cover the video'; }
   media[k] = url; await saveMedia(); renderMedia(); $('#info-' + k).textContent = info; toast('Saved');
 }
 
@@ -547,6 +601,8 @@ async function mergeIntoStudio(d, onSite = null) {
   await putWords(changed); await kvSet('verbImgs', VIMG); await kvSet('verbsOn', VON);
   if (d.media) {
     MEDIA_KEYS.forEach(k => { if (d.media[k]) media[k] = d.media[k]; });
+    if (d.media.borderFor) media.borderFor = { ...d.media.borderFor };
+    if (Array.isArray(d.media.punish) && d.media.punish.length) media.punish = d.media.punish;
     Object.assign(media.levels, d.media.levels || {}); media.avatars = { ...(media.avatars || {}), ...(d.media.avatars || {}) }; media.anims = { ...(media.anims || {}), ...(d.media.anims || {}) };
     if (Array.isArray(d.media.levelNames) && d.media.levelNames.length === LEVELS) media.levelNames = d.media.levelNames;
     if (d.media.wordsPerLevel) media.wordsPerLevel = d.media.wordsPerLevel;
@@ -588,9 +644,12 @@ async function buildSite() {
   for (const w of out.words) if (w.type === 'verb' && VIMG[w.en]) { const f = await fileFor(VIMG[w.en], 'verbs', String(w.seq).padStart(3, '0') + '-' + slugify(w.en)); files.set(f.path, f.b64); w.image = f.path; }
   out.media.anims = {};
   for (const [n, u] of Object.entries(media.anims || {})) if (u) { const f = await fileFor(u, 'anims', slugify(n)); if (f) { files.set(f.path, f.b64); out.media.anims[n] = f.path; } }
+  out.media.punish = [];
+  for (const p of media.punish || []) if (p.name) { const f = p.video ? await fileFor(p.video, 'punish', slugify(p.name) || p.id) : null; if (f) files.set(f.path, f.b64); out.media.punish.push({ id: p.id, name: p.name, owner: p.owner === 'Mom' ? 'Mom' : 'Dad', video: f ? f.path : '' }); }
   out.media.avatars = {};
   for (const [n, u] of Object.entries(media.avatars || {})) if (u) { const f = await fileFor(u, 'avatars', 'avatar-' + String(n).padStart(2, '0')); if (f) { files.set(f.path, f.b64); out.media.avatars[n] = f.path; } }
   out.media.levelNames = media.levelNames;
+  if (media.border) out.media.borderFor = { alert: true, yeti: true, cheat: true, goodnight: true, goodmorning: true, msg: true, ...(media.borderFor || {}) };
   return { files, manifest: out, skipped: words.length - ready.length };
 }
 async function gh(path, opt = {}) {
@@ -718,6 +777,8 @@ async function loadFromSite(asked = false) {
       for (const p of man.words) { data.words.push({ ...p, image: p.image ? await get(p.image) : null }); toast(`Loading from the site… ${++n}/${all}`, 120000); }
       const m = man.media || {};
       for (const k of MEDIA_KEYS) if (m[k]) data.media[k] = await get(m[k]);
+      if (m.borderFor) data.media.borderFor = m.borderFor;
+      data.media.punish = []; for (const p of m.punish || []) data.media.punish.push({ ...p, video: p.video ? await get(p.video) : null });
       for (const [lv, p] of Object.entries(m.levels || {})) data.media.levels[lv] = await get(p);
       data.media.avatars = {}; for (const [n, p] of Object.entries(m.avatars || {})) data.media.avatars[n] = await get(p);
       data.media.anims = {}; for (const [n, p] of Object.entries(m.anims || {})) data.media.anims[n] = await get(p);
@@ -767,6 +828,9 @@ document.addEventListener('click', async e => {
   if (a === 'excel') importExcel();
   if (a === 'images') addImages(await pickFile('image/*', true));
   if (a === 'template') downloadTemplate();
+  if (a === 'pun-add') { media.punish = [...(media.punish || []), { id: 'pt-' + Date.now().toString(36), name: '', owner: 'Mom', video: null }]; await saveMedia(); return renderPunTypes(); }
+  const pv = t.closest('[data-pun-vid]'); if (pv) { const [f] = await pickFile('video/mp4,video/*,image/gif'); if (!f) return; if (f.size > 8 * 1048576) toast('Large video: smaller is better (under 4 MB).', 5000); media.punish[+pv.dataset.punVid].video = await fileToDataURL(f); await saveMedia(); return renderPunTypes(); }
+  const pd = t.closest('[data-pun-del]'); if (pd) { const p = media.punish[+pd.dataset.punDel]; if (!confirm(`Remove "${p.name || 'this punishment'}" from the list of types? Punishments already given keep their history.`)) return; media.punish.splice(+pd.dataset.punDel, 1); await saveMedia(); return renderPunTypes(); }
   if (a === 'anims') addAnims(await pickFile('image/gif,image/webp,image/png,image/jpeg,video/mp4,video/webm', true));
   if (a === 'autofill') autoFillAll();
   if (a === 'export') exportDialog();
@@ -775,6 +839,9 @@ document.addEventListener('click', async e => {
   if (a === 'publish') publishDialog();
 });
 document.addEventListener('change', async e => {
+  if (e.target.dataset?.punName !== undefined) { media.punish[+e.target.dataset.punName].name = e.target.value.trim(); await saveMedia(); return renderPunTypes(); }
+  if (e.target.dataset?.punOwner !== undefined) { media.punish[+e.target.dataset.punOwner].owner = e.target.value; await saveMedia(); return renderPunTypes(); }
+  if (e.target.dataset?.bfor) { media.borderFor = { ...(media.borderFor || {}), [e.target.dataset.bfor]: e.target.checked }; await saveMedia(); toast('Saved'); return; }
   if (e.target.id === 'verbs-on') { VON = e.target.checked; await kvSet('verbsOn', VON); return; }
   const ann = e.target.dataset?.anname; if (ann !== undefined) { const nn = e.target.value.trim(); if (nn && nn !== ann && !media.anims[nn]) { media.anims[nn] = media.anims[ann]; delete media.anims[ann]; await saveMedia(); toast('Renamed. If a reward already used the old name, pick it again in Dad\'s desk.', 5000); } renderMedia(); return; }
   const n = e.target.dataset?.lvname; if (n) { media.levelNames[n - 1] = e.target.value.trim() || DEFAULT_LEVEL_NAMES[n - 1]; await saveMedia(); }
