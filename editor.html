@@ -198,23 +198,23 @@ td.num{color:var(--faint);width:44px;font-variant-numeric:tabular-nums}
       <div class="mcard"><h3>👨 Dad vibe screen</h3><p>The video at the top of Dad's remote. 16:9, MP4, about 10 s, silent loop.</p>
         <div class="prev" style="aspect-ratio:16/9" id="pv-dad_vibe">Placeholder shown in the remote</div>
         <button class="btn" data-pick="dad_vibe">Choose file</button> <button class="btn danger" data-clear="dad_vibe">Remove</button><div id="info-dad_vibe" class="warn" style="margin-top:8px"></div></div>
-      <div class="mcard"><h3>⛔👩 Mom's punishment: locked</h3><p>Shown in both remotes while Mom's punishment runs (and on his phone if no punishment video). 16:9, MP4, about 10 s, silent loop.</p>
-        <div class="prev" style="aspect-ratio:16/9" id="pv-mom_pun_on">Placeholder shown in the remote</div>
+      <div class="mcard"><h3>⛔👩 Mom's punishment: locked</h3><p>Shown in both remotes while Mom's punishment runs (and on his phone if no punishment video). 16:9 or 9:16 (portrait), MP4, about 10 s, silent loop.</p>
+        <div class="prev" style="aspect-ratio:16/9;background:#000" id="pv-mom_pun_on">Placeholder shown in the remote</div>
         <button class="btn" data-pick="mom_pun_on">Choose file</button> <button class="btn danger" data-clear="mom_pun_on">Remove</button><div id="info-mom_pun_on" class="warn" style="margin-top:8px"></div></div>
-      <div class="mcard"><h3>🔓👩 Mom's punishment: unlocked</h3><p>After Mom's punishment ends (remotes, and the pop-up on his phone). 16:9, MP4, about 10 s, silent loop.</p>
-        <div class="prev" style="aspect-ratio:16/9" id="pv-mom_pun_off">Placeholder shown in the remote</div>
+      <div class="mcard"><h3>🔓👩 Mom's punishment: unlocked</h3><p>After Mom's punishment ends (remotes, and the pop-up on his phone). 16:9 or 9:16 (portrait), MP4, about 10 s, silent loop.</p>
+        <div class="prev" style="aspect-ratio:16/9;background:#000" id="pv-mom_pun_off">Placeholder shown in the remote</div>
         <button class="btn" data-pick="mom_pun_off">Choose file</button> <button class="btn danger" data-clear="mom_pun_off">Remove</button><div id="info-mom_pun_off" class="warn" style="margin-top:8px"></div></div>
-      <div class="mcard"><h3>⛔👨 Dad's punishment: locked</h3><p>While Dad's punishment runs. 16:9, MP4, about 10 s, silent loop.</p>
-        <div class="prev" style="aspect-ratio:16/9" id="pv-dad_pun_on">Placeholder shown in the remote</div>
+      <div class="mcard"><h3>⛔👨 Dad's punishment: locked</h3><p>While Dad's punishment runs. 16:9 or 9:16 (portrait), MP4, about 10 s, silent loop.</p>
+        <div class="prev" style="aspect-ratio:16/9;background:#000" id="pv-dad_pun_on">Placeholder shown in the remote</div>
         <button class="btn" data-pick="dad_pun_on">Choose file</button> <button class="btn danger" data-clear="dad_pun_on">Remove</button><div id="info-dad_pun_on" class="warn" style="margin-top:8px"></div></div>
-      <div class="mcard"><h3>🔓👨 Dad's punishment: unlocked</h3><p>After Dad's punishment ends. 16:9, MP4, about 10 s, silent loop.</p>
-        <div class="prev" style="aspect-ratio:16/9" id="pv-dad_pun_off">Placeholder shown in the remote</div>
+      <div class="mcard"><h3>🔓👨 Dad's punishment: unlocked</h3><p>After Dad's punishment ends. 16:9 or 9:16 (portrait), MP4, about 10 s, silent loop.</p>
+        <div class="prev" style="aspect-ratio:16/9;background:#000" id="pv-dad_pun_off">Placeholder shown in the remote</div>
         <button class="btn" data-pick="dad_pun_off">Choose file</button> <button class="btn danger" data-clear="dad_pun_off">Remove</button><div id="info-dad_pun_off" class="warn" style="margin-top:8px"></div></div>
-      <div class="mcard"><h3>🔒 LOCK ON</h3><p>His phone is locked (no punishment). 16:9, MP4, about 10 s, silent loop.</p>
-        <div class="prev" style="aspect-ratio:16/9" id="pv-lock_on">Placeholder shown in the remote</div>
+      <div class="mcard"><h3>🔒 LOCK ON</h3><p>His phone is locked (no punishment). 16:9 or 9:16 (portrait), MP4, about 10 s, silent loop.</p>
+        <div class="prev" style="aspect-ratio:16/9;background:#000" id="pv-lock_on">Placeholder shown in the remote</div>
         <button class="btn" data-pick="lock_on">Choose file</button> <button class="btn danger" data-clear="lock_on">Remove</button><div id="info-lock_on" class="warn" style="margin-top:8px"></div></div>
-      <div class="mcard"><h3>🔓 LOCK OFF</h3><p>His phone is free. 16:9, MP4, about 10 s, silent loop.</p>
-        <div class="prev" style="aspect-ratio:16/9" id="pv-lock_off">Placeholder shown in the remote</div>
+      <div class="mcard"><h3>🔓 LOCK OFF</h3><p>His phone is free. 16:9 or 9:16 (portrait), MP4, about 10 s, silent loop.</p>
+        <div class="prev" style="aspect-ratio:16/9;background:#000" id="pv-lock_off">Placeholder shown in the remote</div>
         <button class="btn" data-pick="lock_off">Choose file</button> <button class="btn danger" data-clear="lock_off">Remove</button><div id="info-lock_off" class="warn" style="margin-top:8px"></div></div>
     </div>
     <div class="h2">⛔ Punishments</div>
@@ -514,7 +514,7 @@ function renderMedia() {
   media.borderFor = { alert: true, yeti: true, cheat: true, goodnight: true, goodmorning: true, msg: true, ...(media.borderFor || {}) };
   if ($('#bfor')) $('#bfor').innerHTML = BORDER_FOR.map(([k, l]) => `<label style="display:inline-flex;gap:4px;margin:2px 10px 2px 0;align-items:center"><input type="checkbox" data-bfor="${k}" ${media.borderFor[k] ? 'checked' : ''}>${l}</label>`).join('');
   renderPunTypes();
-  MEDIA_KEYS.forEach(k => { $('#pv-' + k).innerHTML = mediaHTML(media[k]) || (k === 'border' ? 'No border' : /_vibe|_pun_|lock_/.test(k) ? 'Placeholder shown in the remote' : 'Placeholder shown in the app');
+  MEDIA_KEYS.forEach(k => { $('#pv-' + k).innerHTML = mediaHTML(media[k], /_pun_|lock_/.test(k) ? 'contain' : 'cover') || (k === 'border' ? 'No border' : /_vibe|_pun_|lock_/.test(k) ? 'Placeholder shown in the remote' : 'Placeholder shown in the app');
     const v = $('#pv-' + k + ' video'); if (v && k !== 'done') { v.controls = false; v.muted = true; v.loop = true; v.autoplay = true; v.play().catch(() => {}); } });
   media.avatars = media.avatars || {}; media.anims = media.anims || {};
   const an = Object.entries(media.anims).sort((a, b) => a[0].localeCompare(b[0]));
@@ -540,7 +540,7 @@ async function pickMedia(k) {
     const meta = await new Promise(r => { const v = document.createElement('video'); v.preload = 'metadata'; v.onloadedmetadata = () => r({ w: v.videoWidth, h: v.videoHeight, d: v.duration }); v.onerror = () => r(null); v.src = url; });
     if (meta) { w = meta.w; h = meta.h; info += ` · ${w}×${h} · ${meta.d.toFixed(1)} s`; }
   } else { const img = await loadImg(url); w = img.naturalWidth; h = img.naturalHeight; info += ` · ${w}×${h}`; }
-  if (w && Math.abs(w / h - (['alert', 'yeti', 'cheat', 'goodnight', 'goodmorning', 'border'].includes(k) ? 9 / 16 : 16 / 9)) > .05) info += ` · ⚠ not ${['alert', 'yeti', 'cheat', 'goodnight', 'goodmorning', 'border'].includes(k) ? '9:16' : '16:9'}, the edges will be cropped`;
+  if (w && !/_pun_|lock_/.test(k) && Math.abs(w / h - (['alert', 'yeti', 'cheat', 'goodnight', 'goodmorning', 'border'].includes(k) ? 9 / 16 : 16 / 9)) > .05) info += ` · ⚠ not ${['alert', 'yeti', 'cheat', 'goodnight', 'goodmorning', 'border'].includes(k) ? '9:16' : '16:9'}, the edges will be cropped`;
   if (f.size > 6 * 1048576) info += ' · ⚠ large file: his phone downloads it once, but smaller is better';
   if (k === 'border' && /png|webp|gif/.test(f.type)) { const a = await alphaCheck(url); if (a === false) info += ' · ⚠ the middle is not see-through: it would cover the video'; }
   media[k] = url; await saveMedia(); renderMedia(); $('#info-' + k).textContent = info; toast('Saved');
