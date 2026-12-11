@@ -416,6 +416,8 @@ div#snow{position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.5;
 .askdlg .chip{padding:10px 16px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--text);font-size:16px}.askdlg .chip.on{background:var(--gold2);color:#1a1300;border-color:transparent;font-weight:700}
 .msg-pop{text-align:center;max-width:400px}.msg-anim{width:min(250px,60vw);aspect-ratio:9/16;margin:0 auto 12px;border-radius:18px;overflow:hidden;background:#000;display:flex;align-items:center;justify-content:center}
 .msg-anim video,.msg-anim img{width:100%;height:100%;object-fit:contain}.msg-ico{font-size:96px}.msg-text{font-size:18px;margin:6px 0 0;white-space:pre-wrap}
+/* 🖼️ screen border */
+.scr-border{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none;z-index:2}.msg-anim{position:relative}.al-acts{z-index:3}
 
 </style>
 </head>
@@ -503,7 +505,7 @@ const CFG_DEFAULT = {
   alert: { on: false, every: 7, delay: 0 },
   // 📱 phone control (Shredder Guard as Device Owner): mode off / study (apps that follow the rules pause until English is done) / lock;
   // night lock; free time until a moment; per app: always / rules / off; protections
-  notify: { on: false, topic: '', server: 'https://ntfy.sh', ev: { done: true, missed: true, quit: true, chore: true, speak: true, ask: true, request: true, cheat: true, guard: true } },   // 🔔 alerts on Mom's / Dad's phones (ntfy app)
+  notify: { on: false, topic: '', server: 'https://ntfy.sh', ev: { done: true, missed: true, quit: true, chore: true, speak: true, ask: true, punish: true, request: true, cheat: true, guard: true } },   // 🔔 alerts on Mom's / Dad's phones (ntfy app)
   ask: { on: true, mins: [15, 30, 60], cool: 15, wait: 180, price: 0 },   // ⏰ he asks Mom / Dad for phone time: one at a time; after a No he waits `cool` min; no answer in `wait` min = expired
   askOk: {},              // ask id -> {ok, min, coins, by, at}
   msgs: [],               // 💬 messages to him (pop up on his phone, with a GIF/MP4 from the Studio animation set): last 20
@@ -666,7 +668,7 @@ function treasury(requests = [], opt = {}) {
   for (const f of CFG.fines || []) if (!CFG.penNo?.[f.id]) { const p = (CFG.penalties || []).find(x => x.id === f.pid); hist.push({ kind: 'penalty', amount: -Math.abs(f.amount), title: `⚠️ ${p?.title || 'Fine'}`, label: f.note || '', at: f.at, key: f.id, pid: f.pid }); }
   for (const [id, d] of Object.entries(CFG.speakOk || {})) if (d.ok && d.coins > 0) hist.push({ kind: 'speak', amount: Math.round(d.coins), title: '🎤 Speaking challenge', label: d.by ? `OK from ${d.by}` : '', at: d.at || 0, id });
   for (const [id, d] of Object.entries(CFG.askOk || {})) if (d.ok && d.coins > 0) hist.push({ kind: 'ask', amount: -Math.round(d.coins), title: `⏰ ${d.min} min phone time`, label: d.by ? `from ${d.by}` : '', at: d.at || 0, id });
-  for (const b of CFG.bank || []) hist.push({ kind: 'bank', amount: b.amount, title: b.amount >= 0 ? 'From Dad' : 'Taken by Dad', label: b.note || '', at: b.at });
+  for (const b of CFG.bank || []) hist.push({ kind: 'bank', amount: b.amount, title: b.amount >= 0 ? `${b.reward ? '🏆 ' : ''}From ${b.by || 'Dad'}` : `Taken by ${b.by || 'Dad'}`, label: b.note || '', at: b.at });
   const pending = [];
   for (const q of requests) {
     if (q.ask) continue;                           // ⏰ asking for phone time (coins it cost: from CFG.askOk below)
@@ -1032,11 +1034,92 @@ function askState(requests = [], now = Date.now()) {
   return { last, d, pending, coolUntil: cool > now ? cool : 0 };
 }
 const parentNames = () => [...new Set(['Mom', 'Dad', ...(CFG.keys || []).map(k => k.name).filter(Boolean)])];
+const fmtDur = m => { m = Math.max(0, Math.round(m)); const h = Math.floor(m / 60), r = m % 60; return h ? `${h} h${r ? ` ${r} min` : ''}` : `${r} min`; };
+const hhmm = t => new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+const untilFromTime = s => { const [h, m] = String(s).split(':').map(Number); const d = new Date(); d.setHours(h || 0, m || 0, 0, 0); if (d.getTime() <= Date.now() + 30000) d.setDate(d.getDate() + 1); return d.getTime(); };   // "21:30" → the next 21:30
+/* ---------- ⛔ punishments ----------
+   Types come from Studio (words.json media.punish: {id, name, owner: Mom|Dad, min, video}). Each one a parent gives is kept for ever:
+   CFG.puns = [{id, type, name, owner, min, at, st: wait|run|done|cancel, end, endBy, why, term}] (old finished ones move to log/punish-archive.json).
+   CFG.punRun = {owner, ids, from}: the punishments running now, one after another. Only one parent's punishment runs at a time.
+   The minutes pause during sleep time. Only the parent who gave it can activate, cancel or end it (Dad's desk can override, with a reason). */
+function awakeMs(a, b, night = ctlCfg().night) {           // ms between a and b that are NOT in sleep time
+  if (b <= a) return 0; if (!night?.on) return b - a;
+  const f = hm(night.from), t = hm(night.to); let ms = 0;
+  for (let x = a; x < b;) { const d = new Date(x), m = d.getHours() * 60 + d.getMinutes(), asleep = f <= t ? m >= f && m < t : m >= f || m < t;
+    const next = Math.min(b, x - (d.getSeconds() * 1000 + d.getMilliseconds()) + 60000); if (!asleep) ms += next - x; x = next; }
+  return ms;
+}
+function punNow(now = Date.now(), C = CFG) {                // {owner, cur, left, total, done: [ids finished so far]} or null
+  const r = C.punRun; if (!r || !r.ids?.length) return null;
+  const items = r.ids.map(id => (C.puns || []).find(p => p.id === id)).filter(Boolean), total = items.reduce((a, p) => a + p.min * 60000, 0);
+  const night = { ...CFG_DEFAULT.control.night, ...(C.control?.night || {}) }, el = awakeMs(r.from, now, night);
+  if (el >= total) return null;
+  let acc = 0, cur = null; const done = [];
+  for (const p of items) { if (el < acc + p.min * 60000) { cur = p; break; } acc += p.min * 60000; done.push(p.id); }
+  return { owner: r.owner, cur, left: total - el, curLeft: acc + cur.min * 60000 - el, total, done, items };
+}
+function punState(p, now = Date.now(), C = CFG) {          // active | queued | wait | done | cancel
+  if (p.st !== 'run') return p.st; const n = punNow(now, C); if (!n) return 'done';
+  return n.cur.id === p.id ? 'active' : n.done.includes(p.id) ? 'done' : 'queued';
+}
+function punTidy(C, now = Date.now()) {                     // a finished run: its punishments become "done"
+  const r = C.punRun; if (!r || punNow(now, C)) return;
+  const night = { ...CFG_DEFAULT.control.night, ...(C.control?.night || {}) };
+  let acc = 0; for (const id of r.ids) { const p = (C.puns || []).find(x => x.id === id); if (!p) continue; acc += p.min * 60000;
+    let end = r.from; while (awakeMs(r.from, end, night) < acc && end < now) end += 60000; p.st = 'done'; p.end = Math.min(end, now); }
+  C.punRun = null;
+}
+function punAct(C, a) {     // a: {act: add | activate | cancel | terminate, by, ids, type, name, min, override, why}; throws a message when not allowed
+  const now = Date.now(); C.puns = C.puns || []; punTidy(C, now);
+  const mine = p => p.owner === a.by || a.override, find = id => C.puns.find(p => p.id === id);
+  if (a.act === 'add') { const p = { id: 'p-' + uid().slice(0, 8), type: a.type, name: a.name, owner: a.by, min: Math.max(1, Math.round(a.min)), at: now, st: 'wait' }; C.puns.push(p); return [p]; }
+  const sel = (a.ids || []).map(find).filter(Boolean);
+  if (!sel.length) throw new Error('Choose a punishment first.');
+  if (sel.some(p => !mine(p))) throw new Error(`Only ${sel.find(p => !mine(p)).owner} can change ${sel.find(p => !mine(p)).owner === 'Mom' ? 'her' : 'his'} punishment.`);
+  if (a.act === 'cancel') { const w = sel.filter(p => p.st === 'wait'); if (!w.length) throw new Error('Only waiting punishments can be cancelled. Use Terminate for a running one.'); w.forEach(p => { p.st = 'cancel'; p.end = now; p.endBy = a.by + (a.override ? ' (desk override)' : ''); if (a.why) p.why = a.why; }); return w; }
+  if (a.act === 'activate') {
+    const w = sel.filter(p => p.st === 'wait'); if (!w.length) throw new Error('These punishments are not waiting any more.');
+    const n = punNow(now, C); if (n) throw new Error(`${n.owner}'s punishment is running (${fmtDur(n.left / 60000)} left). You can activate yours after it ends.`);
+    w.forEach(p => { p.st = 'run'; p.act = now; }); C.punRun = { owner: a.by, ids: w.map(p => p.id), from: now }; return w;
+  }
+  if (a.act === 'terminate') {
+    const n = punNow(now, C); const r = sel.filter(p => p.st === 'run' && (!n || !n.done.includes(p.id))); if (!r.length) throw new Error('None of these is running.');
+    if (!n) return [];
+    const stopAll = r.some(p => p.id === n.cur.id);
+    for (const id of C.punRun.ids) { const p = find(id); if (!p) continue;
+      if (n.done.includes(id)) { p.st = 'done'; p.end = p.end || now; }
+      else if (stopAll || r.includes(p)) { p.st = 'cancel'; p.term = true; p.end = now; p.endBy = a.by + (a.override ? ' (desk override)' : ''); if (a.why) p.why = a.why; } }
+    if (stopAll) C.punRun = null; else C.punRun.ids = C.punRun.ids.filter(id => find(id).st === 'run');
+    return r;
+  }
+  throw new Error('Unknown action');
+}
+/* 🔒 one place for every phone action (Dad's desk and the remotes); C = the rules being changed (the same object as CFG)
+   a: {act: lock | unlock | lockFor | lockUntil | freeFor | study | off, min, until, by, tell, text, anim, url} */
+function phoneAct(C, a) {
+  const now = Date.now(), c = { ...ctlCfg(), ...(C.control || {}) };
+  let m = null;
+  if (a.act === 'lock') { Object.assign(c, { mode: 'lock', by: a.by, lockUntil: 0, freeUntil: 0 }); m = { kind: 'lock', title: `🔒 ${a.by} locked your phone` }; }
+  else if (a.act === 'lockFor' || a.act === 'lockUntil') {
+    const until = a.act === 'lockFor' ? now + Math.max(1, a.min) * 60000 : a.until;
+    Object.assign(c, { lockUntil: until, lockBy: a.by, freeUntil: 0 }); if (c.mode === 'lock') c.mode = c.normal && c.normal !== 'lock' ? c.normal : 'off';
+    m = { kind: 'lock', until, title: `🔒 ${a.by} locked your phone until ${hhmm(until)}${a.act === 'lockFor' ? ` (${fmtDur(a.min)})` : ''}` };
+  } else if (a.act === 'unlock') {
+    Object.assign(c, { mode: c.mode === 'lock' ? (c.normal && c.normal !== 'lock' ? c.normal : 'off') : c.mode, lockUntil: 0 });
+    m = { kind: 'unlock', title: `🔓 ${a.by} unlocked your phone` };
+  } else if (a.act === 'freeFor') { c.freeUntil = Math.max(now, c.freeUntil || 0) + Math.max(1, a.min) * 60000; m = { kind: 'gift', min: a.min, title: `🎁 ${a.by} gave you ${fmtDur(a.min)}` }; }
+  else if (a.act === 'study' || a.act === 'off') {
+    Object.assign(c, { mode: a.act, normal: a.act, by: a.by, lockUntil: 0 });
+    m = a.act === 'study' ? { kind: 'msg', title: `📘 ${a.by}: English first, then your phone` } : { kind: 'unlock', title: `🔓 ${a.by}: your phone is free` };
+  }
+  C.control = c;
+  if (m && (a.tell || a.text || a.anim)) sendMsg(C, { ...m, by: a.by, text: a.text, anim: a.anim || '', url: a.url || '' });
+}
 function sendMsg(C, m) {   // m: {kind: gift | no | lock | msg, by, text, anim, url, min, coins}
   const title = m.kind === 'gift' ? `🎁 ${m.by} gave you ${m.min} min${m.coins ? ` for ${fullCoins(m.coins)} coins` : ''}` : m.kind === 'no' ? `❌ ${m.by} said no` : m.kind === 'lock' ? `🔒 ${m.by} locked your phone` : `💬 ${m.by}`;
-  C.msgs = [...(C.msgs || []), { id: 'm-' + uid().slice(0, 8), at: Date.now(), title, ...m, text: String(m.text || '').slice(0, 200) }].slice(-20);
+  C.msgs = [...(C.msgs || []), { id: 'm-' + uid().slice(0, 8), at: Date.now(), title, ...m, text: String(m.text || '').slice(0, 200) }].slice(-60);   // the remotes move older ones to log/messages-archive.json
 }
-const MSG_ANIM_RX = { gift: /gift|present|time|yes|bonus|reward|party|celebr|win/i, no: /\bno\b|nope|declin|sad|sorry|fail/i, lock: /lock|block|stop|yeti|ban|angry/i, msg: /hello|\bhi\b|love|heart|message|wave/i };
+const MSG_ANIM_RX = { unlock: /unlock|free|yes|happy|party/i, gift: /gift|present|time|yes|bonus|reward|party|celebr|win/i, no: /\bno\b|nope|declin|sad|sorry|fail/i, lock: /lock|block|stop|yeti|ban|angry/i, msg: /hello|\bhi\b|love|heart|message|wave/i };
 function msgAnimDefault(kind, anims) { let v = ''; try { v = localStorage.getItem('ws-anim-' + kind) || ''; } catch {} if (v === '-' ) return ''; if (v && anims?.[v]) return v; return Object.keys(anims || {}).find(n => MSG_ANIM_RX[kind]?.test(n)) || ''; }
 const msgAnimSelect = (kind, anims) => { const cur = msgAnimDefault(kind, anims), names = Object.keys(anims || {}).sort((a, b) => a.localeCompare(b));
   return names.length ? `<select class="msg-anim-pick" data-kind="${kind}"><option value="">🎞️ no animation</option>${names.map(n => `<option ${n === cur ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>` : ''; };
@@ -1054,9 +1137,11 @@ const ctlDefault = p => ['dialer', 'contacts', 'messaging', 'mms', 'camera', 'de
 const englishMinutes = (d = ymd()) => LOG.filter(x => x.day === d && x.ok && !x.quit && x.kind !== 'exam' && x.kind !== 'spot').reduce((a, x) => a + Math.min(x.kind === 'story' ? 8 : x.kind === 'speak' ? 3 : 60, Math.round((x.end - x.start) / 60000)), 0);
 function earnState(used) { const e = ctlCfg().earn, english = englishMinutes(), earned = Math.min(e.cap, Math.round(e.base + english * e.rate)); return { english, earned, used: used ?? null, left: used == null ? null : Math.max(0, earned - used) }; }
 function ctlWhy(now = clock(), used = null) {
-  const c = ctlCfg();
+  const c = ctlCfg(), pn = punNow();
+  if (pn) return `${pn.owner}'s punishment: ${pn.cur.name} · ${fmtDur(pn.left / 60000)} left`;   // ⛔ beats free time and every unlock
   if (Date.now() < (c.freeUntil || 0)) return null;
   if (c.mode === 'lock') return `${c.by || 'Dad'} locked the phone`;
+  if (Date.now() < (c.lockUntil || 0)) return `${c.lockBy || 'Dad'} locked the phone until ${hhmm(c.lockUntil)}`;
   if (c.night.on) { const m = nowMin(now), f = hm(c.night.from), t = hm(c.night.to); if (f <= t ? m >= f && m < t : m >= f || m < t) return 'Sleep time'; }
   if (c.mode === 'study' && !excused(ymd(now))) { const done = new Set(sessOn(ymd(now)).filter(x => x.slot >= 0).map(x => x.slot)); if (CFG.slots.some((s, i) => nowMin(now) >= hm(s.from) && !done.has(i))) return 'English first'; }
   if (c.earn.on && used != null && earnState(used).left <= 0) return 'No game time left';
@@ -1860,11 +1945,11 @@ const speakToday = () => { const d = Math.floor(new Date(ymd() + 'T12:00').getTi
    Words/media: content/words.json (published from Studio)
    Storage: IndexedDB · Rules (schedule, rewards): CFG
    ========================================================= */
-const APP_VERSION = '1.9';   // 0.1 app + Studio · 0.2 online link, signed rules, admin page · 0.3 avatar, real snow · 0.4 irregular verbs
+const APP_VERSION = '2.1';   // 0.1 app + Studio · 0.2 online link, signed rules, admin page · 0.3 avatar, real snow · 0.4 irregular verbs
 const DAY = 86400000;
 const REVIEW_DAYS = [2, 5, 12, 30, 60, 120];
 const ACTIVE_CAP = 12;                                   // items in rotation at a time
-const MEDIA_KEYS = ['home', 'done', 'ok', 'bad', 'alert'];        // home scene · session-finished video · correct / wrong reaction
+const MEDIA_KEYS = ['home', 'done', 'ok', 'bad', 'alert', 'border'];   // … · 🖼️ border: Dad's screen frame over the 9:16 clips        // home scene · session-finished video · correct / wrong reaction
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const clock = () => new Date();                          // the phone's own time
 
@@ -2204,12 +2289,19 @@ function alertDue(now = clock()) {
   const m = nowMin(now);
   return dayStatus(ymd(now), now).some((s, i) => s === 'open' && CFG.slots[i] && m >= hm(CFG.slots[i].from) + (a.delay || 0));
 }
+/* 🖼️ the screen border over a 9:16 clip (when Dad set one in Studio and ticked this clip) */
+let BORDER_FOR = null;
+async function borderHTML(key) {
+  if (!BORDER_FOR) BORDER_FOR = (await kvGet('borderFor')) || {};
+  if (BORDER_FOR[key] === false || !(await blobGet('media:border'))) return '';
+  return `<img class="scr-border" src="${await imgURL('media:border')}" alt="">`;
+}
 async function checkAlert(force) {
   if (sess || overlayOpen || alertOpen || document.hidden || guardActive() || !alertDue()) return;
   const a = alertCfgA(); if (!force && Date.now() - alertLast < a.every * 60000) return;
   alertLast = Date.now(); alertOpen = true;
   const b = await blobGet('media:alert'), u = b ? await imgURL('media:alert') : null;
-  const sc = openScrim(`<div class="alert-pop">${u ? `<video id="al-v" src="${u}" playsinline autoplay></video>` : `<div class="al-ph"><div class="al-ic">🚨</div><h2>English time!</h2><p>Your session is waiting. This is not a request.</p></div>`}
+  const sc = openScrim(`<div class="alert-pop">${u ? `<video id="al-v" src="${u}" playsinline autoplay></video>` : `<div class="al-ph"><div class="al-ic">🚨</div><h2>English time!</h2><p>Your session is waiting. This is not a request.</p></div>`}${await borderHTML('alert')}
     <div class="al-acts hidden" id="al-acts"><button class="primary gold" data-al="go">▶ Start my session now</button><button class="ghost" data-al="later">Again in ${a.every} min</button></div></div>`);
   const v = $('#al-v', sc), show = () => $('#al-acts', sc)?.classList.remove('hidden');   // the buttons come only after the video
   if (v) { v.onended = show; v.onerror = show; v.play().catch(() => { v.muted = true; v.play().catch(show); }); setTimeout(show, 30000); } else setTimeout(show, 5000);
@@ -2335,7 +2427,7 @@ let msgsNoticing = false;
 async function msgMedia(m) {
   if (m.anim && await blobGet('media:anim:' + m.anim)) return mediaOrPh('anim:' + m.anim, 'reward');
   if (m.url) return `<div class="media" style="width:100%;height:100%">${/\.(mp4|webm|mov)(\?|$)/i.test(m.url) ? `<video src="${esc(m.url)}" autoplay loop playsinline></video>` : `<img src="${esc(m.url)}" alt="">`}</div>`;
-  return `<div class="msg-ico">${m.kind === 'gift' ? '🎁' : m.kind === 'no' ? '❌' : m.kind === 'lock' ? '🔒' : '💬'}</div>`;
+  return `<div class="msg-ico">${m.kind === 'gift' ? '🎁' : m.kind === 'no' ? '❌' : m.kind === 'lock' ? '🔒' : m.kind === 'unlock' ? '🔓' : '💬'}</div>`;
 }
 async function noticeMsgs() {
   if (msgsNoticing || sess) return; msgsNoticing = true;
@@ -2349,7 +2441,7 @@ async function noticeMsgs() {
     if (fresh.some(m => m.kind === 'gift')) confetti(60);
     if (guard) return render();
     for (const m of fresh) await new Promise(async res => {
-      const sc = openScrim(`<div class="dlg msg-pop"><div class="msg-anim">${await msgMedia(m)}</div><h2>${esc(m.title)}</h2>${m.text ? `<p class="msg-text">${esc(m.text)}</p>` : ''}${m.kind === 'no' ? `<div class="hint">You can ask again in ${askCfg().cool} min.</div>` : ''}<button class="primary gold" data-m="ok" style="margin-top:12px">OK</button></div>`);
+      const sc = openScrim(`<div class="dlg msg-pop"><div class="msg-anim">${await msgMedia(m)}${await borderHTML('msg')}</div><h2>${esc(m.title)}</h2>${m.text ? `<p class="msg-text">${esc(m.text)}</p>` : ''}${m.kind === 'no' ? `<div class="hint">You can ask again in ${askCfg().cool} min.</div>` : ''}<button class="primary gold" data-m="ok" style="margin-top:12px">OK</button></div>`);
       sc.addEventListener('click', e => { if (e.target.closest('[data-m]')) { sc.close(); res(); } });
     });
     render();
@@ -2711,6 +2803,8 @@ async function syncFromSite(manual = false) {
     await pooled(todo, 6, async t => { if (t.imgChanged) { t.p = { ...t.p, imagePath: t.p.image, image: await fetchBlob(t.p.image) }; done++; tick(); } else t.p = { ...t.p, image: null }; });
     await pooled(jobs, 3, async ([k, path, put]) => { put(await fetchBlob(path)); done++; tick(); });
     mOut.levelNames = m.levelNames;
+    BORDER_FOR = m.borderFor || {}; await kvSet('borderFor', BORDER_FOR);
+    if (!m.border && src.media.border) { try { await tx('blobs', 'readwrite', st => { st.delete('media:border'); }); dropURL('media:border'); } catch {} delete src.media.border; }
     const added = await mergePool({ words: todo.map(t => t.p), media: mOut });
     // Dad's list is the truth: items he deleted in Studio leave this phone too
     const keep = new Set(man.words.map(p => p.id)), gone = words.filter(w => !keep.has(w.id));
@@ -3162,7 +3256,7 @@ async function pullRules() {
   await kvSet('rewSrc', src);
   if (changed && !sess) { render(); noticeDecisions(); checkBadges(); }
   if (!sess) setTimeout(noticeChores, 2200);
-  if (!sess) setTimeout(noticeMsgs, 1200);
+  if (!sess) setTimeout(() => noticeMsgs(), 1200);
   if (!sess) { setTimeout(checkTiers, 900); setTimeout(checkDeals, 1600); setTimeout(() => checkAlert(), 2600); }
   if (!sess) checkPenalties();
   if (!sess) noticeSpot();
