@@ -2,7 +2,7 @@
  "format": "wordshredder",
  "version": 2,
  "kind": "site",
- "updated": "2026-12-10T19:20:23.240Z",
+ "updated": "2026-12-11T20:36:42.185Z",
  "words": [
   {
    "id": "8233ef60-cc0a-4334-8db0-7fc366387485",
@@ -2221,6 +2221,8 @@
   "cheat": "content/media/cheat-4cd07eb588.mp4",
   "goodnight": "content/media/goodnight-a7b75cee38.mp4",
   "goodmorning": "content/media/goodmorning-b2e116f072.mp4",
+  "mom_vibe": "content/media/mom_vibe-5c575c4391.mp4",
+  "dad_vibe": "content/media/dad_vibe-f3504e8596.mp4",
   "levels": {
    "1": "content/levels/level-01-43eb3a1c6f.webp",
    "2": "content/levels/level-02-69045e8ca4.webp",
@@ -2247,6 +2249,32 @@
    "Spot Check Passed": "content/anims/spot-check-passed-a03b99a1a4.gif",
    "Verb practice": "content/anims/verb-practice-6cf825375b.gif"
   },
+  "punish": [
+   {
+    "id": "pt-mxjfjqc6",
+    "name": "He never listen!",
+    "owner": "Mom",
+    "video": ""
+   },
+   {
+    "id": "pt-mxjfxq42",
+    "name": "Brush your teeth!",
+    "owner": "Mom",
+    "video": ""
+   },
+   {
+    "id": "pt-mxjfy9ke",
+    "name": "Argue too much!",
+    "owner": "Mom",
+    "video": ""
+   },
+   {
+    "id": "pt-mxjg2hdc",
+    "name": "Doesn't do homework!",
+    "owner": "Mom",
+    "video": ""
+   }
+  ],
   "avatars": {},
   "levelNames": [
    "Rental Boots",
