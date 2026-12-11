@@ -414,6 +414,8 @@ div#snow{position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.5;
 .askdlg .chip{padding:10px 16px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--text);font-size:16px}.askdlg .chip.on{background:var(--gold2);color:#1a1300;border-color:transparent;font-weight:700}
 .msg-pop{text-align:center;max-width:400px}.msg-anim{width:min(250px,60vw);aspect-ratio:9/16;margin:0 auto 12px;border-radius:18px;overflow:hidden;background:#000;display:flex;align-items:center;justify-content:center}
 .msg-anim video,.msg-anim img{width:100%;height:100%;object-fit:contain}.msg-ico{font-size:96px}.msg-text{font-size:18px;margin:6px 0 0;white-space:pre-wrap}
+/* 🖼️ screen border */
+.scr-border{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none;z-index:2}.msg-anim{position:relative}.al-acts{z-index:3}
 
 /* admin page additions (on top of app.css) */
 body{user-select:text;-webkit-user-select:text}
@@ -573,6 +575,54 @@ body.parent #wrap{max-width:560px}
 .pask-text,.pask .msg-anim-pick,.pmsg textarea,.pmsg .msg-anim-pick{width:100%;margin-top:6px;box-sizing:border-box}.pmsg textarea{resize:vertical;font:inherit}
 .pmsg .pgrid{grid-template-columns:1fr 1fr}
 .pask select,.pask input,.pmsg select,.pmsg textarea{background:var(--surface2);color:var(--text);border:1.5px solid var(--line);border-radius:12px;padding:9px 10px;font-size:15px}
+/* 📱 phone card */
+.pgrid.g2{grid-template-columns:1fr 1fr}.pbtn.wide{width:100%;margin-top:8px}.pbtn.gold2{border-color:var(--gold);color:var(--gold2)}
+.psub{font-weight:800;font-size:13px;letter-spacing:.04em;color:var(--muted);margin:14px 0 6px;text-transform:uppercase}.psub small{text-transform:none;font-weight:500;letter-spacing:0}
+.ptimer{display:flex;gap:8px;align-items:center}.ptimer input[type=range]{flex:1;accent-color:var(--gold);height:32px}.ptimer input[type=time]{flex:1;min-width:0}.ptimer .pbtn{flex:1.4}
+.ptl{text-align:center;font-family:var(--serif);font-size:24px;margin:4px 0 6px}.pchips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.pchips .pc{flex:1;min-width:70px}
+.pwarn{color:var(--gold2);margin-top:6px}.ptell{display:flex;gap:8px;align-items:center;font-size:14px;margin:8px 0;color:var(--muted)}
+.pphone input[type=time],.psleep input[type=time]{background:var(--surface2);color:var(--text);border:1.5px solid var(--line);border-radius:12px;padding:9px 10px;font-size:16px}
+.prow{display:flex;align-items:center;gap:8px;justify-content:space-between;margin:8px 0}.prow span small{display:block;color:var(--muted);font-size:12px}.prow input[type=time]{flex:1;min-width:0}.prow input[type=checkbox]{width:22px;height:22px;accent-color:var(--gold)}
+/* 📊 usage */
+.ustats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}.ustats div{background:var(--surface2);border-radius:12px;padding:8px 4px;text-align:center}.ustats b{display:block;font-size:17px}.ustats span{font-size:11px;color:var(--muted)}
+.ubad{background:rgba(255,107,91,.14);color:#ff9a8a;border-radius:12px;padding:8px 10px;margin:6px 0;font-weight:700}.unow{background:rgba(111,211,255,.12);border-radius:12px;padding:8px 10px;margin:6px 0}
+.uhours{display:grid;grid-template-columns:repeat(24,1fr);gap:2px;height:70px;align-items:end;margin-top:10px}.uhours i{display:block;height:max(2px,var(--h));background:var(--gold);border-radius:3px 3px 0 0;opacity:.85}.uhours i.n{background:#7c8cff}
+.uhl{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin:2px 0 8px}
+.ucat{display:flex;height:12px;border-radius:6px;overflow:hidden;margin:8px 0 6px}.uleg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--muted);margin-bottom:8px}.uleg i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:4px}
+.papp{cursor:pointer}.papp.open{background:rgba(233,168,90,.08);border-radius:10px}.papp span small{display:block;font-size:11px;color:var(--muted)}.uacts{display:flex;gap:6px;margin:4px 0 8px}.uacts .pmini{flex:1}.uacts .pmini.on{border-color:var(--gold);color:var(--gold2)}
+/* 🎬 videos */
+.pvibe{margin:0 0 12px;border-radius:var(--r);overflow:hidden;border:1px solid var(--line)}.pv16{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#000;border-radius:14px}
+.pstatus-v{margin:6px 0 8px}.vph{display:flex;align-items:center;justify-content:center;font-size:44px;background:linear-gradient(135deg,#1c3449,#0f2030)}
+.pmsgs{cursor:pointer;border-top:1px solid var(--line);margin-top:10px;padding-top:6px}.pmsgs b{display:block;color:var(--gold2);font-size:14px;margin-top:4px}
+/* ⛔ punishments */
+.prun{background:rgba(255,107,91,.14);border:1px solid rgba(255,107,91,.4);border-radius:12px;padding:10px;margin-bottom:8px}.prun.mine{border-color:var(--gold)}.prun small{display:block;color:var(--muted);margin-top:2px}
+.ptypes{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ptype{background:var(--surface2);border:1.5px solid var(--line);border-radius:14px;padding:6px;color:var(--text);text-align:center}
+.ptype video,.ptype i{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;background:#000;font-style:normal;font-size:34px;line-height:2.6}.ptype b{display:block;margin-top:6px;font-size:14px}
+.pmodal{position:fixed;inset:0;background:rgba(3,8,14,.78);z-index:300;display:flex;align-items:center;justify-content:center;padding:16px}
+.pmodal-box{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:16px;width:100%;max-width:420px;max-height:90vh;overflow:auto}.pmodal-box h2{font-family:var(--serif);margin:4px 0 8px}.pmodal-box .pv16{margin:8px 0}
+.pwin{padding-bottom:30px}.pwin-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}.pwin-top b{font-size:18px}
+.ptabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}.ptabs .pc{flex:1;min-width:60px}.pgrid.g3{grid-template-columns:1fr 1fr 1fr}
+.prow2{display:flex;align-items:center;gap:8px;margin:6px 0;cursor:pointer}.prow2 input{width:22px;height:22px;flex:none;accent-color:var(--gold)}
+.prow2 .pbar{flex:1;border-radius:12px;padding:8px 10px;color:#14202b;min-width:0}.prow2 .pbar b{display:block;font-size:15px}.prow2 .pbar small{font-size:12px;opacity:.8}
+.prow2 .pdate{width:62px;flex:none;border-radius:10px;padding:6px 4px;font-size:11px;text-align:center;color:#14202b;line-height:1.3}
+.s-g .pbar,.s-g .pdate,i.s-g{background:#8fd14f}.s-y .pbar,.s-y .pdate,i.s-y{background:#ffe14a}.s-r .pbar,.s-r .pdate,i.s-r{background:#ff5a52}.s-w .pbar,.s-w .pdate,i.s-w{background:#eef1f4}
+.t-g{color:#8fd14f}.t-y{color:#ffe14a}.t-r{color:#ff7a6b}.t-w{color:#cfd6dd}
+.pinfo{display:flex;align-items:center;gap:10px;margin:8px 0}.pinfo i{width:60px;height:22px;border-radius:6px}
+.pdl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:8px 0 12px;font-size:14px}.pdl span{color:var(--muted)}
+/* 🏆 / inputs */
+.pin{width:100%;box-sizing:border-box;margin-top:8px;background:var(--surface2);color:var(--text);border:1.5px solid var(--line);border-radius:12px;padding:10px;font-size:16px}
+.prew .ptimer input[type=number]{flex:1;background:var(--surface2);color:var(--text);border:1.5px solid var(--line);border-radius:12px;padding:9px 10px;font-size:16px}
+/* 💬 chat */
+.cday{font-weight:800;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.05em;margin:14px 0 4px}
+.cmsg{background:var(--surface2);border-radius:14px;padding:8px 10px;margin:4px 0 4px 24px}.cmsg.kid{margin:4px 24px 4px 0;background:rgba(111,211,255,.12)}
+.cmsg small{float:right;color:var(--muted)}.cmsg b{display:block;font-size:14px}.cmsg span{display:block;font-size:14px;margin-top:2px}.cmsg i{display:block;font-size:12px;color:var(--muted)}
+/* 📊 */
+.umini{display:flex;align-items:flex-end;gap:4px;height:40px;margin:6px 0}.umini i{flex:1;background:var(--gold);border-radius:3px 3px 0 0;min-height:2px;opacity:.85}
+.uchart{width:100%;height:auto;display:block;margin:4px 0 6px}.uchart text{font-size:9px;fill:#8d9aa8}
+.uheat{display:grid;grid-template-columns:22px repeat(24,1fr);gap:2px;align-items:center;font-size:10px;color:var(--muted)}.uheat i{display:block;height:14px;background:var(--gold);border-radius:2px}
+.uins{background:var(--surface2);border-radius:12px;padding:8px 10px;margin:5px 0;font-size:14px}
+.utop div{display:grid;grid-template-columns:1fr auto 38px 46px;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}.utop small{text-align:right;color:var(--muted)}
+.up{color:#ff8a7a!important}.down{color:#8fd14f!important}
 
 </style>
 </head>
@@ -645,7 +695,7 @@ const CFG_DEFAULT = {
   alert: { on: false, every: 7, delay: 0 },
   // 📱 phone control (Shredder Guard as Device Owner): mode off / study (apps that follow the rules pause until English is done) / lock;
   // night lock; free time until a moment; per app: always / rules / off; protections
-  notify: { on: false, topic: '', server: 'https://ntfy.sh', ev: { done: true, missed: true, quit: true, chore: true, speak: true, ask: true, request: true, cheat: true, guard: true } },   // 🔔 alerts on Mom's / Dad's phones (ntfy app)
+  notify: { on: false, topic: '', server: 'https://ntfy.sh', ev: { done: true, missed: true, quit: true, chore: true, speak: true, ask: true, punish: true, request: true, cheat: true, guard: true } },   // 🔔 alerts on Mom's / Dad's phones (ntfy app)
   ask: { on: true, mins: [15, 30, 60], cool: 15, wait: 180, price: 0 },   // ⏰ he asks Mom / Dad for phone time: one at a time; after a No he waits `cool` min; no answer in `wait` min = expired
   askOk: {},              // ask id -> {ok, min, coins, by, at}
   msgs: [],               // 💬 messages to him (pop up on his phone, with a GIF/MP4 from the Studio animation set): last 20
@@ -808,7 +858,7 @@ function treasury(requests = [], opt = {}) {
   for (const f of CFG.fines || []) if (!CFG.penNo?.[f.id]) { const p = (CFG.penalties || []).find(x => x.id === f.pid); hist.push({ kind: 'penalty', amount: -Math.abs(f.amount), title: `⚠️ ${p?.title || 'Fine'}`, label: f.note || '', at: f.at, key: f.id, pid: f.pid }); }
   for (const [id, d] of Object.entries(CFG.speakOk || {})) if (d.ok && d.coins > 0) hist.push({ kind: 'speak', amount: Math.round(d.coins), title: '🎤 Speaking challenge', label: d.by ? `OK from ${d.by}` : '', at: d.at || 0, id });
   for (const [id, d] of Object.entries(CFG.askOk || {})) if (d.ok && d.coins > 0) hist.push({ kind: 'ask', amount: -Math.round(d.coins), title: `⏰ ${d.min} min phone time`, label: d.by ? `from ${d.by}` : '', at: d.at || 0, id });
-  for (const b of CFG.bank || []) hist.push({ kind: 'bank', amount: b.amount, title: b.amount >= 0 ? 'From Dad' : 'Taken by Dad', label: b.note || '', at: b.at });
+  for (const b of CFG.bank || []) hist.push({ kind: 'bank', amount: b.amount, title: b.amount >= 0 ? `${b.reward ? '🏆 ' : ''}From ${b.by || 'Dad'}` : `Taken by ${b.by || 'Dad'}`, label: b.note || '', at: b.at });
   const pending = [];
   for (const q of requests) {
     if (q.ask) continue;                           // ⏰ asking for phone time (coins it cost: from CFG.askOk below)
@@ -1174,11 +1224,92 @@ function askState(requests = [], now = Date.now()) {
   return { last, d, pending, coolUntil: cool > now ? cool : 0 };
 }
 const parentNames = () => [...new Set(['Mom', 'Dad', ...(CFG.keys || []).map(k => k.name).filter(Boolean)])];
+const fmtDur = m => { m = Math.max(0, Math.round(m)); const h = Math.floor(m / 60), r = m % 60; return h ? `${h} h${r ? ` ${r} min` : ''}` : `${r} min`; };
+const hhmm = t => new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+const untilFromTime = s => { const [h, m] = String(s).split(':').map(Number); const d = new Date(); d.setHours(h || 0, m || 0, 0, 0); if (d.getTime() <= Date.now() + 30000) d.setDate(d.getDate() + 1); return d.getTime(); };   // "21:30" → the next 21:30
+/* ---------- ⛔ punishments ----------
+   Types come from Studio (words.json media.punish: {id, name, owner: Mom|Dad, min, video}). Each one a parent gives is kept for ever:
+   CFG.puns = [{id, type, name, owner, min, at, st: wait|run|done|cancel, end, endBy, why, term}] (old finished ones move to log/punish-archive.json).
+   CFG.punRun = {owner, ids, from}: the punishments running now, one after another. Only one parent's punishment runs at a time.
+   The minutes pause during sleep time. Only the parent who gave it can activate, cancel or end it (Dad's desk can override, with a reason). */
+function awakeMs(a, b, night = ctlCfg().night) {           // ms between a and b that are NOT in sleep time
+  if (b <= a) return 0; if (!night?.on) return b - a;
+  const f = hm(night.from), t = hm(night.to); let ms = 0;
+  for (let x = a; x < b;) { const d = new Date(x), m = d.getHours() * 60 + d.getMinutes(), asleep = f <= t ? m >= f && m < t : m >= f || m < t;
+    const next = Math.min(b, x - (d.getSeconds() * 1000 + d.getMilliseconds()) + 60000); if (!asleep) ms += next - x; x = next; }
+  return ms;
+}
+function punNow(now = Date.now(), C = CFG) {                // {owner, cur, left, total, done: [ids finished so far]} or null
+  const r = C.punRun; if (!r || !r.ids?.length) return null;
+  const items = r.ids.map(id => (C.puns || []).find(p => p.id === id)).filter(Boolean), total = items.reduce((a, p) => a + p.min * 60000, 0);
+  const night = { ...CFG_DEFAULT.control.night, ...(C.control?.night || {}) }, el = awakeMs(r.from, now, night);
+  if (el >= total) return null;
+  let acc = 0, cur = null; const done = [];
+  for (const p of items) { if (el < acc + p.min * 60000) { cur = p; break; } acc += p.min * 60000; done.push(p.id); }
+  return { owner: r.owner, cur, left: total - el, curLeft: acc + cur.min * 60000 - el, total, done, items };
+}
+function punState(p, now = Date.now(), C = CFG) {          // active | queued | wait | done | cancel
+  if (p.st !== 'run') return p.st; const n = punNow(now, C); if (!n) return 'done';
+  return n.cur.id === p.id ? 'active' : n.done.includes(p.id) ? 'done' : 'queued';
+}
+function punTidy(C, now = Date.now()) {                     // a finished run: its punishments become "done"
+  const r = C.punRun; if (!r || punNow(now, C)) return;
+  const night = { ...CFG_DEFAULT.control.night, ...(C.control?.night || {}) };
+  let acc = 0; for (const id of r.ids) { const p = (C.puns || []).find(x => x.id === id); if (!p) continue; acc += p.min * 60000;
+    let end = r.from; while (awakeMs(r.from, end, night) < acc && end < now) end += 60000; p.st = 'done'; p.end = Math.min(end, now); }
+  C.punRun = null;
+}
+function punAct(C, a) {     // a: {act: add | activate | cancel | terminate, by, ids, type, name, min, override, why}; throws a message when not allowed
+  const now = Date.now(); C.puns = C.puns || []; punTidy(C, now);
+  const mine = p => p.owner === a.by || a.override, find = id => C.puns.find(p => p.id === id);
+  if (a.act === 'add') { const p = { id: 'p-' + uid().slice(0, 8), type: a.type, name: a.name, owner: a.by, min: Math.max(1, Math.round(a.min)), at: now, st: 'wait' }; C.puns.push(p); return [p]; }
+  const sel = (a.ids || []).map(find).filter(Boolean);
+  if (!sel.length) throw new Error('Choose a punishment first.');
+  if (sel.some(p => !mine(p))) throw new Error(`Only ${sel.find(p => !mine(p)).owner} can change ${sel.find(p => !mine(p)).owner === 'Mom' ? 'her' : 'his'} punishment.`);
+  if (a.act === 'cancel') { const w = sel.filter(p => p.st === 'wait'); if (!w.length) throw new Error('Only waiting punishments can be cancelled. Use Terminate for a running one.'); w.forEach(p => { p.st = 'cancel'; p.end = now; p.endBy = a.by + (a.override ? ' (desk override)' : ''); if (a.why) p.why = a.why; }); return w; }
+  if (a.act === 'activate') {
+    const w = sel.filter(p => p.st === 'wait'); if (!w.length) throw new Error('These punishments are not waiting any more.');
+    const n = punNow(now, C); if (n) throw new Error(`${n.owner}'s punishment is running (${fmtDur(n.left / 60000)} left). You can activate yours after it ends.`);
+    w.forEach(p => { p.st = 'run'; p.act = now; }); C.punRun = { owner: a.by, ids: w.map(p => p.id), from: now }; return w;
+  }
+  if (a.act === 'terminate') {
+    const n = punNow(now, C); const r = sel.filter(p => p.st === 'run' && (!n || !n.done.includes(p.id))); if (!r.length) throw new Error('None of these is running.');
+    if (!n) return [];
+    const stopAll = r.some(p => p.id === n.cur.id);
+    for (const id of C.punRun.ids) { const p = find(id); if (!p) continue;
+      if (n.done.includes(id)) { p.st = 'done'; p.end = p.end || now; }
+      else if (stopAll || r.includes(p)) { p.st = 'cancel'; p.term = true; p.end = now; p.endBy = a.by + (a.override ? ' (desk override)' : ''); if (a.why) p.why = a.why; } }
+    if (stopAll) C.punRun = null; else C.punRun.ids = C.punRun.ids.filter(id => find(id).st === 'run');
+    return r;
+  }
+  throw new Error('Unknown action');
+}
+/* 🔒 one place for every phone action (Dad's desk and the remotes); C = the rules being changed (the same object as CFG)
+   a: {act: lock | unlock | lockFor | lockUntil | freeFor | study | off, min, until, by, tell, text, anim, url} */
+function phoneAct(C, a) {
+  const now = Date.now(), c = { ...ctlCfg(), ...(C.control || {}) };
+  let m = null;
+  if (a.act === 'lock') { Object.assign(c, { mode: 'lock', by: a.by, lockUntil: 0, freeUntil: 0 }); m = { kind: 'lock', title: `🔒 ${a.by} locked your phone` }; }
+  else if (a.act === 'lockFor' || a.act === 'lockUntil') {
+    const until = a.act === 'lockFor' ? now + Math.max(1, a.min) * 60000 : a.until;
+    Object.assign(c, { lockUntil: until, lockBy: a.by, freeUntil: 0 }); if (c.mode === 'lock') c.mode = c.normal && c.normal !== 'lock' ? c.normal : 'off';
+    m = { kind: 'lock', until, title: `🔒 ${a.by} locked your phone until ${hhmm(until)}${a.act === 'lockFor' ? ` (${fmtDur(a.min)})` : ''}` };
+  } else if (a.act === 'unlock') {
+    Object.assign(c, { mode: c.mode === 'lock' ? (c.normal && c.normal !== 'lock' ? c.normal : 'off') : c.mode, lockUntil: 0 });
+    m = { kind: 'unlock', title: `🔓 ${a.by} unlocked your phone` };
+  } else if (a.act === 'freeFor') { c.freeUntil = Math.max(now, c.freeUntil || 0) + Math.max(1, a.min) * 60000; m = { kind: 'gift', min: a.min, title: `🎁 ${a.by} gave you ${fmtDur(a.min)}` }; }
+  else if (a.act === 'study' || a.act === 'off') {
+    Object.assign(c, { mode: a.act, normal: a.act, by: a.by, lockUntil: 0 });
+    m = a.act === 'study' ? { kind: 'msg', title: `📘 ${a.by}: English first, then your phone` } : { kind: 'unlock', title: `🔓 ${a.by}: your phone is free` };
+  }
+  C.control = c;
+  if (m && (a.tell || a.text || a.anim)) sendMsg(C, { ...m, by: a.by, text: a.text, anim: a.anim || '', url: a.url || '' });
+}
 function sendMsg(C, m) {   // m: {kind: gift | no | lock | msg, by, text, anim, url, min, coins}
   const title = m.kind === 'gift' ? `🎁 ${m.by} gave you ${m.min} min${m.coins ? ` for ${fullCoins(m.coins)} coins` : ''}` : m.kind === 'no' ? `❌ ${m.by} said no` : m.kind === 'lock' ? `🔒 ${m.by} locked your phone` : `💬 ${m.by}`;
-  C.msgs = [...(C.msgs || []), { id: 'm-' + uid().slice(0, 8), at: Date.now(), title, ...m, text: String(m.text || '').slice(0, 200) }].slice(-20);
+  C.msgs = [...(C.msgs || []), { id: 'm-' + uid().slice(0, 8), at: Date.now(), title, ...m, text: String(m.text || '').slice(0, 200) }].slice(-60);   // the remotes move older ones to log/messages-archive.json
 }
-const MSG_ANIM_RX = { gift: /gift|present|time|yes|bonus|reward|party|celebr|win/i, no: /\bno\b|nope|declin|sad|sorry|fail/i, lock: /lock|block|stop|yeti|ban|angry/i, msg: /hello|\bhi\b|love|heart|message|wave/i };
+const MSG_ANIM_RX = { unlock: /unlock|free|yes|happy|party/i, gift: /gift|present|time|yes|bonus|reward|party|celebr|win/i, no: /\bno\b|nope|declin|sad|sorry|fail/i, lock: /lock|block|stop|yeti|ban|angry/i, msg: /hello|\bhi\b|love|heart|message|wave/i };
 function msgAnimDefault(kind, anims) { let v = ''; try { v = localStorage.getItem('ws-anim-' + kind) || ''; } catch {} if (v === '-' ) return ''; if (v && anims?.[v]) return v; return Object.keys(anims || {}).find(n => MSG_ANIM_RX[kind]?.test(n)) || ''; }
 const msgAnimSelect = (kind, anims) => { const cur = msgAnimDefault(kind, anims), names = Object.keys(anims || {}).sort((a, b) => a.localeCompare(b));
   return names.length ? `<select class="msg-anim-pick" data-kind="${kind}"><option value="">🎞️ no animation</option>${names.map(n => `<option ${n === cur ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>` : ''; };
@@ -1196,9 +1327,11 @@ const ctlDefault = p => ['dialer', 'contacts', 'messaging', 'mms', 'camera', 'de
 const englishMinutes = (d = ymd()) => LOG.filter(x => x.day === d && x.ok && !x.quit && x.kind !== 'exam' && x.kind !== 'spot').reduce((a, x) => a + Math.min(x.kind === 'story' ? 8 : x.kind === 'speak' ? 3 : 60, Math.round((x.end - x.start) / 60000)), 0);
 function earnState(used) { const e = ctlCfg().earn, english = englishMinutes(), earned = Math.min(e.cap, Math.round(e.base + english * e.rate)); return { english, earned, used: used ?? null, left: used == null ? null : Math.max(0, earned - used) }; }
 function ctlWhy(now = clock(), used = null) {
-  const c = ctlCfg();
+  const c = ctlCfg(), pn = punNow();
+  if (pn) return `${pn.owner}'s punishment: ${pn.cur.name} · ${fmtDur(pn.left / 60000)} left`;   // ⛔ beats free time and every unlock
   if (Date.now() < (c.freeUntil || 0)) return null;
   if (c.mode === 'lock') return `${c.by || 'Dad'} locked the phone`;
+  if (Date.now() < (c.lockUntil || 0)) return `${c.lockBy || 'Dad'} locked the phone until ${hhmm(c.lockUntil)}`;
   if (c.night.on) { const m = nowMin(now), f = hm(c.night.from), t = hm(c.night.to); if (f <= t ? m >= f && m < t : m >= f || m < t) return 'Sleep time'; }
   if (c.mode === 'study' && !excused(ymd(now))) { const done = new Set(sessOn(ymd(now)).filter(x => x.slot >= 0).map(x => x.slot)); if (CFG.slots.some((s, i) => nowMin(now) >= hm(s.from) && !done.has(i))) return 'English first'; }
   if (c.earn.on && used != null && earnState(used).left <= 0) return 'No game time left';
@@ -1741,7 +1874,7 @@ const speakToday = () => { const d = Math.floor(new Date(ymd() + 'T12:00').getTi
    Simple buttons only: his day, lock / unlock his phone, free time, tasks with coins, phone usage.
    All the settings stay in Dad's desk on the PC. Changes are signed with Dad's key (it came with the link).
    ========================================================= */
-const PARENT_VERSION = '1.1';
+const PARENT_VERSION = '2.0';
 const DAY = 86400000;
 let P = JSON.parse(localStorage.getItem('ws-parent') || 'null');      // {o: owner, t: token, a?: api, k: this remote's own key {priv, pub}, id, m: Dad's master public key, keys: trusted remotes, n: 'Mom' | 'Dad'}
 let CFG = structuredClone(CFG_DEFAULT), LOG = [], STATE = null, GUARD = null, USAGE = null, busy = '', loadedAt = 0, uDay = '';
@@ -1750,9 +1883,13 @@ const clock = () => new Date(Date.now() + (STATE ? (new Date().getTimezoneOffset
 const peakLearned = () => STATE?.peak || 0;
 const peakVerbs = () => STATE?.vpeak || 0;
 const REQS = () => STATE?.requests || [];
-let ANIMS = null;   // 🎞️ the Studio animation set: name -> URL (for messages to him)
+let ANIMS = null;
+function setT(m) { TMIN = Math.min(720, Math.max(1, Math.round(m))); try { localStorage.setItem('ws-tmin', TMIN); } catch {}
+  const r = $('#t-min'); if (r) r.value = TMIN; const l = $('#t-lbl'); if (l) l.textContent = `${fmtDur(TMIN)} · until ${hhmm(Date.now() + TMIN * 60000)}`; document.querySelectorAll('.t-dur').forEach(x => x.textContent = fmtDur(TMIN)); }
+document.addEventListener('input', e => { if (e.target.id === 't-min') setT(+e.target.value); });
+document.addEventListener('change', e => { if (e.target.id === 'm-tell') try { localStorage.setItem('ws-tell', e.target.checked ? '1' : '0'); } catch {} });   // 🎞️ the Studio animation set: name -> URL (for messages to him)
 const ago = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'just now' : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} d ago`; };
-const hmin = m => m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} min`;
+const hmin = m => fmtDur(m);
 let toastT; function toast(msg, ms = 3000) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), ms); }
 
 /* ---------- the link from Dad's desk: #parent=<base64url JSON> ---------- */
@@ -1788,7 +1925,7 @@ async function loadAll() {
     LOG.sort((a, b) => a.start - b.start);
     const rd = async p => { const t = await gh.text(p).catch(() => null); try { return t ? JSON.parse(t.text) : null; } catch { return null; } };
     [STATE, GUARD, USAGE] = await Promise.all([rd('log/state.json'), rd('log/guard.json'), rd('log/usage.json')]);
-    if (!ANIMS) try { const r = await fetch('content/words.json', { cache: 'no-cache' }); const m = (await r.json()).media?.anims || {}; ANIMS = Object.fromEntries(Object.entries(m).map(([n, p]) => [n, new URL(p, location.href).href])); } catch { ANIMS = {}; }
+    if (!ANIMS) try { const r = await fetch('content/words.json', { cache: 'no-cache' }); SITE = (await r.json()).media || {}; ANIMS = Object.fromEntries(Object.entries(SITE.anims || {}).map(([n, p]) => [n, new URL(p, location.href).href])); } catch { ANIMS = {}; }
     busy = '';
   } catch (e) { busy = ''; toast(e.message, 8000); }
   render();
@@ -1799,7 +1936,7 @@ async function change(fn, msg) {
   try {
     for (let i = 0; i < 4; i++) {
       const { f, cfg } = await readRules();
-      CFG = { ...structuredClone(CFG_DEFAULT), ...(cfg || {}) }; const keys = CFG.keys; fn(CFG); CFG.keys = keys; CFG.v = Math.max(CFG.v || 0, Date.now());
+      CFG = { ...structuredClone(CFG_DEFAULT), ...(cfg || {}) }; const keys = CFG.keys; await archiveOld(CFG); fn(CFG); CFG.keys = keys; CFG.v = Math.max(CFG.v || 0, Date.now());
       const text = JSON.stringify(CFG), k = await crypto.subtle.importKey('jwk', P.k.priv, SIG, false, ['sign']);
       const sig = b64.enc(await crypto.subtle.sign(SIGH, k, new TextEncoder().encode(text)));
       try { await gh.put('rules.json', b64.utf8(JSON.stringify({ text, sig, ...(P.id ? { kid: P.id } : {}) })), `${msg} (${P.n})`, f?.sha || null, true); busy = ''; toast('Sent ✓ His phone gets it in about 2 minutes.', 3500); render(); return true; }
@@ -1859,24 +1996,45 @@ function vToday() {
     <div class="pstats"><div><b>🔥 ${streakDays()}</b><span>perfect days</span></div><div><b class="gold-num">${T ? fmtCoins(T.balance) : '–'}</b><span>coins</span></div>
       <div><b>📚 ${STATE?.learned ?? '–'}</b><span>words learned</span></div><div><b>📘 ${g ? Math.min(g.unit + 1, g.total) + '/' + g.total : '–'}</b><span>grammar unit</span></div></div></div>`;
 }
+let TMIN = 30; try { TMIN = Math.min(720, Math.max(1, +localStorage.getItem('ws-tmin') || 30)); } catch {}
+const hm24 = t => { const d = new Date(t); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+const tellOn = () => { try { return localStorage.getItem('ws-tell') !== '0'; } catch { return true; } };
 function vPhoneCtl() {
-  const used = GUARD && GUARD.day === ymd() && GUARD.gameMin >= 0 ? GUARD.gameMin : null, c = ctlCfg(), why = ctlWhy(clock(), used), E = earnState(used), free = Date.now() < (c.freeUntil || 0), t = ts => new Date(ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-  const b = (v, l) => `<button class="pbtn ${c.mode === v ? 'on' : ''}" data-mode="${v}">${l}</button>`;
-  return `<div class="panel"><div class="kicker">📱 His phone</div>
-    <div class="pstate ${why ? 'locked' : 'free'}">${why ? `🔒 Locked<small>${esc(why)}</small>` : free ? `🎁 Free time<small>until ${t(c.freeUntil)}</small>` : '🔓 Free'}</div>
+  const used = GUARD && GUARD.day === ymd() && GUARD.gameMin >= 0 ? GUARD.gameMin : null, c = ctlCfg(), why = ctlWhy(clock(), used), E = earnState(used), now = Date.now(), free = now < (c.freeUntil || 0), timed = now < (c.lockUntil || 0);
+  const left = t => fmtDur((t - now) / 60000);
+  const state = why ? `🔒 Locked<small>${esc(why)}${timed && !free && c.mode !== 'lock' ? ` · ${left(c.lockUntil)} left` : ''}</small>` : free ? `🎁 Free time<small>until ${hhmm(c.freeUntil)} · ${left(c.freeUntil)} left</small>` : '🔓 Free';
+  const pn = punNow(), stillWhy = !why || c.mode === 'lock' || timed || pn ? '' : why;          // locked by something "Unlock" does not end
+  const b = (v, l) => `<button class="pbtn ${c.mode === v && !timed ? 'on' : ''}" data-mode="${v}">${l}</button>`;
+  const last = (CFG.msgs || []).slice(-3).reverse();
+  return `<div class="panel pmsg pphone"><div class="kicker">📱 ${CFG.name ? esc(CFG.name) + '\'s' : 'His'} phone</div>
+    ${vStatusVideo()}
+    <div class="pstate ${why ? 'locked' : 'free'}">${state}</div>
     ${c.earn.on ? `<div class="pearn">🎮 Game time: <b>${E.left ?? '?'} min left</b><small>${E.english} min English → ${E.earned} earned${used != null ? ` · ${used} used` : ''}</small></div>` : ''}
     ${GUARD ? `<div class="hint" style="text-align:center">Guard ${GUARD.owner ? 'controls the phone' : 'runs (phone control not set up)'} · checked ${ago(GUARD.at)}</div>` : ''}
-    <div class="pgrid">${b('lock', '🔒 Lock now')}${b('study', '📘 English first')}${b('off', '🔓 Free')}</div>
-    <div class="pgrid"><button class="pbtn" data-free="30">🎁 +30 min</button><button class="pbtn" data-free="60">🎁 +1 h</button>${free ? '<button class="pbtn x" data-free="0">End free time</button>' : '<button class="pbtn" data-free="120">🎁 +2 h</button>'}</div></div>`;
-}
-function vMsg() {
-  const last = (CFG.msgs || []).slice(-3).reverse();
-  return `<div class="panel pmsg"><div class="kicker">💬 Message to ${esc(CFG.name || 'him')}</div>
+    <div class="pgrid g2">${b('lock', '🔒 Lock now')}<button class="pbtn" data-pact="unlock">🔓 Unlock</button></div>
+    ${pn ? `<div class="hint pwarn">⛔ ${esc(pn.owner)}'s punishment is running${pn.owner === P.n ? ': end it in the punishment list' : `: only ${esc(pn.owner)} can end it`}. Lock / Unlock / Free time don't change it.</div>` : stillWhy ? `<div class="hint pwarn">Still locked by <b>${esc(stillWhy)}</b>: Unlock doesn't end that. Use 🎁 Free for … below.</div>` : ''}
+    ${free ? '<button class="pbtn x wide" data-free="0">End free time</button>' : ''}
+    <div class="psub">⏱ Timer</div>
+    <div class="ptimer"><button class="pmini" data-tstep="-5">−5</button><input type="range" id="t-min" min="1" max="720" step="1" value="${TMIN}"><button class="pmini" data-tstep="5">+5</button></div>
+    <div class="ptl" id="t-lbl">${fmtDur(TMIN)} · until ${hhmm(now + TMIN * 60000)}</div>
+    <div class="pgrid g2"><button class="pbtn x" data-pact="lockFor">🔒 Lock for <span class="t-dur">${fmtDur(TMIN)}</span></button><button class="pbtn gold2" data-pact="freeFor">🎁 Free for <span class="t-dur">${fmtDur(TMIN)}</span></button></div>
+    <div class="psub">🕘 Lock until</div>
+    <div class="ptimer"><input type="time" id="t-until" value="${hm24(now + 60 * 60000)}"><button class="pbtn x" data-pact="lockUntil">🔒 Lock until this time</button></div>
+    <div class="psub">💬 Message <small>(goes with any button above, or alone)</small></div>
     <textarea id="m-text" maxlength="200" rows="2" placeholder="e.g. Dinner is ready! Phone down."></textarea>
     ${msgAnimSelect('msg', ANIMS)}
-    <div class="pgrid"><button class="pbtn" data-act="msgsend">💬 Send</button><button class="pbtn x" data-act="msglock">🔒 Lock + send</button></div>
-    <div class="hint">It pops up on his phone with the animation (Shredder Guard shows it over any app within ~2 min).</div>
-    ${last.map(m => `<div class="hint">${new Date(m.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} · ${esc(m.title)}${m.text ? `: ${esc(m.text)}` : ''}</div>`).join('')}</div>`;
+    <label class="ptell"><input type="checkbox" id="m-tell" ${tellOn() ? 'checked' : ''}> Pop-up on his phone when you lock / unlock</label>
+    <div class="pgrid g2"><button class="pbtn" data-act="msgsend">💬 Send message only</button><button class="pbtn x" data-act="msglock">🔒 Lock now + message</button></div>
+    <div class="pmsgs" data-win="chat">${last.map(m => `<div class="hint">${hhmm(m.at)} · ${esc(m.title)}${m.text ? `: ${esc(m.text)}` : ''}</div>`).join('') || '<div class="hint">No messages yet.</div>'}<b>💬 All messages ›</b></div></div>`;
+}
+function vSleep() {
+  const n = ctlCfg().night;
+  return `<div class="panel psleep"><div class="kicker">🌙 Sleep time</div>
+    <label class="prow"><span>Sleep time on</span><input type="checkbox" id="s-on" ${n.on ? 'checked' : ''}></label>
+    <div class="prow"><span>From</span><input type="time" id="s-from" value="${n.from}"><span>to</span><input type="time" id="s-to" value="${n.to}"></div>
+    <label class="prow"><span>The whole phone sleeps<small>only calls and the alarm work</small></span><input type="checkbox" id="s-all" ${n.all !== false ? 'checked' : ''}></label>
+    <button class="pbtn gold" data-act="sleepsave">Save sleep time</button>
+    <div class="hint">🌙 goodnight.mp4 plays when it starts, ☀️ Goodmorning.mp4 when it ends (Shredder Guard 2.6+).</div></div>`;
 }
 function vTasks() {
   const list = (CFG.chores || []).map(ch => ({ ch, ...choreState(ch, REQS()) }));
@@ -1886,15 +2044,46 @@ function vTasks() {
     ${list.map(({ ch, st, q }) => `<div class="ptask ${st}"><span><b>${esc(ch.title)}</b><small>from ${esc(ch.by || 'Dad')}${ch.coins ? ` · +${fullCoins(ch.coins)}` : ''} · ${st === 'wait' ? `<b style="color:var(--gold2)">he says it's done</b>` : st === 'ok' ? 'done ✅' : st === 'no' ? 'not done yet ❌' : 'waiting'}</small></span>
       <span>${st === 'wait' ? `<button class="pmini x" data-cno="${q.id}" data-ch="${ch.id}">Not done</button><button class="pmini gold" data-cok="${q.id}" data-ch="${ch.id}">Approve</button>` : `<button class="pmini" data-cdel="${ch.id}">${st === 'ok' ? 'Clear' : 'Delete'}</button>`}</span></div>`).join('') || '<div class="hint">No tasks yet.</div>'}</div>`;
 }
+/* 📊 phone usage: a day in detail (Guard 2.7 sends hours, unlocks, first / last use, sleep-time use) + the week; tap an app to allow / block it */
+const UCAT = { english: ['📘', 'English', '#5ee0a0'], game: ['🎮', 'Games', '#ff7a6b'], video: ['🎬', 'Video', '#ffb547'], social: ['💬', 'Chat & social', '#6fd3ff'], web: ['🌐', 'Browser', '#9be38a'], music: ['🎵', 'Music', '#c89bff'], other: ['📱', 'Other', '#8d9aa8'] };
+function appCat(p) {
+  const n = p.toLowerCase(), c = USAGE?.cats?.[p];
+  if (/wordshredder|webapk/.test(n)) return 'english';
+  if (/youtube|tiktok|musically|netflix|bilibili|twitch|video|vimeo|likee/.test(n)) return 'video';
+  if (/whatsapp|zalo|telegram|instagram|facebook|messenger|snapchat|discord|viber|\.vk|orca|threads|twitter/.test(n)) return 'social';
+  if (/chrome|browser|firefox|opera|edge|brave|coccoc/.test(n)) return 'web';
+  return c === 'game' ? 'game' : c === 'video' ? 'video' : c === 'social' || c === 'news' ? 'social' : c === 'music' ? 'music' : 'other';
+}
+let uOpen = '';
 function vUsage() {
   if (!USAGE) return `<div class="panel"><div class="kicker">📊 Phone usage</div><div class="hint">Comes from Shredder Guard (needs "Usage access" on his phone).</div></div>`;
-  const days = Object.keys(USAGE.days || {}).sort(), d = uDay && USAGE.days[uDay] ? uDay : days.at(-1), D = USAGE.days[d] || { total: 0, apps: {} };
-  const max = Math.max(1, ...days.map(k => USAGE.days[k].total)), apps = Object.entries(D.apps).sort((a, b) => b[1] - a[1]).slice(0, 8), amax = Math.max(1, ...apps.map(a => a[1]));
-  const wd = k => new Date(k + 'T12:00').toLocaleDateString([], { weekday: 'short' });
-  return `<div class="panel"><div class="kicker">📊 Phone usage · ${d === days.at(-1) ? 'today' : wd(d)} ${hmin(D.total)}</div>
+  const days = Object.keys(USAGE.days || {}).sort(), today = days.at(-1), d = uDay && USAGE.days[uDay] ? uDay : today, D = USAGE.days[d] || { total: 0, apps: {} };
+  const max = Math.max(1, ...days.map(k => USAGE.days[k].total)), apps = Object.entries(D.apps || {}).sort((a, b) => b[1] - a[1]), amax = Math.max(1, ...apps.map(a => a[1]));
+  const wd = k => new Date(k + 'T12:00').toLocaleDateString([], { weekday: 'short' }), c = ctlCfg(), rule = p => c.apps[p] || ctlDefault(p);
+  const RULE = { always: ['✅', 'Allowed'], rules: ['⏱', 'Rules'], off: ['⛔', 'Blocked'] };
+  const cats = {}; for (const [p, m] of apps) { const k = appCat(p); cats[k] = (cats[k] || 0) + m; }
+  const catList = Object.entries(cats).sort((a, b) => b[1] - a[1]), tot = Math.max(1, D.total);
+  const n = c.night, nf = hm(n.from), nt = hm(n.to), inNight = h => n.on && [0, 30].some(mm => { const k = h * 60 + mm; return nf <= nt ? k >= nf && k < nt : k >= nf || k < nt; });
+  const hours = Array.isArray(D.hours) ? D.hours : null, hmax = Math.max(10, ...(hours || [0]));
+  const fresh = d === today && USAGE.now && Date.now() - USAGE.at < 20 * 60000;
+  const week = {}; let wtot = 0; for (const k of days) { wtot += USAGE.days[k].total; for (const [p, m] of Object.entries(USAGE.days[k].apps || {})) week[p] = (week[p] || 0) + m; }
+  const wtop = Object.entries(week).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  const L = p => esc(USAGE.labels?.[p] || p);
+  return `<div class="panel puse"><div class="kicker">📊 Phone usage · ${d === today ? 'today' : wd(d) + ' ' + d.slice(8)}</div>
     <div class="pweek">${days.map(k => `<button class="pday ${k === d ? 'on' : ''}" data-day="${k}"><i style="height:${Math.round(USAGE.days[k].total / max * 100)}%"></i><span>${wd(k)}</span><small>${Math.round(USAGE.days[k].total / 6) / 10}h</small></button>`).join('')}</div>
-    ${apps.map(([p, m]) => `<div class="papp"><span>${esc(USAGE.labels?.[p] || p)}</span><div class="bar"><i style="width:${m / amax * 100}%"></i></div><b>${hmin(m)}</b></div>`).join('') || '<div class="hint">Nothing used yet.</div>'}
-    <div class="hint" style="margin-top:6px">Updated ${ago(USAGE.at)}</div></div>`;
+    <div class="ustats"><div><b>${hmin(D.total)}</b><span>screen time</span></div><div><b>${D.pickups ?? '–'}</b><span>unlocks</span></div><div><b>${D.first || '–'}</b><span>first use</span></div><div><b>${D.last || '–'}</b><span>last use</span></div></div>
+    ${D.night > 0 ? `<div class="ubad">🌙 ${hmin(D.night)} on the phone during sleep time</div>` : ''}
+    ${fresh ? `<div class="unow">▶ Now: <b>${L(USAGE.now.p)}</b> · since ${hhmm(USAGE.now.since)} (${fmtDur((USAGE.at - USAGE.now.since) / 60000)})</div>` : ''}
+    ${hours ? `<div class="uhours">${hours.map((m, h) => `<i class="${inNight(h) ? 'n' : ''}" style="--h:${Math.round(m / hmax * 100)}%" title="${h}:00 · ${m} min"></i>`).join('')}</div><div class="uhl"><span>0</span><span>6</span><span>12</span><span>18</span><span>24</span></div>` : ''}
+    ${catList.length ? `<div class="ucat">${catList.map(([k, m]) => `<i style="width:${m / tot * 100}%;background:${UCAT[k][2]}"></i>`).join('')}</div>
+      <div class="uleg">${catList.map(([k, m]) => `<span><i style="background:${UCAT[k][2]}"></i>${UCAT[k][0]} ${UCAT[k][1]} ${hmin(m)}</span>`).join('')}</div>` : ''}
+    ${apps.map(([p, m]) => { const r = rule(p), k = appCat(p), op = D.opens?.[p];
+      return `<div class="papp ${uOpen === p ? 'open' : ''}" data-uapp="${esc(p)}"><span>${UCAT[k][0]} ${L(p)}<small>${RULE[r][0]} ${RULE[r][1]}${op ? ` · opened ${op}×` : ''}</small></span><div class="bar"><i style="width:${m / amax * 100}%;background:${UCAT[k][2]}"></i></div><b>${hmin(m)}</b></div>
+        ${uOpen === p ? `<div class="uacts">${Object.entries(RULE).map(([v, [ic, l]]) => `<button class="pmini ${r === v ? 'on' : ''}" data-urule="${v}" data-p="${esc(p)}">${ic} ${l}</button>`).join('')}</div>` : ''}`; }).join('') || '<div class="hint">Nothing used yet.</div>'}
+    <div class="psub">7 days</div>
+    <div class="hint">${hmin(wtot)} in total · about <b>${hmin(Math.round(wtot / Math.max(1, days.length)))}</b> a day</div>
+    ${wtop.map(([p, m]) => `<div class="hint">${UCAT[appCat(p)][0]} ${L(p)} · ${hmin(m)}</div>`).join('')}
+    <div class="hint" style="margin-top:6px">Tap an app to allow ✅, put on ⏱ rules (paused when locked / sleep / no game time) or ⛔ block it. Updated ${ago(USAGE.at)}${USAGE.v >= 2 ? '' : ' · update Shredder Guard to 2.7 for hours, unlocks and more'}.</div></div>`;
 }
 function vLink() {
   return `<div class="panel"><div class="kicker">Not linked</div><h2>Open the link from Dad's desk</h2>
@@ -1904,13 +2093,15 @@ function render() {
   $('#who').textContent = P ? `${P.n}'s remote` : 'Parent remote';
   $('#busy').textContent = busy; $('#busy').classList.toggle('hidden', !busy);
   const n = P ? waiting().length : 0; $('#badge').textContent = n || ''; $('#badge').classList.toggle('hidden', !n);
-  $('#main').innerHTML = !P ? vLink() : `${vWaiting()}${vToday()}${vPhoneCtl()}${vMsg()}${vTasks()}${vWeek()}${vUsage()}
+  if (P && WIN) { $('#main').innerHTML = WIN === 'puns' ? vPunWin() : WIN === 'chat' ? vChatWin() : vUsageWin(); return; }
+  $('#main').innerHTML = !P ? vLink() : `${vVibe()}${vWaiting()}${vPhoneCtl()}${vPunish()}${vReward()}${vSleep()}${vToday()}${vWeek()}${vUsageCard()}
     <div class="foot">Parent remote ${PARENT_VERSION} · ${esc(P.n)} · <button class="linkbtn" data-act="refresh">Refresh</button> · <button class="linkbtn" data-act="unlink">Unlink this phone</button></div>`;
 }
 
 /* ---------- events ---------- */
 let newCoins = 500;
 document.addEventListener('click', async e => {
+  const ua = e.target.closest('[data-uapp]'); if (ua && !e.target.closest('button')) { uOpen = uOpen === ua.dataset.uapp ? '' : ua.dataset.uapp; return render(); }
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   if (d.listen) { const a = document.querySelector(`audio[data-for="${CSS.escape(d.listen)}"]`); if (!a) return;
     if (!a.src) { b.textContent = '…'; try { a.src = URL.createObjectURL(await gh.blob(d.listen)); } catch { b.textContent = '▶ Listen'; return toast('Could not load the recording.'); } }
@@ -1920,14 +2111,28 @@ document.addEventListener('click', async e => {
     if (ok && coins > treasury(REQS()).available && !confirm(`He has only ${fullCoins(treasury(REQS()).available)} coins. Give the time and take ${fullCoins(coins)} anyway (his balance goes below zero)?`)) return;
     if (sel && ok) msgAnimRemember('gift', anim);
     return change(C => askAnswer(C, q, { ok, min, coins, by: P.n, text, anim, url: anim ? ANIMS?.[anim] || '' : '' }), ok ? `phone: +${min} min for him${coins ? ` (${coins} coins)` : ''}` : 'phone time: no'); }
-  if ((d.act === 'msgsend' || d.act === 'msglock') && !busy) { const text = $('#m-text').value.trim(), sel = $('.pmsg .msg-anim-pick'), lock = d.act === 'msglock', anim = sel?.value || (lock ? msgAnimDefault('lock', ANIMS) : '');
-    if (!text && !anim && !lock) return toast('Write a message or pick an animation.');
-    if (sel && !(lock && !sel.value)) msgAnimRemember('msg', anim);
-    return change(C => { if (lock) C.control = { ...ctlCfg(), mode: 'lock', freeUntil: 0, by: P.n }; sendMsg(C, { kind: lock ? 'lock' : 'msg', by: P.n, text, anim, url: anim ? ANIMS?.[anim] || '' : '' }); }, lock ? 'phone: locked + message' : 'message to him'); }
+  if (d.tstep) { setT(TMIN + +d.tstep); return; }
+  if (d.tq) { setT(+d.tq); return; }
+  if ((d.pact || d.act === 'msgsend' || d.act === 'msglock') && !busy) {
+    const act = d.act === 'msglock' ? 'lock' : d.act === 'msgsend' ? 'msg' : d.pact, text = $('#m-text').value.trim(), sel = $('.pmsg .msg-anim-pick'), tell = $('#m-tell')?.checked !== false;
+    const kind = act === 'freeFor' ? 'gift' : act === 'unlock' ? 'unlock' : act === 'msg' ? 'msg' : 'lock';
+    let anim = sel?.value || '';
+    if (!anim && tell && act !== 'msg') anim = msgAnimDefault(kind, ANIMS);
+    if (act === 'msg' && !text && !anim) return toast('Write a message or pick an animation.');
+    if (sel && sel.value) msgAnimRemember('msg', sel.value);
+    const url = anim ? ANIMS?.[anim] || '' : '';
+    let until = 0; if (act === 'lockUntil') { const v = $('#t-until').value; if (!v) return toast('Pick the time first.'); until = untilFromTime(v); }
+    const what = { lock: 'phone: locked', unlock: 'phone: unlocked', lockFor: `phone: locked for ${fmtDur(TMIN)}`, freeFor: `phone: free for ${fmtDur(TMIN)}`, lockUntil: `phone: locked until ${hhmm(until)}`, msg: 'message to him' }[act];
+    return change(C => { if (act === 'msg') sendMsg(C, { kind: 'msg', by: P.n, text, anim, url }); else phoneAct(C, { act, min: TMIN, until, by: P.n, tell, text, anim: tell || text ? anim : '', url: tell || text ? url : '' }); }, what + (text ? ' + message' : ''));
+  }
   if (d.coins !== undefined) { newCoins = +d.coins; document.querySelectorAll('[data-coins]').forEach(x => x.classList.toggle('on', x === b)); return; }
   if (d.day) { uDay = d.day; return render(); }
+  if (d.urule && !busy) { const p = d.p, v = d.urule; uOpen = ''; return change(C => { const c = ctlCfg(); C.control = { ...c, apps: { ...c.apps, [p]: v } }; }, `app ${USAGE?.labels?.[p] || p}: ${v}`); }
   if (busy) return;
-  if (d.mode) return change(C => { C.control = { ...ctlCfg(), mode: d.mode, by: P.n }; }, 'phone: ' + d.mode);
+  if (d.mode) { const tell = $('#m-tell')?.checked !== false, kind = d.mode === 'lock' ? 'lock' : d.mode === 'off' ? 'unlock' : 'msg', anim = tell ? msgAnimDefault(kind, ANIMS) : '';
+    return change(C => phoneAct(C, { act: d.mode, by: P.n, tell, anim, url: anim ? ANIMS?.[anim] || '' : '' }), 'phone: ' + d.mode); }
+  if (d.act === 'sleepsave') { const on = $('#s-on').checked, from = $('#s-from').value, to = $('#s-to').value, all = $('#s-all').checked; if (!from || !to) return toast('Set both times.');
+    return change(C => { const c = ctlCfg(); C.control = { ...c, night: { ...c.night, on, from, to, all } }; }, `sleep time ${on ? from + '–' + to : 'off'}`); }
   if (d.free !== undefined) { const m = +d.free; return change(C => { const c = ctlCfg(); C.control = { ...c, freeUntil: m ? Math.max(Date.now(), c.freeUntil || 0) + m * 60000 : 0 }; }, m ? `phone: +${m} min free` : 'phone: free time ended'); }
   if (d.w) { const ok = d.w === 'ok', id = d.id, T = treasury(REQS());
     if (d.k === 'wd') { const q = REQS().find(x => x.id === id); return change(C => { C.wd = { ...(C.wd || {}), [id]: { ok, at: Date.now(), amount: q?.amount || 0 } }; }, ok ? 'withdrawal approved' : 'withdrawal declined'); }
@@ -1946,6 +2151,268 @@ document.addEventListener('click', async e => {
   if (d.act === 'unlink') { if (confirm('Unlink this phone? You need a new link from Dad\'s desk to use it again.')) { localStorage.removeItem('ws-parent'); P = null; render(); } }
 });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && P && !busy && Date.now() - loadedAt > 20000) loadAll(); });
+
+/* =========================================================
+   Parent remote 2.0: vibe + lock-status videos, ⛔ punishments (each parent's own, kept for ever), 🏆 rewards,
+   💬 full chat history, 📊 phone usage with graphs, trends and up to 5 years of history.
+   ========================================================= */
+let SITE = {};                    // the site's media list (words.json → media): videos for the remote, punishment types
+const siteURL = p => p ? new URL(p, location.href).href : '';
+const ownerKey = n => String(n || '').toLowerCase() === 'mom' ? 'mom' : 'dad';
+const meKey = () => ownerKey(P?.n);
+const PUN_TYPES = () => (SITE.punish || []).filter(t => t && t.name);
+const punType = id => PUN_TYPES().find(t => t.id === id);
+let WIN = '', PSEL = new Set(), PTAB = 'mine', ARCH = { puns: null, msgs: null }, UDATA = null, URANGE = 30, UDAY = '', CQ = '';
+let PMIN = 30; try { PMIN = Math.min(720, Math.max(5, +localStorage.getItem('ws-pmin') || 30)); } catch {}
+let RCOINS = 500;
+const usedNow = () => GUARD && GUARD.day === ymd() && GUARD.gameMin >= 0 ? GUARD.gameMin : null;
+const vid = (url, cls, ph = '') => url ? `<video class="${cls}" src="${esc(url)}" autoplay muted loop playsinline></video>` : `<div class="${cls} vph">${ph}</div>`;
+function modal(html) {
+  const m = document.createElement('div'); m.className = 'pmodal'; m.innerHTML = `<div class="pmodal-box">${html}</div>`;
+  document.body.appendChild(m); m.close = () => m.remove(); m.addEventListener('click', e => { if (e.target === m || e.target.closest('[data-mclose]')) m.close(); }); return m;
+}
+
+/* ---------- 🎬 top: the parent's vibe screen, then what his phone is doing ---------- */
+function vVibe() { const u = siteURL(SITE[meKey() + '_vibe']); return u ? `<div class="pvibe">${vid(u, 'pv16')}</div>` : ''; }
+function statusKey() {
+  const pn = punNow(); if (pn) return ownerKey(pn.owner) + '_pun_on';
+  if (ctlWhy(clock(), usedNow())) return 'lock_on';
+  const last = (CFG.puns || []).filter(p => p.act && p.end && (p.st === 'done' || p.st === 'cancel')).sort((a, b) => b.end - a.end)[0];
+  if (last && Date.now() - last.end < 2 * 3600000) return ownerKey(last.owner) + '_pun_off';
+  return 'lock_off';
+}
+function vStatusVideo() {
+  const k = statusKey(), ph = { mom_pun_on: '⛔👩', dad_pun_on: '⛔👨', mom_pun_off: '🔓👩', dad_pun_off: '🔓👨', lock_on: '🔒', lock_off: '🔓' }[k];
+  return `<div class="pstatus-v" data-k="${k}">${vid(siteURL(SITE[k]), 'pv16', `<span>${ph}</span>`)}</div>`;
+}
+
+/* ---------- ⛔ punishments ---------- */
+function vPunish() {
+  const mine = PUN_TYPES().filter(t => ownerKey(t.owner) === meKey()), pn = punNow(), wait = (CFG.puns || []).filter(p => p.owner === P.n && p.st === 'wait').length;
+  return `<div class="panel ppun"><div class="kicker">⛔ Punishment</div>
+    ${pn ? `<div class="prun ${pn.owner === P.n ? 'mine' : ''}">⛔ ${esc(pn.owner)}'s punishment: <b>${esc(pn.cur.name)}</b> · ${fmtDur(pn.left / 60000)} left${pn.items.length > 1 ? ` · ${pn.items.length} in a row` : ''}${pn.owner === P.n ? '' : `<small>Only ${esc(pn.owner)} can end it.</small>`}</div>` : ''}
+    <div class="psub">1 · How long</div>
+    <div class="ptimer"><button class="pmini" data-pstep="-5">−5</button><input type="range" id="p-min" min="5" max="720" step="5" value="${PMIN}"><button class="pmini" data-pstep="5">+5</button></div>
+    <div class="ptl" id="p-lbl">${fmtDur(PMIN)}</div>
+    <div class="psub">2 · What for (tap one)</div>
+    ${mine.length ? `<div class="ptypes">${mine.map(t => `<button class="ptype" data-ptype="${esc(t.id)}">${t.video ? `<video src="${esc(siteURL(t.video))}" muted loop autoplay playsinline></video>` : '<i>⛔</i>'}<b>${esc(t.name)}</b></button>`).join('')}</div>`
+      : `<div class="hint">No punishments for ${esc(P.n)} yet. Add them on the PC: Studio → Media & levels → ⛔ Punishments (name, video, ${esc(P.n)}), then Publish.</div>`}
+    <button class="pbtn wide" data-win="puns">📋 Punishment list${wait ? ` · ${wait} waiting` : ''} ›</button></div>`;
+}
+function punConfirm(t) {
+  const pn = punNow(), m = modal(`<div class="kicker">⛔ New punishment</div><h2>${esc(t.name)}</h2>${t.video ? `<video class="pv16" src="${esc(siteURL(t.video))}" autoplay muted loop playsinline></video>` : ''}
+    <p class="ptl">${fmtDur(PMIN)}</p><p class="hint">It goes to your punishment list and waits there until you activate it. ${pn ? `<br><b>${esc(pn.owner)}'s punishment is running now</b>, so you can only activate yours after it ends.` : ''}</p>
+    <div class="pgrid g2"><button class="pbtn" data-mclose>Cancel</button><button class="pbtn" data-padd="list">📋 Add to the list</button></div>
+    ${pn ? '' : `<button class="pbtn x wide" data-padd="now">⛔ Add and activate now</button>`}`);
+  m.addEventListener('click', async e => { const b = e.target.closest('[data-padd]'); if (!b) return; m.close();
+    const now = b.dataset.padd === 'now', min = PMIN;
+    await change(C => { const [p] = punAct(C, { act: 'add', by: P.n, type: t.id, name: t.name, min }); if (now) punActivate(C, [p.id]); }, `punishment ${now ? 'activated' : 'added'}: ${t.name} ${min} min`);
+    if (now) notify('punish', `⛔ ${P.n}: ${t.name}`, `${CFG.name || 'His'} phone is locked for ${fmtDur(min)}.`, ['no_entry']); });
+}
+function punActivate(C, ids) {
+  const w = punAct(C, { act: 'activate', by: P.n, ids }), t = punType(w[0].type), total = w.reduce((a, p) => a + p.min, 0);
+  sendMsg(C, { kind: 'lock', by: P.n, punish: true, title: `⛔ ${P.n}'s punishment: ${w.map(p => p.name).join(' + ')} · ${fmtDur(total)}`, text: '', anim: '', url: t?.video ? siteURL(t.video) : siteURL(SITE[meKey() + '_pun_on']) });
+  return w;
+}
+function punTerminate(C, ids) {
+  const r = punAct(C, { act: 'terminate', by: P.n, ids });
+  sendMsg(C, { kind: 'unlock', by: P.n, title: `🔓 ${P.n} ended the punishment`, text: '', anim: '', url: siteURL(SITE[meKey() + '_pun_off']) });
+  return r;
+}
+async function punDo(act, ids) {
+  if (!ids.length) return toast('Tick one or more punishments first.');
+  const names = ids.map(id => (CFG.puns || []).find(p => p.id === id)?.name).filter(Boolean);
+  if (act === 'terminate' && !confirm(`End ${names.join(', ')} now?`)) return;
+  if (act === 'cancel' && !confirm(`Cancel ${names.join(', ')}? It stays in the list as cancelled.`)) return;
+  const ok = await change(C => act === 'activate' ? punActivate(C, ids) : act === 'terminate' ? punTerminate(C, ids) : punAct(C, { act: 'cancel', by: P.n, ids }), `punishment ${act}: ${names.join(', ')}`);
+  if (ok) { PSEL.clear(); if (act !== 'cancel') notify('punish', act === 'activate' ? `⛔ ${P.n}: ${names.join(' + ')}` : `🔓 ${P.n} ended the punishment`, names.join(', '), [act === 'activate' ? 'no_entry' : 'unlock']); render(); }
+}
+const PST = { active: ['Active', 'g'], queued: ['Waiting (next in the row)', 'y'], wait: ['Waiting for activation', 'y'], done: ['Completed', 'r'], cancel: ['Cancelled', 'w'] };
+function allPuns() { const m = new Map(); for (const p of ARCH.puns || []) m.set(p.id, p); for (const p of CFG.puns || []) m.set(p.id, p); return [...m.values()]; }
+function vPunWin() {
+  const all = allPuns(), list = all.filter(p => PTAB === 'all' || p.owner === P.n), ord = { active: 0, queued: 1, wait: 2, done: 3, cancel: 3 };
+  list.sort((a, b) => (ord[punState(a)] - ord[punState(b)]) || (b.act || b.at) - (a.act || a.at));
+  const dt = t => t ? `${new Date(t).toLocaleDateString([], { day: 'numeric', month: 'short' })}<br>${hhmm(t)}` : '';
+  return `<div class="pwin"><div class="pwin-top"><button class="pmini" data-win="">‹ Back</button><b>⛔ Punishment list</b><button class="pmini" data-pinfo>ⓘ Info</button></div>
+    <div class="ptabs"><button class="pc ${PTAB === 'mine' ? 'on' : ''}" data-ptab="mine">Mine (${all.filter(p => p.owner === P.n).length})</button><button class="pc ${PTAB === 'all' ? 'on' : ''}" data-ptab="all">Everyone (${all.length})</button></div>
+    <div class="pgrid g3"><button class="pbtn" data-pgroup="cancel">✖ Cancel</button><button class="pbtn gold2" data-pgroup="activate">▶ Activate</button><button class="pbtn x" data-pgroup="terminate">■ Terminate</button></div>
+    <div class="hint">Tick yours, then a button. Tap a punishment for details. Nothing is ever deleted.${ARCH.puns ? '' : ' Loading older ones…'}</div>
+    ${list.map(p => { const s = punState(p), own = p.owner === P.n;
+      return `<div class="prow2 s-${PST[s][1]}" data-pid="${p.id}"><input type="checkbox" data-psel="${p.id}" ${own ? '' : 'disabled'} ${PSEL.has(p.id) ? 'checked' : ''}>
+        <div class="pbar"><b>${esc(p.name)}</b><small>${esc(p.owner)} · ${fmtDur(p.min)} · ${PST[s][0]}</small></div><div class="pdate">${dt(p.act || p.at)}</div></div>`; }).join('') || '<div class="hint">No punishments yet.</div>'}</div>`;
+}
+function punDetail(id) {
+  const p = allPuns().find(x => x.id === id); if (!p) return; const s = punState(p), own = p.owner === P.n, n = punNow();
+  const f = t => t ? new Date(t).toLocaleString([], { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '–';
+  const m = modal(`<div class="kicker">⛔ ${esc(p.owner)}'s punishment</div><h2>${esc(p.name)}</h2>${punType(p.type)?.video ? `<video class="pv16" src="${esc(siteURL(punType(p.type).video))}" autoplay muted loop playsinline></video>` : ''}
+    <div class="pdl"><span>Status</span><b class="t-${PST[s][1]}">${PST[s][0]}</b><span>Time</span><b>${fmtDur(p.min)}${s === 'active' && n ? ` · ${fmtDur(n.curLeft / 60000)} left` : ''}</b><span>Given</span><b>${f(p.at)}</b><span>Activated</span><b>${f(p.act)}</b><span>Ended</span><b>${f(p.end)}${p.endBy ? ` · ${esc(p.endBy)}` : ''}</b>${p.why ? `<span>Reason</span><b>${esc(p.why)}</b>` : ''}</div>
+    ${own ? `<div class="pgrid g3">${s === 'wait' ? `<button class="pbtn" data-pone="cancel">✖ Cancel</button><button class="pbtn gold2" data-pone="activate">▶ Activate</button>` : ''}${s === 'active' || s === 'queued' ? `<button class="pbtn x" data-pone="terminate">■ Terminate</button>` : ''}</div>` : `<div class="hint">Only ${esc(p.owner)} can change it.</div>`}
+    <button class="pbtn wide" data-mclose>Close</button>`);
+  m.addEventListener('click', e => { const b = e.target.closest('[data-pone]'); if (!b) return; m.close(); punDo(b.dataset.pone, [p.id]); });
+}
+
+/* ---------- 🏆 rewards ---------- */
+function vReward() {
+  return `<div class="panel prew"><div class="kicker">🏆 Reward</div>
+    <div class="pcoins">${[100, 200, 500, 1000, 2000].map(v => `<button class="pc ${v === RCOINS ? 'on' : ''}" data-rc="${v}">+${fmtCoins(v)}</button>`).join('')}</div>
+    <div class="ptimer" style="margin-top:8px"><input type="number" id="r-coins" min="1" step="50" value="${RCOINS}"><span class="hint">coins</span></div>
+    <input id="r-note" class="pin" maxlength="120" placeholder="What for? e.g. Helped with dinner">
+    ${msgAnimSelect('gift', ANIMS)}
+    <button class="pbtn gold wide" data-act="reward">🏆 Send the reward</button></div>`;
+}
+
+/* ---------- 💬 every message, for ever ---------- */
+function vChatWin() {
+  const m = new Map(); for (const x of ARCH.msgs || []) m.set(x.id, x); for (const x of CFG.msgs || []) m.set(x.id, x);
+  const rows = [...m.values()].map(x => ({ at: x.at, who: x.by || '', t: x.title, s: x.text || '', a: x.anim || '' }));
+  for (const q of REQS().filter(q => q.ask)) { const d = CFG.askOk?.[q.id]; rows.push({ at: q.at, who: CFG.name || 'He', t: `⏰ asked ${q.to} for ${q.ask} min${d ? (d.ok ? ' · ✅ yes' : ' · ❌ no') : ''}`, s: q.why || '', kid: true }); }
+  const q = CQ.toLowerCase(), list = rows.filter(r => !q || (r.t + ' ' + r.s + ' ' + r.who).toLowerCase().includes(q)).sort((a, b) => b.at - a.at);
+  let day = '';
+  return `<div class="pwin"><div class="pwin-top"><button class="pmini" data-win="">‹ Back</button><b>💬 All messages</b><span class="hint">${list.length}</span></div>
+    <input id="c-q" class="pin" placeholder="Search…" value="${esc(CQ)}">
+    ${ARCH.msgs ? '' : '<div class="hint">Loading older messages…</div>'}
+    ${list.map(r => { const d = new Date(r.at).toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }), h = d !== day ? `<div class="cday">${d}</div>` : ''; day = d;
+      return `${h}<div class="cmsg ${r.kid ? 'kid' : ''}"><small>${hhmm(r.at)}</small><b>${esc(r.t)}</b>${r.s ? `<span>${esc(r.s)}</span>` : ''}${r.a ? `<i>🎞️ ${esc(r.a)}</i>` : ''}</div>`; }).join('') || '<div class="hint">No messages.</div>'}</div>`;
+}
+
+/* ---------- 📊 phone usage: graphs, trends, analysis, 5 years ---------- */
+function vUsageCard() {
+  if (!USAGE) return `<div class="panel"><div class="kicker">📊 Phone usage</div><div class="hint">Comes from Shredder Guard (needs "Usage access" on his phone).</div></div>`;
+  const days = Object.keys(USAGE.days || {}).sort(), D = USAGE.days[days.at(-1)] || {}, max = Math.max(1, ...days.map(k => USAGE.days[k].total));
+  const fresh = USAGE.now && Date.now() - USAGE.at < 20 * 60000;
+  return `<div class="panel puse"><div class="kicker">📊 Phone usage · today</div>
+    <div class="ustats"><div><b>${fmtDur(D.total || 0)}</b><span>screen time</span></div><div><b>${D.pickups ?? '–'}</b><span>unlocks</span></div><div><b>${D.first || '–'}</b><span>first use</span></div><div><b>${D.last || '–'}</b><span>last use</span></div></div>
+    ${D.night > 0 ? `<div class="ubad">🌙 ${fmtDur(D.night)} during sleep time</div>` : ''}
+    ${fresh ? `<div class="unow">▶ Now: <b>${esc(USAGE.labels?.[USAGE.now.p] || USAGE.now.p)}</b> · since ${hhmm(USAGE.now.since)}</div>` : ''}
+    <div class="umini">${days.map(k => `<i style="height:${Math.round(USAGE.days[k].total / max * 100)}%"></i>`).join('')}</div>
+    <button class="pbtn wide" data-win="usage">📊 Graphs, trends & history ›</button></div>`;
+}
+async function loadUsageHistory() {
+  const yNow = new Date().getFullYear(), days = {}, labels = {}, cats = {};
+  for (let y = yNow - 5; y <= yNow; y++) { const t = await gh.text(`log/usage-${y}.json`).catch(() => null); if (!t) continue;
+    try { const j = JSON.parse(t.text); Object.assign(days, j.days || {}); Object.assign(labels, j.labels || {}); Object.assign(cats, j.cats || {}); } catch {} }
+  Object.assign(days, USAGE?.days || {}); Object.assign(labels, USAGE?.labels || {}); Object.assign(cats, USAGE?.cats || {});
+  UDATA = { days, labels, cats }; if (WIN === 'usage') render();
+}
+const dKey = d => ymd(d);
+function uRange(n, offset = 0) { const out = []; const t = new Date(); t.setHours(12, 0, 0, 0); for (let i = n - 1 + offset; i >= offset; i--) { const d = new Date(t); d.setDate(t.getDate() - i); out.push(dKey(d)); } return out; }
+function svgBars(vals, { labels = [], color = '#e9a85a', line = null, h = 120, fmt = v => fmtDur(v), stack = null } = {}) {
+  const W = 320, n = Math.max(1, vals.length), bw = W / n, max = Math.max(1, ...vals, ...(line || []).filter(x => x != null)) * 1.1;
+  const bars = vals.map((v, i) => { const y = h - v / max * h;
+    if (stack) { let acc = 0; return stack[i].map(([c, m]) => { const hh = m / max * h, r = `<rect x="${i * bw + bw * .12}" y="${h - acc - hh}" width="${bw * .76}" height="${hh}" fill="${c}"><title>${labels[i] || ''} ${fmt(m)}</title></rect>`; acc += hh; return r; }).join(''); }
+    return `<rect x="${i * bw + bw * .12}" y="${y}" width="${bw * .76}" height="${h - y}" rx="${Math.min(3, bw / 4)}" fill="${color}"><title>${labels[i] || ''} · ${fmt(v)}</title></rect>`; }).join('');
+  const ln = line ? `<polyline fill="none" stroke="#6fd3ff" stroke-width="2" points="${line.map((v, i) => v == null ? '' : `${i * bw + bw / 2},${h - v / max * h}`).filter(Boolean).join(' ')}"/>` : '';
+  const ticks = labels.length ? labels.map((l, i) => l && (n <= 12 || i % Math.ceil(n / 8) === 0) ? `<text x="${i * bw + bw / 2}" y="${h + 12}" text-anchor="middle">${esc(l)}</text>` : '').join('') : '';
+  return `<svg class="uchart" viewBox="0 0 ${W} ${h + 16}" preserveAspectRatio="none">${bars}${ln}${ticks}</svg>`;
+}
+function uStats(keys) {
+  const D = UDATA.days, have = keys.filter(k => D[k]), tot = have.reduce((a, k) => a + (D[k].total || 0), 0), apps = {}, cats = {};
+  for (const k of have) for (const [p, m] of Object.entries(D[k].apps || {})) { apps[p] = (apps[p] || 0) + m; const c = appCatU(p); cats[c] = (cats[c] || 0) + m; }
+  const pick = have.filter(k => D[k].pickups != null);
+  return { have, tot, avg: have.length ? tot / have.length : 0, apps, cats, unlocks: pick.length ? pick.reduce((a, k) => a + D[k].pickups, 0) / pick.length : null,
+    night: have.reduce((a, k) => a + (D[k].night || 0), 0), nightDays: have.filter(k => D[k].night > 0).length, over3: have.filter(k => D[k].total > 180).length };
+}
+function appCatU(p) { const keep = USAGE; USAGE = { cats: UDATA.cats }; const c = appCat(p); USAGE = keep; return c; }
+function vUsageWin() {
+  const top = `<div class="pwin-top"><button class="pmini" data-win="">‹ Back</button><b>📊 Phone usage</b><span></span></div>`;
+  if (!UDATA) return `<div class="pwin">${top}<div class="hint">Loading the history…</div></div>`;
+  const N = URANGE, keys = uRange(N), prev = uRange(N, N), S = uStats(keys), Sp = uStats(prev), D = UDATA.days, L = p => esc(UDATA.labels[p] || p);
+  const pct = (a, b) => b > 0 ? Math.round((a - b) / b * 100) : null, ch = pct(S.avg, Sp.avg);
+  // buckets: days (≤ 90), weeks (1 year), months (5 years)
+  const bucket = N <= 90 ? k => k : N <= 366 ? k => { const d = new Date(k + 'T12:00'); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return dKey(d); } : k => k.slice(0, 7);
+  const B = new Map(); for (const k of keys) { const b = bucket(k); if (!B.has(b)) B.set(b, []); B.get(b).push(k); }
+  const bk = [...B.keys()], bVals = bk.map(b => { const h = B.get(b).filter(k => D[k]); return h.length ? h.reduce((a, k) => a + D[k].total, 0) / h.length : 0; });
+  const lab = bk.map(b => N <= 31 ? b.slice(8) : N <= 90 ? b.slice(5).replace('-', '.') : N <= 366 ? b.slice(5).replace('-', '.') : b.slice(2).replace('-', '.'));
+  const ma = bVals.map((_, i) => { const w = bVals.slice(Math.max(0, i - 6), i + 1); return w.reduce((a, v) => a + v, 0) / w.length; });
+  const catOrder = Object.keys(UCAT), stack = bk.map(b => { const c = {}; const h = B.get(b).filter(k => D[k]); for (const k of h) for (const [p, m] of Object.entries(D[k].apps || {})) { const t = appCatU(p); c[t] = (c[t] || 0) + m / h.length; } return catOrder.filter(t => c[t]).map(t => [UCAT[t][2], c[t]]); });
+  const wd = [1, 2, 3, 4, 5, 6, 0], wdN = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'], wdV = wd.map(w => { const h = S.have.filter(k => new Date(k + 'T12:00').getDay() === w); return h.length ? h.reduce((a, k) => a + D[k].total, 0) / h.length : 0; });
+  const heat = wd.map(w => { const h = S.have.filter(k => new Date(k + 'T12:00').getDay() === w && Array.isArray(D[k].hours)); return Array.from({ length: 24 }, (_, i) => h.length ? h.reduce((a, k) => a + (D[k].hours[i] || 0), 0) / h.length : 0); });
+  const hmax = Math.max(1, ...heat.flat()), hours = Array.from({ length: 24 }, (_, i) => heat.reduce((a, r) => a + r[i], 0));
+  const apps = Object.entries(S.apps).sort((a, b) => b[1] - a[1]).slice(0, 12);
+  // 🧠 what it means
+  const ins = [];
+  if (ch != null && Math.abs(ch) >= 5) ins.push(`${ch > 0 ? '📈' : '📉'} Screen time is <b>${ch > 0 ? 'up' : 'down'} ${Math.abs(ch)}%</b> compared with the ${N} days before (${fmtDur(Sp.avg)} → ${fmtDur(S.avg)} a day).`);
+  const ph = hours.indexOf(Math.max(...hours)); if (Math.max(...hours) > 0) ins.push(`🕒 He uses the phone most around <b>${ph}:00–${ph + 1}:00</b>.`);
+  const we = (wdV[5] + wdV[6]) / 2, wk = wdV.slice(0, 5).reduce((a, v) => a + v, 0) / 5; if (we && wk) ins.push(`📅 Weekends: <b>${fmtDur(we)}</b> a day, school days: <b>${fmtDur(wk)}</b>.`);
+  if (S.nightDays) ins.push(`🌙 Phone during sleep time on <b>${S.nightDays} day${S.nightDays === 1 ? '' : 's'}</b> (${fmtDur(S.night)} in total).`);
+  if (S.over3) ins.push(`⚠️ More than 3 hours on <b>${S.over3} day${S.over3 === 1 ? '' : 's'}</b>.`);
+  const rise = Object.entries(S.apps).map(([p, m]) => [p, m / Math.max(1, S.have.length), (Sp.apps[p] || 0) / Math.max(1, Sp.have.length)]).filter(([, a, b]) => a > 10 && b > 0).map(([p, a, b]) => [p, pct(a, b)]).sort((a, b) => b[1] - a[1]);
+  if (rise[0] && rise[0][1] >= 20) ins.push(`🚀 <b>${L(rise[0][0])}</b> is up ${rise[0][1]}%.`);
+  if (rise.length && rise.at(-1)[1] <= -20) ins.push(`🧊 <b>${L(rise.at(-1)[0])}</b> is down ${-rise.at(-1)[1]}%.`);
+  if (S.unlocks != null) ins.push(`🔓 About <b>${Math.round(S.unlocks)} unlocks</b> a day.`);
+  const eng = S.cats.english || 0; if (S.tot) ins.push(`📘 English is <b>${Math.round(eng / S.tot * 100)}%</b> of his phone time.`);
+  const dsel = UDAY && D[UDAY] ? UDAY : keys.filter(k => D[k]).at(-1), DD = D[dsel];
+  return `<div class="pwin puse">${top}
+    <div class="ptabs">${[[7, '7 days'], [30, '30 days'], [90, '3 months'], [365, '1 year'], [1826, '5 years']].map(([v, l]) => `<button class="pc ${URANGE === v ? 'on' : ''}" data-ur="${v}">${l}</button>`).join('')}</div>
+    <div class="ustats"><div><b>${fmtDur(S.avg)}</b><span>a day</span></div><div><b class="${ch > 0 ? 'up' : ch < 0 ? 'down' : ''}">${ch == null ? '–' : (ch > 0 ? '+' : '') + ch + '%'}</b><span>vs before</span></div><div><b>${Math.round(S.tot / 60)} h</b><span>in total</span></div><div><b>${S.unlocks == null ? '–' : Math.round(S.unlocks)}</b><span>unlocks a day</span></div></div>
+    <div class="psub">Screen time ${N <= 90 ? 'per day' : N <= 366 ? 'per week (a day)' : 'per month (a day)'} · <span style="color:#6fd3ff">trend</span></div>${svgBars(bVals, { labels: lab, line: ma })}
+    <div class="psub">What kind of apps</div>${svgBars(bVals, { labels: lab, stack })}
+    <div class="uleg">${catOrder.filter(t => S.cats[t]).map(t => `<span><i style="background:${UCAT[t][2]}"></i>${UCAT[t][0]} ${UCAT[t][1]} ${Math.round(S.cats[t] / Math.max(1, S.tot) * 100)}%</span>`).join('')}</div>
+    <div class="psub">Days of the week</div>${svgBars(wdV, { labels: wdN, h: 80 })}
+    <div class="psub">When in the day (darker = more)</div>
+    <div class="uheat">${heat.map((r, i) => `<span>${wdN[i]}</span>${r.map((v, hh) => `<i style="opacity:${v ? .15 + .85 * v / hmax : .05}" title="${wdN[i]} ${hh}:00 · ${Math.round(v)} min"></i>`).join('')}`).join('')}</div><div class="uhl"><span></span><span>0</span><span>6</span><span>12</span><span>18</span><span>24</span></div>
+    <div class="psub">What it means</div>${ins.map(x => `<div class="uins">${x}</div>`).join('') || '<div class="hint">Not enough data yet.</div>'}
+    <div class="psub">Top apps</div>
+    <div class="utop">${apps.map(([p, m]) => { const a = m / Math.max(1, S.have.length), b = (Sp.apps[p] || 0) / Math.max(1, Sp.have.length), c = pct(a, b), cat = appCatU(p);
+      return `<div><span>${UCAT[cat][0]} ${L(p)}</span><b>${fmtDur(a)}/day</b><small>${Math.round(m / Math.max(1, S.tot) * 100)}%</small><small class="${c > 0 ? 'up' : c < 0 ? 'down' : ''}">${c == null ? 'new' : (c > 0 ? '▲' : c < 0 ? '▼' : '') + Math.abs(c) + '%'}</small></div>`; }).join('') || '<div class="hint">No data.</div>'}</div>
+    <div class="psub">One day</div>
+    <input type="date" id="u-day" class="pin" value="${dsel || ''}" min="${Object.keys(D).sort()[0] || ''}" max="${ymd()}">
+    ${DD ? `<div class="ustats"><div><b>${fmtDur(DD.total)}</b><span>screen time</span></div><div><b>${DD.pickups ?? '–'}</b><span>unlocks</span></div><div><b>${DD.first || '–'}</b><span>first</span></div><div><b>${DD.last || '–'}</b><span>last</span></div></div>
+      ${DD.night > 0 ? `<div class="ubad">🌙 ${fmtDur(DD.night)} during sleep time</div>` : ''}
+      ${Array.isArray(DD.hours) ? svgBars(DD.hours, { labels: DD.hours.map((_, i) => i % 6 ? '' : String(i)), h: 70 }) : ''}
+      ${Object.entries(DD.apps || {}).sort((a, b) => b[1] - a[1]).map(([p, m]) => `<div class="papp" data-uapp="${esc(p)}"><span>${UCAT[appCatU(p)][0]} ${L(p)}<small>${DD.opens?.[p] ? `opened ${DD.opens[p]}×` : ''}</small></span><div class="bar"><i style="width:${m / Math.max(1, DD.total) * 100}%;background:${UCAT[appCatU(p)][2]}"></i></div><b>${fmtDur(m)}</b></div>${uOpen === p ? vRuleBtns(p) : ''}`).join('')}` : '<div class="hint">No data for this day.</div>'}
+    <div class="hint" style="margin-top:8px">History since ${Object.keys(D).sort()[0] || '–'} (Shredder Guard 2.8 keeps every day, up to 5 years). Tap an app to allow / block it.</div></div>`;
+}
+function vRuleBtns(p) { const c = ctlCfg(), r = c.apps[p] || ctlDefault(p); return `<div class="uacts">${[['always', '✅ Allowed'], ['rules', '⏱ Rules'], ['off', '⛔ Blocked']].map(([v, l]) => `<button class="pmini ${r === v ? 'on' : ''}" data-urule="${v}" data-p="${esc(p)}">${l}</button>`).join('')}</div>`; }
+
+/* ---------- 📚 archives (the rules file stays small; nothing is lost) ---------- */
+async function archiveRead(path) { const t = await gh.text(path).catch(() => null); try { return t ? { sha: t.sha, list: JSON.parse(t.text) } : { sha: null, list: [] }; } catch { return { sha: t?.sha || null, list: [] }; } }
+async function archiveAdd(path, items) {
+  const a = await archiveRead(path), m = new Map(a.list.map(x => [x.id, x])); for (const x of items) m.set(x.id, x);
+  await gh.put(path, b64.utf8(JSON.stringify([...m.values()])), 'archive', a.sha || undefined); return true;
+}
+async function archiveOld(C) {      // called before every change: old finished punishments and old messages move to log/*-archive.json
+  const oldP = (C.puns || []).filter(p => (p.st === 'done' || p.st === 'cancel') && p.end && Date.now() - p.end > 30 * DAY), oldM = (C.msgs || []).slice(0, Math.max(0, (C.msgs || []).length - 20));
+  try { if (oldP.length) { await archiveAdd('log/punish-archive.json', oldP); C.puns = C.puns.filter(p => !oldP.includes(p)); }
+    if (oldM.length) { await archiveAdd('log/messages-archive.json', oldM); C.msgs = C.msgs.slice(-20); } } catch {}
+}
+async function openWin(w) {
+  WIN = w; window.scrollTo(0, 0); render();
+  if (w === 'puns') { ARCH.puns = (await archiveRead('log/punish-archive.json')).list; if (WIN === 'puns') render(); }      // fresh every time: another remote may have moved some there
+  if (w === 'chat') { ARCH.msgs = (await archiveRead('log/messages-archive.json')).list; if (WIN === 'chat') render(); }
+  if (w === 'usage' && !UDATA) loadUsageHistory();
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click', async e => {
+  const w = e.target.closest('[data-win]'); if (w) return openWin(w.dataset.win);
+  const row = e.target.closest('[data-pid]'); if (row && !e.target.closest('input')) return punDetail(row.dataset.pid);
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.pstep) { setP(PMIN + +d.pstep); return; }
+  if (d.ptype) { const t = punType(d.ptype); if (t) punConfirm(t); return; }
+  if (d.ptab) { PTAB = d.ptab; return render(); }
+  if (d.pgroup) return punDo(d.pgroup, [...PSEL]);
+  if (d.pinfo !== undefined) return modal(`<div class="kicker">ⓘ Colours</div>${[['g', 'Active (counting down now)'], ['y', 'Waiting for activation'], ['r', 'Completed'], ['w', 'Cancelled / ended early']].map(([c, l]) => `<div class="pinfo"><i class="s-${c}"></i>${l}</div>`).join('')}<div class="hint">Only one parent's punishment runs at a time. Its minutes pause during sleep time. Only the parent who gave it can activate, cancel or end it.</div><button class="pbtn wide" data-mclose>OK</button>`);
+  if (d.rc) { RCOINS = +d.rc; return render(); }
+  if (d.ur) { URANGE = +d.ur; return render(); }
+  if (d.act === 'reward' && !busy) { const coins = Math.max(1, Math.round(+$('#r-coins').value || 0)), note = $('#r-note').value.trim(), sel = $('.prew .msg-anim-pick'), anim = sel?.value || msgAnimDefault('gift', ANIMS);
+    if (!confirm(`Send ${fullCoins(coins)} coins to ${CFG.name || 'him'}${note ? ` for "${note}"` : ''}?`)) return;
+    if (sel?.value) msgAnimRemember('gift', sel.value);
+    if (await change(C => { C.bank = [...(C.bank || []), { amount: coins, note, at: Date.now(), by: P.n, reward: true }]; sendMsg(C, { kind: 'gift', by: P.n, title: `🏆 ${P.n}: +${fullCoins(coins)} coins`, text: note, anim, url: anim ? ANIMS?.[anim] || '' : '' }); }, `reward ${coins}`)) RCOINS = 500;
+    return; }
+});
+document.addEventListener('change', e => {
+  if (e.target.dataset?.psel) { e.target.checked ? PSEL.add(e.target.dataset.psel) : PSEL.delete(e.target.dataset.psel); }
+  if (e.target.id === 'u-day') { UDAY = e.target.value; render(); }
+  if (e.target.id === 'r-coins') RCOINS = Math.max(1, +e.target.value || 0);
+});
+document.addEventListener('input', e => {
+  if (e.target.id === 'p-min') setP(+e.target.value);
+  if (e.target.id === 'c-q') { CQ = e.target.value; const pos = e.target.selectionStart; render(); const i = $('#c-q'); if (i) { i.focus(); i.setSelectionRange(pos, pos); } }
+});
+function setP(m) { PMIN = Math.min(720, Math.max(5, Math.round(m / 5) * 5)); try { localStorage.setItem('ws-pmin', PMIN); } catch {} const r = $('#p-min'); if (r) r.value = PMIN; const l = $('#p-lbl'); if (l) l.textContent = fmtDur(PMIN); }
+
+/* ---------- start (after both files are loaded) ---------- */
 takeLink(); render(); loadAll();
 try { makeSnow($('#xm-cv'), () => ({ mode: 'fixed', level: 20, wind: 15, gusts: 15, size: 90, speed: 70, haze: false }), { cap: 110, density: .6 }); } catch {}
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
