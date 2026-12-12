@@ -2403,10 +2403,11 @@ document.addEventListener('click', async e => {
       if (!tok) return toast("Paste his phone's token in step 3 first."); if (!/^\d{4,8}$/.test(pin)) return toast('The PIN must be 4–8 digits.');
       const box = $('#g-code'); box.value = 'WSG1:' + b64.utf8(JSON.stringify({ o: A.owner, t: tok, r: DATA_REPO, s: box.dataset.site, p: pin, ...(A.api ? { a: A.api } : {}) })); box.classList.remove('hidden'); $('#g-copy').classList.remove('hidden'); return; }
     case 'makeparent': { const tok = $('#p-tok').value.trim() || A.token, n = $('#p-name').value;
+      { const ob = $('#p-link'); if (ob) { ob.value = ''; ob.classList.add('hidden'); } $('#p-copy')?.classList.add('hidden'); }   // never leave an older link in the box
       const kp = await crypto.subtle.generateKey(SIG, true, ['sign', 'verify']), id = 'p-' + uid().slice(0, 8);
       const mine = { priv: await crypto.subtle.exportKey('jwk', kp.privateKey), pub: await crypto.subtle.exportKey('jwk', kp.publicKey) };
       CFG.keys = [...(CFG.keys || []), { id, name: n, pub: mine.pub, at: Date.now() }];
-      await saveRules('parent remote: ' + n); if (dirty) return;              // not saved: no link
+      await saveRules('parent remote: ' + n); if (dirty) return toast('Not saved, so no link was made. Reload Dad\'s desk (F5) and try again.', 8000);   // not saved: no link
       const pay = b64.utf8(JSON.stringify({ o: A.owner, t: tok, k: mine, id, m: KEY.pub, keys: CFG.keys, n, ...(A.api ? { a: A.api } : {}) })).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
       render(); $('#p-name').value = n;
       const box = $('#p-link'); box.value = box.dataset.site + 'parent.html#parent=' + pay; box.classList.remove('hidden'); $('#p-copy').classList.remove('hidden'); return; }
