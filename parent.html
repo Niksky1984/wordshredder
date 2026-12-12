@@ -5,9 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0b1722">
-<link rel="icon" href="icons/parent-192.png">
-<link rel="manifest" href="parent.webmanifest">
-<link rel="apple-touch-icon" href="icons/parent-180.png">
+<link rel="icon" id="l-icon" href="icons/parent-192.png">
+<link rel="manifest" id="l-man" href="parent.webmanifest">
+<link rel="apple-touch-icon" id="l-apple" href="icons/parent-180.png">
+<meta name="apple-mobile-web-app-title" id="l-title" content="Remote">
 <meta name="mobile-web-app-capable" content="yes">
 <title>Word Shredder · Parent remote</title>
 <style>
@@ -2094,7 +2095,13 @@ function vLink() {
     <textarea id="l-paste" class="pin" rows="3" placeholder="Paste the link here (…parent.html#parent=…)"></textarea>
     <button class="pbtn gold wide" data-act="pastelink">🔗 Link this phone</button></div>`;
 }
+function setIcon() {        // 👩 Mom's phone gets the MOM icon (iPhone reads it when you tap Add to Home Screen)
+  if (!P) return; const mom = ownerKey(P.n) === 'mom', set = (id, a, v) => { const e = document.getElementById(id); if (e && e.getAttribute(a) !== v) e.setAttribute(a, v); };
+  set('l-apple', 'href', mom ? 'icons/mom-180.png' : 'icons/parent-180.png'); set('l-icon', 'href', mom ? 'icons/mom-192.png' : 'icons/parent-192.png');
+  set('l-man', 'href', mom ? 'parent-mom.webmanifest' : 'parent.webmanifest'); set('l-title', 'content', mom ? 'Mom remote' : 'Dad remote'); document.title = `Word Shredder · ${P.n}'s remote`;
+}
 function render() {
+  setIcon();
   $('#who').textContent = P ? `${P.n}'s remote` : 'Parent remote';
   $('#busy').textContent = busy; $('#busy').classList.toggle('hidden', !busy);
   const n = P ? waiting().length : 0; $('#badge').textContent = n || ''; $('#badge').classList.toggle('hidden', !n);
