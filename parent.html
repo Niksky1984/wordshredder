@@ -2088,8 +2088,11 @@ function vUsage() {
     <div class="hint" style="margin-top:6px">Tap an app to allow ✅, put on ⏱ rules (paused when locked / sleep / no game time) or ⛔ block it. Updated ${ago(USAGE.at)}${USAGE.v >= 2 ? '' : ' · update Shredder Guard to 2.7 for hours, unlocks and more'}.</div></div>`;
 }
 function vLink() {
-  return `<div class="panel"><div class="kicker">Not linked</div><h2>Open the link from Dad's desk</h2>
-    <p class="hint">Dad's desk on the PC → Setup → 5 · Parent apps → make a link for Mom or Dad → open it on this phone. Then add this page to the home screen.</p></div>`;
+  return `<div class="panel"><div class="kicker">Not linked</div><h2>Link this phone</h2>
+    <p class="hint">Open the link from Dad's desk on this phone (Dad's desk → Setup → 5 · Parent apps).</p>
+    <p class="hint"><b>iPhone, opened from the Home Screen icon?</b> The icon keeps its own memory, so paste the link here once: copy it from the message (press and hold → Copy), then:</p>
+    <textarea id="l-paste" class="pin" rows="3" placeholder="Paste the link here (…parent.html#parent=…)"></textarea>
+    <button class="pbtn gold wide" data-act="pastelink">🔗 Link this phone</button></div>`;
 }
 function render() {
   $('#who').textContent = P ? `${P.n}'s remote` : 'Parent remote';
@@ -2149,6 +2152,8 @@ document.addEventListener('click', async e => {
     return change(C => { C.choreOk = { ...(C.choreOk || {}), [id]: { ok, at: Date.now(), coins: ok ? ch?.coins || 0 : 0, title: ch?.title || 'Task', by: P.n } }; }, `task ${ok ? 'approved' : 'not done'}: ${ch?.title}`); }
   if (d.cdel) { const ch = (CFG.chores || []).find(x => x.id === d.cdel); if (!confirm(`Remove "${ch?.title}"? Coins already given stay.`)) return;
     return change(C => { C.chores = (C.chores || []).filter(x => x.id !== d.cdel); }, 'task removed'); }
+  if (d.act === 'pastelink') { const v = ($('#l-paste')?.value || '').trim(), m = v.match(/#parent=([A-Za-z0-9_\-+/=]+)/); if (!m) return toast('That is not a remote link. Copy the whole link from the message.', 5000);
+    history.replaceState(null, '', location.pathname + '#parent=' + m[1]); takeLink(); if (P) loadAll(); return; }
   if (d.act === 'refresh') return loadAll();
   if (d.act === 'unlink') { if (confirm('Unlink this phone? You need a new link from Dad\'s desk to use it again.')) { localStorage.removeItem('ws-parent'); P = null; render(); } }
 });
