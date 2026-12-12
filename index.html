@@ -418,6 +418,10 @@ div#snow{position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.5;
 .msg-anim video,.msg-anim img{width:100%;height:100%;object-fit:contain}.msg-ico{font-size:96px}.msg-text{font-size:18px;margin:6px 0 0;white-space:pre-wrap}
 /* 🖼️ screen border */
 .scr-border{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none;z-index:2}.msg-anim{position:relative}.al-acts{z-index:3}
+/* 🏆 reward pop-up: Mom's / Dad's 1:1 clip */
+.rw-pop .rw-media{width:min(260px,66vw);aspect-ratio:1/1;margin:0 auto 12px;border-radius:18px;overflow:hidden;background:#000}
+.rw-pop .rw-media .media video,.rw-pop .rw-media .media img{width:100%;height:100%;object-fit:cover}
+.rw-pop .rw-coins{font-size:30px;font-weight:800;color:var(--gold,#f5c451);margin:4px 0 8px}
 
 </style>
 </head>
@@ -668,10 +672,11 @@ function treasury(requests = [], opt = {}) {
   for (const f of CFG.fines || []) if (!CFG.penNo?.[f.id]) { const p = (CFG.penalties || []).find(x => x.id === f.pid); hist.push({ kind: 'penalty', amount: -Math.abs(f.amount), title: `⚠️ ${p?.title || 'Fine'}`, label: f.note || '', at: f.at, key: f.id, pid: f.pid }); }
   for (const [id, d] of Object.entries(CFG.speakOk || {})) if (d.ok && d.coins > 0) hist.push({ kind: 'speak', amount: Math.round(d.coins), title: '🎤 Speaking challenge', label: d.by ? `OK from ${d.by}` : '', at: d.at || 0, id });
   for (const [id, d] of Object.entries(CFG.askOk || {})) if (d.ok && d.coins > 0) hist.push({ kind: 'ask', amount: -Math.round(d.coins), title: `⏰ ${d.min} min phone time`, label: d.by ? `from ${d.by}` : '', at: d.at || 0, id });
-  for (const b of CFG.bank || []) hist.push({ kind: 'bank', amount: b.amount, title: b.amount >= 0 ? `${b.reward ? '🏆 ' : ''}From ${b.by || 'Dad'}` : `Taken by ${b.by || 'Dad'}`, label: b.note || '', at: b.at });
+  for (const b of CFG.bank || []) if (!b.ask || requests.some(q => q.rw === b.id && q.ok)) hist.push({ kind: 'bank', amount: b.amount, title: b.amount >= 0 ? `${b.reward ? '🏆 ' : ''}From ${b.by || 'Dad'}` : `Taken by ${b.by || 'Dad'}`, label: b.note || '', at: b.at });
   const pending = [];
   for (const q of requests) {
     if (q.ask) continue;                           // ⏰ asking for phone time (coins it cost: from CFG.askOk below)
+    if (q.rw) continue;                            // 🏆 his answer to a reward from the remote (the coins count above, only when he took it)
     if (q.chore) {                                 // 📋 a task he says is done: coins once Mom or Dad approve
       const d = CFG.choreOk?.[q.id];
       if (d?.ok && d.coins > 0) hist.push({ kind: 'chore', amount: Math.round(d.coins), title: `📋 ${d.title || 'Task'}`, label: d.by ? `OK from ${d.by}` : '', at: d.at || q.at, id: q.id });
@@ -1028,6 +1033,9 @@ function choreState(ch, requests) {
 /* ---------- 📱 phone control rules (Dad's desk, parent app; Guard has the same in Java) ---------- */
 /* ---------- ⏰ asking for phone time · 💬 messages to him ---------- */
 const askCfg = () => ({ ...CFG_DEFAULT.ask, ...(CFG.ask || {}) });
+/* 🏆 rewards from the remote wait for his answer: he takes them (coins go in) or says no (nothing). */
+const rewardAnswer = (b, requests = []) => requests.find(q => q.rw === b.id);
+const rewardsWaiting = (requests = []) => (CFG.bank || []).filter(b => b.ask && b.id && !rewardAnswer(b, requests));
 function askState(requests = [], now = Date.now()) {
   const A = askCfg(), asks = requests.filter(q => q.ask && !q.cancelled).sort((a, b) => b.at - a.at), last = asks[0], d = last && CFG.askOk?.[last.id];
   const pending = last && !d && now - last.at < A.wait * 60000 ? last : null, cool = d && !d.ok ? d.at + A.cool * 60000 : 0;
@@ -1042,10 +1050,36 @@ const untilFromTime = s => { const [h, m] = String(s).split(':').map(Number); co
    CFG.puns = [{id, type, name, owner, min, at, st: wait|run|done|cancel, end, endBy, why, term}] (old finished ones move to log/punish-archive.json).
    CFG.punRun = {owner, ids, from}: the punishments running now, one after another. Only one parent's punishment runs at a time.
    The minutes pause during sleep time. Only the parent who gave it can activate, cancel or end it (Dad's desk can override, with a reason). */
+/* 📥 videos kept on the phone (Cache API): the remotes and the app play them from the phone, not from the internet each time.
+   Studio puts a content hash in every file name, so a kept file never goes stale; a new video = a new name = downloaded once. */
+const MBLOB = {};
+async function mediaLocal(u, store = 'ws-media') {
+  if (!u) return ''; if (MBLOB[u]) return MBLOB[u];
+  if (!('caches' in self) || !/^https?:/.test(u)) return u;
+  try { const c = await caches.open(store); let r = await c.match(u);
+    if (!r) { const f = await fetch(u); if (!f.ok) return u; await c.put(u, f.clone()); r = f; }
+    return MBLOB[u] = URL.createObjectURL(await r.blob()); } catch { return u; }
+}
+async function mediaWarm(urls, store = 'ws-media') {        // download what's missing, switch the players on screen to the phone's copy, forget videos no longer used
+  const want = [...new Set(urls.filter(Boolean))];
+  try { if ('caches' in self) { const c = await caches.open(store); for (const k of await c.keys()) if (!want.includes(k.url)) await c.delete(k); } } catch {}
+  for (const u of want) { const b = await mediaLocal(u, store); if (b !== u) document.querySelectorAll('video[data-u]').forEach(v => { if (v.dataset.u === u && v.getAttribute('src') !== b) { v.src = b; v.play().catch(() => {}); } }); }
+}
+const vsrc = u => `data-u="${esc(u)}" src="${esc(MBLOB[u] || u)}"`;
+/* 🌙 weekly sleep time: night.days[0..6] (0 = Sunday) = {on, from, to}. A night belongs to the evening's day: Friday's row = Friday 23:15 → Saturday 06:00.
+   Without days every day uses night.from / night.to (older settings). */
+const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], DOW_ORDER = [1, 2, 3, 4, 5, 6, 0];
+function sleepDays(night) { return DOW.map((_, i) => { const r = night?.days?.[i]; return { on: r ? r.on !== false : true, from: r?.from || night?.from || '23:10', to: r?.to || night?.to || '06:10' }; }); }
+function asleepAt(night, ms) {
+  if (!night?.on) return false;
+  const d = new Date(ms), m = d.getHours() * 60 + d.getMinutes(), w = d.getDay(), D = sleepDays(night);
+  const a = D[w], af = hm(a.from), at = hm(a.to); if (a.on && (af <= at ? m >= af && m < at : m >= af)) return true;
+  const y = D[(w + 6) % 7], yf = hm(y.from), yt = hm(y.to); return y.on && yf > yt && m < yt;      // last night's sleep, still running this morning
+}
 function awakeMs(a, b, night = ctlCfg().night) {           // ms between a and b that are NOT in sleep time
   if (b <= a) return 0; if (!night?.on) return b - a;
-  const f = hm(night.from), t = hm(night.to); let ms = 0;
-  for (let x = a; x < b;) { const d = new Date(x), m = d.getHours() * 60 + d.getMinutes(), asleep = f <= t ? m >= f && m < t : m >= f || m < t;
+  let ms = 0;
+  for (let x = a; x < b;) { const d = new Date(x), asleep = asleepAt(night, x);
     const next = Math.min(b, x - (d.getSeconds() * 1000 + d.getMilliseconds()) + 60000); if (!asleep) ms += next - x; x = next; }
   return ms;
 }
@@ -1142,7 +1176,7 @@ function ctlWhy(now = clock(), used = null) {
   if (Date.now() < (c.freeUntil || 0)) return null;
   if (c.mode === 'lock') return `${c.by || 'Dad'} locked the phone`;
   if (Date.now() < (c.lockUntil || 0)) return `${c.lockBy || 'Dad'} locked the phone until ${hhmm(c.lockUntil)}`;
-  if (c.night.on) { const m = nowMin(now), f = hm(c.night.from), t = hm(c.night.to); if (f <= t ? m >= f && m < t : m >= f || m < t) return 'Sleep time'; }
+  if (asleepAt(c.night, +now)) return 'Sleep time';
   if (c.mode === 'study' && !excused(ymd(now))) { const done = new Set(sessOn(ymd(now)).filter(x => x.slot >= 0).map(x => x.slot)); if (CFG.slots.some((s, i) => nowMin(now) >= hm(s.from) && !done.has(i))) return 'English first'; }
   if (c.earn.on && used != null && earnState(used).left <= 0) return 'No game time left';
   return null;
@@ -1945,11 +1979,11 @@ const speakToday = () => { const d = Math.floor(new Date(ymd() + 'T12:00').getTi
    Words/media: content/words.json (published from Studio)
    Storage: IndexedDB · Rules (schedule, rewards): CFG
    ========================================================= */
-const APP_VERSION = '2.1';   // 0.1 app + Studio · 0.2 online link, signed rules, admin page · 0.3 avatar, real snow · 0.4 irregular verbs
+const APP_VERSION = '2.2';   // 0.1 app + Studio · 0.2 online link, signed rules, admin page · 0.3 avatar, real snow · 0.4 irregular verbs
 const DAY = 86400000;
 const REVIEW_DAYS = [2, 5, 12, 30, 60, 120];
 const ACTIVE_CAP = 12;                                   // items in rotation at a time
-const MEDIA_KEYS = ['home', 'done', 'ok', 'bad', 'alert', 'border'];   // … · 🖼️ border: Dad's screen frame over the 9:16 clips        // home scene · session-finished video · correct / wrong reaction
+const MEDIA_KEYS = ['home', 'done', 'ok', 'bad', 'alert', 'border', 'mom_reward', 'dad_reward'];   // 🏆 Mom's / Dad's 1:1 reward clip   // … · 🖼️ border: Dad's screen frame over the 9:16 clips        // home scene · session-finished video · correct / wrong reaction
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const clock = () => new Date();                          // the phone's own time
 
@@ -2426,7 +2460,7 @@ async function openAsk() {
 let msgsNoticing = false;
 async function msgMedia(m) {
   if (m.anim && await blobGet('media:anim:' + m.anim)) return mediaOrPh('anim:' + m.anim, 'reward');
-  if (m.url) return `<div class="media" style="width:100%;height:100%">${/\.(mp4|webm|mov)(\?|$)/i.test(m.url) ? `<video src="${esc(m.url)}" autoplay loop playsinline></video>` : `<img src="${esc(m.url)}" alt="">`}</div>`;
+  if (m.url) { const u = await mediaLocal(m.url, 'ws-app-media'); return `<div class="media" style="width:100%;height:100%">${/\.(mp4|webm|mov)(\?|$)/i.test(m.url) ? `<video src="${esc(u)}" autoplay loop playsinline></video>` : `<img src="${esc(u)}" alt="">`}</div>`; }
   return `<div class="msg-ico">${m.kind === 'gift' ? '🎁' : m.kind === 'no' ? '❌' : m.kind === 'lock' ? '🔒' : m.kind === 'unlock' ? '🔓' : '💬'}</div>`;
 }
 async function noticeMsgs() {
@@ -2445,7 +2479,32 @@ async function noticeMsgs() {
       sc.addEventListener('click', e => { if (e.target.closest('[data-m]')) { sc.close(); res(); } });
     });
     render();
-  } finally { msgsNoticing = false; }
+  } finally { msgsNoticing = false; setTimeout(() => noticeRewards(), 400); }
+}
+/* 🏆 a reward from Mom / Dad (parent remote): he takes it (coins go in) or says no. Until he answers it comes back every time he opens the app. */
+let rewardsNoticing = false;
+async function noticeRewards() {
+  if (rewardsNoticing || sess || msgsNoticing) return; rewardsNoticing = true;
+  let any = false;
+  try {
+    for (const b of rewardsWaiting(REQ)) {
+      if (REQ.some(q => q.rw === b.id)) continue;
+      const key = b.media || (/mom|mum|мам/i.test(b.by || '') ? 'mom_reward' : 'dad_reward'), who = b.by || 'Dad';
+      const ok = await new Promise(async res => {
+        const sc = openScrim(`<div class="dlg msg-pop rw-pop"><div class="rw-media">${await mediaOrPh(key, 'reward')}</div>
+          <h2>🏆 You got a reward from ${esc(who)}!</h2><div class="rw-coins">+${fullCoins(b.amount)} coins</div>${b.note ? `<p class="msg-text">${esc(b.note)}</p>` : ''}
+          <div class="btn-row"><button class="ghost" data-rw="no">❌ Reject</button><button class="primary gold" data-rw="ok">✅ Accept</button></div></div>`);
+        sc.addEventListener('click', e => { const t = e.target.closest('[data-rw]'); if (!t) return;
+          if (t.dataset.rw === 'no' && !confirm(`Say no to ${fullCoins(b.amount)} coins from ${who}?`)) return;
+          sc.close(); res(t.dataset.rw === 'ok'); });
+      });
+      REQ.push({ id: uid(), at: Date.now(), rw: b.id, ok, amount: 0 }); await kvSet('requests', REQ); any = true;
+      if (ok) { confetti(80); toast(`+${fullCoins(b.amount)} coins ✓`, 3000); }
+      notify('reward', ok ? `🏆 ${CFG.name || 'He'} took your reward` : `❌ ${CFG.name || 'He'} said no to your reward`, `${fullCoins(b.amount)} coins from ${who}${b.note ? ` · ${b.note}` : ''}`, [ok ? 'trophy' : 'x']);
+      render();
+    }
+    if (any) syncData();
+  } finally { rewardsNoticing = false; }
 }
 /* ---------- 🎤 speaking challenge ---------- */
 const speakDoneToday = () => LOG.some(x => x.kind === 'speak' && x.day === ymd());
@@ -3257,6 +3316,7 @@ async function pullRules() {
   if (changed && !sess) { render(); noticeDecisions(); checkBadges(); }
   if (!sess) setTimeout(noticeChores, 2200);
   if (!sess) setTimeout(() => noticeMsgs(), 1200);
+  if (!sess) setTimeout(() => noticeRewards(), 2000);
   if (!sess) { setTimeout(checkTiers, 900); setTimeout(checkDeals, 1600); setTimeout(() => checkAlert(), 2600); }
   if (!sess) checkPenalties();
   if (!sess) noticeSpot();
@@ -3271,7 +3331,7 @@ async function pushLog() {
     await kvSet('sessions', LOG); await kvSet('shas', shas);
   }
   const state = { v: 1, updated: Date.now(), tz: new Date().getTimezoneOffset(), app: APP_VERSION, cfgV: CFG.v || 0, learned: learnedCount(), peak: peakLearned(), verbs: verbLearned(), vpeak: peakVerbs(), verbTotal: verbList().length,
-    items: words.map(w => ({ id: w.id, en: w.en, ...(isVerb(w) ? { verb: 1 } : { tier: tierOfWord(w) }), count: w.count || 0, learned: !!w.learned, seen: w.seen || 0, wrong: w.wrong || 0, lastSeen: w.lastSeen || 0, stage: w.stage || 0, nextReview: w.nextReview || 0, learnedAt: w.learnedAt || 0, lapses: w.lapses || 0, lastWrong: w.lastWrong || 0, wt: w.wt || {}, pace: w.pace || 1 })), events: EV.slice(-300), requests: REQ.filter((q, i) => q.deal || q.chore || i >= REQ.length - 200), coins: treasury(REQ).balance, goal: GOAL, tier: myTier(), runs: RUNS.length, best: bestRun(), grammar: gState() };
+    items: words.map(w => ({ id: w.id, en: w.en, ...(isVerb(w) ? { verb: 1 } : { tier: tierOfWord(w) }), count: w.count || 0, learned: !!w.learned, seen: w.seen || 0, wrong: w.wrong || 0, lastSeen: w.lastSeen || 0, stage: w.stage || 0, nextReview: w.nextReview || 0, learnedAt: w.learnedAt || 0, lapses: w.lapses || 0, lastWrong: w.lastWrong || 0, wt: w.wt || {}, pace: w.pace || 1 })), events: EV.slice(-300), requests: REQ.filter((q, i) => q.deal || q.chore || q.rw || i >= REQ.length - 200), coins: treasury(REQ).balance, goal: GOAL, tier: myTier(), runs: RUNS.length, best: bestRun(), grammar: gState() };
   const sig = JSON.stringify([JSON.stringify(state.requests), state.goal, state.learned, state.peak, state.verbs, state.vpeak, state.cfgV, state.items.map(i => [i.count, i.learned, i.seen, i.wrong, i.nextReview, i.lapses]), EV.length, JSON.stringify(G.st), G.unit]);
   if (months.length || sig !== await kvGet('stateSig')) { shas['log/state.json'] = await gh.put('log/state.json', b64.utf8(JSON.stringify(state)), 'state', shas['log/state.json'] || undefined); await kvSet('shas', shas); await kvSet('stateSig', sig); }
 }
