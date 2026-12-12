@@ -2587,6 +2587,7 @@ function vGuard() {
     · alerts today: <b>${GUARD.day === ymd() ? GUARD.alerts || 0 : 0}</b>${GUARD.battery === false ? ' · ⚠ battery saver may stop it' : ''} · Guard ${esc(GUARD.v || '?')}</div>
     ${silent ? '<div class="hint" style="margin-top:4px">Silent means: phone off or no internet, or Guard was force-stopped or uninstalled.</div>' : ''}
     ${GUARD.usage === false ? '<div class="hint" style="margin-top:4px">⚠ "Usage access" is off: no Yeti video on blocked apps and no phone usage.</div>' : ''}
+    ${GUARD.usageNote || GUARD.updNote ? `<div class="hint" style="margin-top:4px">📊 Usage report: ${esc(GUARD.usageNote || '–')}${GUARD.updNote ? ` · 🔄 ${esc(GUARD.updNote)}` : ''}</div>` : ''}
     ${(GUARD.cheats || []).length ? `<div class="hint" style="margin-top:6px"><b style="color:var(--bad)">🚫 Tricks caught:</b> ${(GUARD.cheats || []).slice(-5).reverse().map(c => `${esc(c.what)} (${new Date(c.at).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })})`).join(' · ')}</div>` : ''}</div>`;
 }
 
