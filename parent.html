@@ -417,6 +417,10 @@ div#snow{position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.5;
 .msg-anim video,.msg-anim img{width:100%;height:100%;object-fit:contain}.msg-ico{font-size:96px}.msg-text{font-size:18px;margin:6px 0 0;white-space:pre-wrap}
 /* 🖼️ screen border */
 .scr-border{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none;z-index:2}.msg-anim{position:relative}.al-acts{z-index:3}
+/* 🏆 reward pop-up: Mom's / Dad's 1:1 clip */
+.rw-pop .rw-media{width:min(260px,66vw);aspect-ratio:1/1;margin:0 auto 12px;border-radius:18px;overflow:hidden;background:#000}
+.rw-pop .rw-media .media video,.rw-pop .rw-media .media img{width:100%;height:100%;object-fit:cover}
+.rw-pop .rw-coins{font-size:30px;font-weight:800;color:var(--gold,#f5c451);margin:4px 0 8px}
 
 /* admin page additions (on top of app.css) */
 body{user-select:text;-webkit-user-select:text}
@@ -622,10 +626,37 @@ body.parent #wrap{max-width:560px}
 .uchart{width:100%;height:auto;display:block;margin:4px 0 6px}.uchart text{font-size:9px;fill:#8d9aa8}
 .uheat{display:grid;grid-template-columns:22px repeat(24,1fr);gap:2px;align-items:center;font-size:10px;color:var(--muted)}.uheat i{display:block;height:14px;background:var(--gold);border-radius:2px}
 .uins{background:var(--surface2);border-radius:12px;padding:8px 10px;margin:5px 0;font-size:14px}
-.utop div{display:grid;grid-template-columns:1fr auto 38px 46px;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}.utop small{text-align:right;color:var(--muted)}
+.utop>div:not(.uappd){display:grid;grid-template-columns:1fr auto 38px 46px;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}.utop small{text-align:right;color:var(--muted)}
 .up{color:#ff8a7a!important}.down{color:#8fd14f!important}
 /* status video: 16:9 or 9:16, always shown whole */
 .pstatus-v .pv16{aspect-ratio:auto;height:auto;max-height:56vh;object-fit:contain;background:transparent}.pstatus-v .vph{aspect-ratio:16/9;height:auto}
+/* 🌙 weekly sleep time */
+.sdays{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+.sday{display:flex;align-items:center;gap:6px;padding:4px 6px;border-radius:12px;border:1.5px solid transparent}
+.sday.today{border-color:var(--gold)}
+.sday label{display:flex;align-items:center;gap:6px;width:72px;flex:none}.sday label b{font-size:15px}
+.sday input[type=checkbox]{width:22px;height:22px;accent-color:var(--gold)}
+.psleep .sday input[type=time]{flex:1;min-width:0;padding:7px 6px;font-size:15px}
+.sday span{color:var(--muted)}
+.sday.off input[type=time]{opacity:.35}
+/* 🏆 reward: did he get it? */
+.prlist{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+.prr{display:flex;gap:10px;align-items:center;border-radius:12px;padding:8px 10px;background:var(--surface2);border-left:5px solid var(--muted)}
+.prr b{font-size:17px;min-width:64px}.prr span{flex:1;min-width:0;font-size:14px}.prr small{display:block;color:var(--muted);font-size:12px}
+.prr.s-ok{border-left-color:#3ecf6e}.prr.s-no{border-left-color:#ef5350}.prr.s-wait{border-left-color:var(--gold)}.prr.s-sent{border-left-color:#8aa}
+/* 📊 usage window: sections, tappable charts */
+.usec{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--surface2);border-radius:14px;padding:4px;margin:6px 0 10px;position:sticky;top:0;z-index:5}
+.usec button{border:0;background:transparent;color:var(--muted);font:inherit;font-size:13px;font-weight:700;padding:9px 2px;border-radius:10px}
+.usec button.on{background:var(--gold);color:#14202b}
+.uchart rect[data-utip]{cursor:pointer}.uchart rect[data-utip]:active{fill:rgba(255,255,255,.08)}
+.uchart .uval{font-size:9px;fill:var(--text)}
+.ubest{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.ubest div{background:var(--surface2);border-radius:12px;padding:10px;cursor:pointer;font-size:13px;color:var(--muted)}
+.ubest b{display:block;font-size:20px;color:var(--text);margin:2px 0}.ubest small{font-size:12px}
+.utop>div[data-uapp2]{cursor:pointer}.utop>div.on{outline:2px solid var(--gold);border-radius:10px}
+.uappd{background:var(--surface2);border-radius:12px;padding:8px;margin:4px 0 8px}
+.uheat i{cursor:pointer}
+.uday{display:flex;gap:8px;align-items:center}.uday .pin{flex:1;margin:0}.uday .pmini{min-width:44px;font-size:20px}
+.uempty{text-align:center;padding:30px 10px;font-size:40px}.uempty b{display:block;font-size:18px;margin:8px 0}.uempty span,.uempty small{display:block;font-size:14px;color:var(--muted);margin-top:6px}
 
 </style>
 </head>
@@ -861,10 +892,11 @@ function treasury(requests = [], opt = {}) {
   for (const f of CFG.fines || []) if (!CFG.penNo?.[f.id]) { const p = (CFG.penalties || []).find(x => x.id === f.pid); hist.push({ kind: 'penalty', amount: -Math.abs(f.amount), title: `⚠️ ${p?.title || 'Fine'}`, label: f.note || '', at: f.at, key: f.id, pid: f.pid }); }
   for (const [id, d] of Object.entries(CFG.speakOk || {})) if (d.ok && d.coins > 0) hist.push({ kind: 'speak', amount: Math.round(d.coins), title: '🎤 Speaking challenge', label: d.by ? `OK from ${d.by}` : '', at: d.at || 0, id });
   for (const [id, d] of Object.entries(CFG.askOk || {})) if (d.ok && d.coins > 0) hist.push({ kind: 'ask', amount: -Math.round(d.coins), title: `⏰ ${d.min} min phone time`, label: d.by ? `from ${d.by}` : '', at: d.at || 0, id });
-  for (const b of CFG.bank || []) hist.push({ kind: 'bank', amount: b.amount, title: b.amount >= 0 ? `${b.reward ? '🏆 ' : ''}From ${b.by || 'Dad'}` : `Taken by ${b.by || 'Dad'}`, label: b.note || '', at: b.at });
+  for (const b of CFG.bank || []) if (!b.ask || requests.some(q => q.rw === b.id && q.ok)) hist.push({ kind: 'bank', amount: b.amount, title: b.amount >= 0 ? `${b.reward ? '🏆 ' : ''}From ${b.by || 'Dad'}` : `Taken by ${b.by || 'Dad'}`, label: b.note || '', at: b.at });
   const pending = [];
   for (const q of requests) {
     if (q.ask) continue;                           // ⏰ asking for phone time (coins it cost: from CFG.askOk below)
+    if (q.rw) continue;                            // 🏆 his answer to a reward from the remote (the coins count above, only when he took it)
     if (q.chore) {                                 // 📋 a task he says is done: coins once Mom or Dad approve
       const d = CFG.choreOk?.[q.id];
       if (d?.ok && d.coins > 0) hist.push({ kind: 'chore', amount: Math.round(d.coins), title: `📋 ${d.title || 'Task'}`, label: d.by ? `OK from ${d.by}` : '', at: d.at || q.at, id: q.id });
@@ -1221,6 +1253,9 @@ function choreState(ch, requests) {
 /* ---------- 📱 phone control rules (Dad's desk, parent app; Guard has the same in Java) ---------- */
 /* ---------- ⏰ asking for phone time · 💬 messages to him ---------- */
 const askCfg = () => ({ ...CFG_DEFAULT.ask, ...(CFG.ask || {}) });
+/* 🏆 rewards from the remote wait for his answer: he takes them (coins go in) or says no (nothing). */
+const rewardAnswer = (b, requests = []) => requests.find(q => q.rw === b.id);
+const rewardsWaiting = (requests = []) => (CFG.bank || []).filter(b => b.ask && b.id && !rewardAnswer(b, requests));
 function askState(requests = [], now = Date.now()) {
   const A = askCfg(), asks = requests.filter(q => q.ask && !q.cancelled).sort((a, b) => b.at - a.at), last = asks[0], d = last && CFG.askOk?.[last.id];
   const pending = last && !d && now - last.at < A.wait * 60000 ? last : null, cool = d && !d.ok ? d.at + A.cool * 60000 : 0;
@@ -1235,10 +1270,36 @@ const untilFromTime = s => { const [h, m] = String(s).split(':').map(Number); co
    CFG.puns = [{id, type, name, owner, min, at, st: wait|run|done|cancel, end, endBy, why, term}] (old finished ones move to log/punish-archive.json).
    CFG.punRun = {owner, ids, from}: the punishments running now, one after another. Only one parent's punishment runs at a time.
    The minutes pause during sleep time. Only the parent who gave it can activate, cancel or end it (Dad's desk can override, with a reason). */
+/* 📥 videos kept on the phone (Cache API): the remotes and the app play them from the phone, not from the internet each time.
+   Studio puts a content hash in every file name, so a kept file never goes stale; a new video = a new name = downloaded once. */
+const MBLOB = {};
+async function mediaLocal(u, store = 'ws-media') {
+  if (!u) return ''; if (MBLOB[u]) return MBLOB[u];
+  if (!('caches' in self) || !/^https?:/.test(u)) return u;
+  try { const c = await caches.open(store); let r = await c.match(u);
+    if (!r) { const f = await fetch(u); if (!f.ok) return u; await c.put(u, f.clone()); r = f; }
+    return MBLOB[u] = URL.createObjectURL(await r.blob()); } catch { return u; }
+}
+async function mediaWarm(urls, store = 'ws-media') {        // download what's missing, switch the players on screen to the phone's copy, forget videos no longer used
+  const want = [...new Set(urls.filter(Boolean))];
+  try { if ('caches' in self) { const c = await caches.open(store); for (const k of await c.keys()) if (!want.includes(k.url)) await c.delete(k); } } catch {}
+  for (const u of want) { const b = await mediaLocal(u, store); if (b !== u) document.querySelectorAll('video[data-u]').forEach(v => { if (v.dataset.u === u && v.getAttribute('src') !== b) { v.src = b; v.play().catch(() => {}); } }); }
+}
+const vsrc = u => `data-u="${esc(u)}" src="${esc(MBLOB[u] || u)}"`;
+/* 🌙 weekly sleep time: night.days[0..6] (0 = Sunday) = {on, from, to}. A night belongs to the evening's day: Friday's row = Friday 23:15 → Saturday 06:00.
+   Without days every day uses night.from / night.to (older settings). */
+const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], DOW_ORDER = [1, 2, 3, 4, 5, 6, 0];
+function sleepDays(night) { return DOW.map((_, i) => { const r = night?.days?.[i]; return { on: r ? r.on !== false : true, from: r?.from || night?.from || '23:10', to: r?.to || night?.to || '06:10' }; }); }
+function asleepAt(night, ms) {
+  if (!night?.on) return false;
+  const d = new Date(ms), m = d.getHours() * 60 + d.getMinutes(), w = d.getDay(), D = sleepDays(night);
+  const a = D[w], af = hm(a.from), at = hm(a.to); if (a.on && (af <= at ? m >= af && m < at : m >= af)) return true;
+  const y = D[(w + 6) % 7], yf = hm(y.from), yt = hm(y.to); return y.on && yf > yt && m < yt;      // last night's sleep, still running this morning
+}
 function awakeMs(a, b, night = ctlCfg().night) {           // ms between a and b that are NOT in sleep time
   if (b <= a) return 0; if (!night?.on) return b - a;
-  const f = hm(night.from), t = hm(night.to); let ms = 0;
-  for (let x = a; x < b;) { const d = new Date(x), m = d.getHours() * 60 + d.getMinutes(), asleep = f <= t ? m >= f && m < t : m >= f || m < t;
+  let ms = 0;
+  for (let x = a; x < b;) { const d = new Date(x), asleep = asleepAt(night, x);
     const next = Math.min(b, x - (d.getSeconds() * 1000 + d.getMilliseconds()) + 60000); if (!asleep) ms += next - x; x = next; }
   return ms;
 }
@@ -1335,7 +1396,7 @@ function ctlWhy(now = clock(), used = null) {
   if (Date.now() < (c.freeUntil || 0)) return null;
   if (c.mode === 'lock') return `${c.by || 'Dad'} locked the phone`;
   if (Date.now() < (c.lockUntil || 0)) return `${c.lockBy || 'Dad'} locked the phone until ${hhmm(c.lockUntil)}`;
-  if (c.night.on) { const m = nowMin(now), f = hm(c.night.from), t = hm(c.night.to); if (f <= t ? m >= f && m < t : m >= f || m < t) return 'Sleep time'; }
+  if (asleepAt(c.night, +now)) return 'Sleep time';
   if (c.mode === 'study' && !excused(ymd(now))) { const done = new Set(sessOn(ymd(now)).filter(x => x.slot >= 0).map(x => x.slot)); if (CFG.slots.some((s, i) => nowMin(now) >= hm(s.from) && !done.has(i))) return 'English first'; }
   if (c.earn.on && used != null && earnState(used).left <= 0) return 'No game time left';
   return null;
@@ -1877,7 +1938,7 @@ const speakToday = () => { const d = Math.floor(new Date(ymd() + 'T12:00').getTi
    Simple buttons only: his day, lock / unlock his phone, free time, tasks with coins, phone usage.
    All the settings stay in Dad's desk on the PC. Changes are signed with Dad's key (it came with the link).
    ========================================================= */
-const PARENT_VERSION = '2.0';
+const PARENT_VERSION = '2.1';
 const DAY = 86400000;
 let P = JSON.parse(localStorage.getItem('ws-parent') || 'null');      // {o: owner, t: token, a?: api, k: this remote's own key {priv, pub}, id, m: Dad's master public key, keys: trusted remotes, n: 'Mom' | 'Dad'}
 let CFG = structuredClone(CFG_DEFAULT), LOG = [], STATE = null, GUARD = null, USAGE = null, busy = '', loadedAt = 0, uDay = '';
@@ -1890,7 +1951,7 @@ let ANIMS = null;
 function setT(m) { TMIN = Math.min(720, Math.max(1, Math.round(m))); try { localStorage.setItem('ws-tmin', TMIN); } catch {}
   const r = $('#t-min'); if (r) r.value = TMIN; const l = $('#t-lbl'); if (l) l.textContent = `${fmtDur(TMIN)} · until ${hhmm(Date.now() + TMIN * 60000)}`; document.querySelectorAll('.t-dur').forEach(x => x.textContent = fmtDur(TMIN)); }
 document.addEventListener('input', e => { if (e.target.id === 't-min') setT(+e.target.value); });
-document.addEventListener('change', e => { if (e.target.id === 'm-tell') try { localStorage.setItem('ws-tell', e.target.checked ? '1' : '0'); } catch {} });   // 🎞️ the Studio animation set: name -> URL (for messages to him)
+document.addEventListener('change', e => { if (e.target.classList?.contains('sd-on')) e.target.closest('.sday')?.classList.toggle('off', !e.target.checked); if (e.target.id === 'm-tell') try { localStorage.setItem('ws-tell', e.target.checked ? '1' : '0'); } catch {} });   // 🎞️ the Studio animation set: name -> URL (for messages to him)
 const ago = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'just now' : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} d ago`; };
 const hmin = m => fmtDur(m);
 let toastT; function toast(msg, ms = 3000) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), ms); }
@@ -1928,7 +1989,7 @@ async function loadAll() {
     LOG.sort((a, b) => a.start - b.start);
     const rd = async p => { const t = await gh.text(p).catch(() => null); try { return t ? JSON.parse(t.text) : null; } catch { return null; } };
     [STATE, GUARD, USAGE] = await Promise.all([rd('log/state.json'), rd('log/guard.json'), rd('log/usage.json')]);
-    if (!ANIMS) try { const r = await fetch('content/words.json', { cache: 'no-cache' }); SITE = (await r.json()).media || {}; ANIMS = Object.fromEntries(Object.entries(SITE.anims || {}).map(([n, p]) => [n, new URL(p, location.href).href])); } catch { ANIMS = {}; }
+    if (!ANIMS) try { const r = await fetch('content/words.json', { cache: 'no-cache' }); SITE = (await r.json()).media || {}; setTimeout(warmRemote, 400); ANIMS = Object.fromEntries(Object.entries(SITE.anims || {}).map(([n, p]) => [n, new URL(p, location.href).href])); } catch { ANIMS = {}; }
     busy = '';
   } catch (e) { busy = ''; toast(e.message, 8000); }
   render();
@@ -2034,7 +2095,10 @@ function vSleep() {
   const n = ctlCfg().night;
   return `<div class="panel psleep"><div class="kicker">🌙 Sleep time</div>
     <label class="prow"><span>Sleep time on</span><input type="checkbox" id="s-on" ${n.on ? 'checked' : ''}></label>
-    <div class="prow"><span>From</span><input type="time" id="s-from" value="${n.from}"><span>to</span><input type="time" id="s-to" value="${n.to}"></div>
+    <div class="sdays">${(() => { const D = sleepDays(n), today = new Date().getDay(); return DOW_ORDER.map(i => `<div class="sday ${D[i].on ? '' : 'off'} ${i === today ? 'today' : ''}" data-sd="${i}">
+      <label><input type="checkbox" class="sd-on" ${D[i].on ? 'checked' : ''}><b>${DOW[i]}</b></label><input type="time" class="sd-from" value="${D[i].from}"><span>→</span><input type="time" class="sd-to" value="${D[i].to}"></div>`).join(''); })()}</div>
+    <button class="pbtn" data-act="sleepcopy">⬇ Copy Monday to every day</button>
+    <div class="hint">Each row: bedtime that evening → wake-up the next morning. Untick a day for no sleep time that night.</div>
     <label class="prow"><span>The whole phone sleeps<small>only calls and the alarm work</small></span><input type="checkbox" id="s-all" ${n.all !== false ? 'checked' : ''}></label>
     <button class="pbtn gold" data-act="sleepsave">Save sleep time</button>
     <div class="hint">🌙 goodnight.mp4 plays when it starts, ☀️ Goodmorning.mp4 when it ends (Shredder Guard 2.6+).</div></div>`;
@@ -2066,7 +2130,7 @@ function vUsage() {
   const RULE = { always: ['✅', 'Allowed'], rules: ['⏱', 'Rules'], off: ['⛔', 'Blocked'] };
   const cats = {}; for (const [p, m] of apps) { const k = appCat(p); cats[k] = (cats[k] || 0) + m; }
   const catList = Object.entries(cats).sort((a, b) => b[1] - a[1]), tot = Math.max(1, D.total);
-  const n = c.night, nf = hm(n.from), nt = hm(n.to), inNight = h => n.on && [0, 30].some(mm => { const k = h * 60 + mm; return nf <= nt ? k >= nf && k < nt : k >= nf || k < nt; });
+  const n = c.night, inNight = h => [0, 30].some(mm => asleepAt(n, new Date(d + 'T00:00').getTime() + (h * 60 + mm) * 60000));
   const hours = Array.isArray(D.hours) ? D.hours : null, hmax = Math.max(10, ...(hours || [0]));
   const fresh = d === today && USAGE.now && Date.now() - USAGE.at < 20 * 60000;
   const week = {}; let wtot = 0; for (const k of days) { wtot += USAGE.days[k].total; for (const [p, m] of Object.entries(USAGE.days[k].apps || {})) week[p] = (week[p] || 0) + m; }
@@ -2143,8 +2207,14 @@ document.addEventListener('click', async e => {
   if (busy) return;
   if (d.mode) { const tell = $('#m-tell')?.checked !== false, kind = d.mode === 'lock' ? 'lock' : d.mode === 'off' ? 'unlock' : 'msg', anim = tell ? msgAnimDefault(kind, ANIMS) : '';
     return change(C => phoneAct(C, { act: d.mode, by: P.n, tell, anim, url: anim ? ANIMS?.[anim] || '' : '' }), 'phone: ' + d.mode); }
-  if (d.act === 'sleepsave') { const on = $('#s-on').checked, from = $('#s-from').value, to = $('#s-to').value, all = $('#s-all').checked; if (!from || !to) return toast('Set both times.');
-    return change(C => { const c = ctlCfg(); C.control = { ...c, night: { ...c.night, on, from, to, all } }; }, `sleep time ${on ? from + '–' + to : 'off'}`); }
+  if (d.act === 'sleepcopy') { const rows = [...document.querySelectorAll('.sday')], m = rows.find(r => r.dataset.sd === '1'); if (!m) return;
+    for (const r of rows) { r.querySelector('.sd-on').checked = m.querySelector('.sd-on').checked; r.querySelector('.sd-from').value = m.querySelector('.sd-from').value; r.querySelector('.sd-to').value = m.querySelector('.sd-to').value; r.classList.toggle('off', !m.querySelector('.sd-on').checked); }
+    return toast('Copied. Change any day, then Save.', 2500); }
+  if (d.act === 'sleepsave') { const on = $('#s-on').checked, all = $('#s-all').checked, days = [];
+    for (const r of document.querySelectorAll('.sday')) days[+r.dataset.sd] = { on: r.querySelector('.sd-on').checked, from: r.querySelector('.sd-from').value, to: r.querySelector('.sd-to').value };
+    if (days.some(x => x && x.on && (!x.from || !x.to))) return toast('Set both times for every ticked day.');
+    const mon = days[1] || { from: '23:10', to: '06:10' };
+    return change(C => { const c = ctlCfg(); C.control = { ...c, night: { ...c.night, on, all, days, from: mon.from, to: mon.to } }; }, `sleep time ${on ? 'weekly' : 'off'}`); }
   if (d.free !== undefined) { const m = +d.free; return change(C => { const c = ctlCfg(); C.control = { ...c, freeUntil: m ? Math.max(Date.now(), c.freeUntil || 0) + m * 60000 : 0 }; }, m ? `phone: +${m} min free` : 'phone: free time ended'); }
   if (d.w) { const ok = d.w === 'ok', id = d.id, T = treasury(REQS());
     if (d.k === 'wd') { const q = REQS().find(x => x.id === id); return change(C => { C.wd = { ...(C.wd || {}), [id]: { ok, at: Date.now(), amount: q?.amount || 0 } }; }, ok ? 'withdrawal approved' : 'withdrawal declined'); }
@@ -2176,11 +2246,11 @@ const ownerKey = n => String(n || '').toLowerCase() === 'mom' ? 'mom' : 'dad';
 const meKey = () => ownerKey(P?.n);
 const PUN_TYPES = () => (SITE.punish || []).filter(t => t && t.name);
 const punType = id => PUN_TYPES().find(t => t.id === id);
-let WIN = '', PSEL = new Set(), PTAB = 'mine', ARCH = { puns: null, msgs: null }, UDATA = null, URANGE = 30, UDAY = '', CQ = '';
+let WIN = '', PSEL = new Set(), PTAB = 'mine', ARCH = { puns: null, msgs: null }, UDATA = null, URANGE = 30, UDAY = '', CQ = '', USEC = 'over', UAPP = '';
 let PMIN = 30; try { PMIN = Math.min(720, Math.max(5, +localStorage.getItem('ws-pmin') || 30)); } catch {}
 let RCOINS = 500;
 const usedNow = () => GUARD && GUARD.day === ymd() && GUARD.gameMin >= 0 ? GUARD.gameMin : null;
-const vid = (url, cls, ph = '') => url ? `<video class="${cls}" src="${esc(url)}" autoplay muted loop playsinline></video>` : `<div class="${cls} vph">${ph}</div>`;
+const vid = (url, cls, ph = '') => url ? `<video class="${cls}" ${vsrc(url)} autoplay muted loop playsinline></video>` : `<div class="${cls} vph">${ph}</div>`;
 function modal(html) {
   const m = document.createElement('div'); m.className = 'pmodal'; m.innerHTML = `<div class="pmodal-box">${html}</div>`;
   document.body.appendChild(m); m.close = () => m.remove(); m.addEventListener('click', e => { if (e.target === m || e.target.closest('[data-mclose]')) m.close(); }); return m;
@@ -2209,12 +2279,12 @@ function vPunish() {
     <div class="ptimer"><button class="pmini" data-pstep="-5">−5</button><input type="range" id="p-min" min="5" max="720" step="5" value="${PMIN}"><button class="pmini" data-pstep="5">+5</button></div>
     <div class="ptl" id="p-lbl">${fmtDur(PMIN)}</div>
     <div class="psub">2 · What for (tap one)</div>
-    ${mine.length ? `<div class="ptypes">${mine.map(t => `<button class="ptype" data-ptype="${esc(t.id)}">${t.video ? `<video src="${esc(siteURL(t.video))}" muted loop autoplay playsinline></video>` : '<i>⛔</i>'}<b>${esc(t.name)}</b></button>`).join('')}</div>`
+    ${mine.length ? `<div class="ptypes">${mine.map(t => `<button class="ptype" data-ptype="${esc(t.id)}">${t.video ? `<video ${vsrc(siteURL(t.video))} muted loop autoplay playsinline></video>` : '<i>⛔</i>'}<b>${esc(t.name)}</b></button>`).join('')}</div>`
       : `<div class="hint">No punishments for ${esc(P.n)} yet. Add them on the PC: Studio → Media & levels → ⛔ Punishments (name, video, ${esc(P.n)}), then Publish.</div>`}
     <button class="pbtn wide" data-win="puns">📋 Punishment list${wait ? ` · ${wait} waiting` : ''} ›</button></div>`;
 }
 function punConfirm(t) {
-  const pn = punNow(), m = modal(`<div class="kicker">⛔ New punishment</div><h2>${esc(t.name)}</h2>${t.video ? `<video class="pv16" src="${esc(siteURL(t.video))}" autoplay muted loop playsinline></video>` : ''}
+  const pn = punNow(), m = modal(`<div class="kicker">⛔ New punishment</div><h2>${esc(t.name)}</h2>${t.video ? `<video class="pv16" ${vsrc(siteURL(t.video))} autoplay muted loop playsinline></video>` : ''}
     <p class="ptl">${fmtDur(PMIN)}</p><p class="hint">It goes to your punishment list and waits there until you activate it. ${pn ? `<br><b>${esc(pn.owner)}'s punishment is running now</b>, so you can only activate yours after it ends.` : ''}</p>
     <div class="pgrid g2"><button class="pbtn" data-mclose>Cancel</button><button class="pbtn" data-padd="list">📋 Add to the list</button></div>
     ${pn ? '' : `<button class="pbtn x wide" data-padd="now">⛔ Add and activate now</button>`}`);
@@ -2258,21 +2328,37 @@ function vPunWin() {
 function punDetail(id) {
   const p = allPuns().find(x => x.id === id); if (!p) return; const s = punState(p), own = p.owner === P.n, n = punNow();
   const f = t => t ? new Date(t).toLocaleString([], { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '–';
-  const m = modal(`<div class="kicker">⛔ ${esc(p.owner)}'s punishment</div><h2>${esc(p.name)}</h2>${punType(p.type)?.video ? `<video class="pv16" src="${esc(siteURL(punType(p.type).video))}" autoplay muted loop playsinline></video>` : ''}
+  const m = modal(`<div class="kicker">⛔ ${esc(p.owner)}'s punishment</div><h2>${esc(p.name)}</h2>${punType(p.type)?.video ? `<video class="pv16" ${vsrc(siteURL(punType(p.type).video))} autoplay muted loop playsinline></video>` : ''}
     <div class="pdl"><span>Status</span><b class="t-${PST[s][1]}">${PST[s][0]}</b><span>Time</span><b>${fmtDur(p.min)}${s === 'active' && n ? ` · ${fmtDur(n.curLeft / 60000)} left` : ''}</b><span>Given</span><b>${f(p.at)}</b><span>Activated</span><b>${f(p.act)}</b><span>Ended</span><b>${f(p.end)}${p.endBy ? ` · ${esc(p.endBy)}` : ''}</b>${p.why ? `<span>Reason</span><b>${esc(p.why)}</b>` : ''}</div>
     ${own ? `<div class="pgrid g3">${s === 'wait' ? `<button class="pbtn" data-pone="cancel">✖ Cancel</button><button class="pbtn gold2" data-pone="activate">▶ Activate</button>` : ''}${s === 'active' || s === 'queued' ? `<button class="pbtn x" data-pone="terminate">■ Terminate</button>` : ''}</div>` : `<div class="hint">Only ${esc(p.owner)} can change it.</div>`}
     <button class="pbtn wide" data-mclose>Close</button>`);
   m.addEventListener('click', e => { const b = e.target.closest('[data-pone]'); if (!b) return; m.close(); punDo(b.dataset.pone, [p.id]); });
 }
 
+/* 📥 keep the remote's videos on this phone */
+function warmRemote() {
+  const keys = [meKey() + '_vibe', 'mom_pun_on', 'mom_pun_off', 'dad_pun_on', 'dad_pun_off', 'lock_on', 'lock_off'];
+  mediaWarm([...keys.map(k => siteURL(SITE[k])), ...PUN_TYPES().map(t => siteURL(t.video))], 'ws-remote-media');
+}
 /* ---------- 🏆 rewards ---------- */
 function vReward() {
   return `<div class="panel prew"><div class="kicker">🏆 Reward</div>
     <div class="pcoins">${[100, 200, 500, 1000, 2000].map(v => `<button class="pc ${v === RCOINS ? 'on' : ''}" data-rc="${v}">+${fmtCoins(v)}</button>`).join('')}</div>
     <div class="ptimer" style="margin-top:8px"><input type="number" id="r-coins" min="1" step="50" value="${RCOINS}"><span class="hint">coins</span></div>
     <input id="r-note" class="pin" maxlength="120" placeholder="What for? e.g. Helped with dinner">
-    ${msgAnimSelect('gift', ANIMS)}
-    <button class="pbtn gold wide" data-act="reward">🏆 Send the reward</button></div>`;
+    <button class="pbtn gold wide" data-act="reward">🏆 Send the reward</button>
+    ${vRewardList()}</div>`;
+}
+/* did he get it? 📤 sent → 📱 on his phone → ✅ taken / ❌ said no */
+function rewardStatus(b) {
+  const a = rewardAnswer(b, REQS());
+  if (a) return a.ok ? ['ok', `✅ Taken ${ago(a.at)}`] : ['no', `❌ He said no ${ago(a.at)}`];
+  if (STATE?.updated > b.at) return ['wait', '📱 On his phone · waiting for his answer'];
+  return ['sent', '📤 Sent · his phone hasn\'t picked it up yet'];
+}
+function vRewardList() {
+  const list = (CFG.bank || []).filter(b => b.ask && b.id).slice(-5).reverse(); if (!list.length) return '';
+  return `<div class="prlist">${list.map(b => { const [k, t] = rewardStatus(b); return `<div class="prr s-${k}"><b>+${fullCoins(b.amount)}</b><span>${esc(b.by || '')}${b.note ? ` · ${esc(b.note)}` : ''}<small>${hhmm(b.at)} · ${t}</small></span></div>`; }).join('')}</div>`;
 }
 
 /* ---------- 💬 every message, for ever ---------- */
@@ -2292,7 +2378,8 @@ function vChatWin() {
 /* ---------- 📊 phone usage: graphs, trends, analysis, 5 years ---------- */
 function vUsageCard() {
   if (!USAGE) return `<div class="panel"><div class="kicker">📊 Phone usage</div><div class="hint">Comes from Shredder Guard (needs "Usage access" on his phone).</div>
-    ${GUARD ? `<div class="hint">Guard ${esc(GUARD.v || '?')} · Usage access ${GUARD.usage ? '✅' : '❌ off'} · last report: <b>${esc(GUARD.usageNote || 'no info (Guard 2.9 tells more)')}</b></div>` : '<div class="hint">No report from Guard yet.</div>'}</div>`;
+    ${GUARD ? `<div class="hint">Guard ${esc(GUARD.v || '?')} · Usage access ${GUARD.usage ? '✅' : '❌ off'} · last report: <b>${esc(GUARD.usageNote || 'no info (Guard 2.9 tells more)')}</b></div>` : '<div class="hint">No report from Guard yet.</div>'}
+    <button class="pbtn wide" data-win="usage">📊 Open the usage window ›</button></div>`;
   const days = Object.keys(USAGE.days || {}).sort(), D = USAGE.days[days.at(-1)] || {}, max = Math.max(1, ...days.map(k => USAGE.days[k].total));
   const fresh = USAGE.now && Date.now() - USAGE.at < 20 * 60000;
   return `<div class="panel puse"><div class="kicker">📊 Phone usage · today</div>
@@ -2300,7 +2387,7 @@ function vUsageCard() {
     ${D.night > 0 ? `<div class="ubad">🌙 ${fmtDur(D.night)} during sleep time</div>` : ''}
     ${fresh ? `<div class="unow">▶ Now: <b>${esc(USAGE.labels?.[USAGE.now.p] || USAGE.now.p)}</b> · since ${hhmm(USAGE.now.since)}</div>` : ''}
     <div class="umini">${days.map(k => `<i style="height:${Math.round(USAGE.days[k].total / max * 100)}%"></i>`).join('')}</div>
-    <button class="pbtn wide" data-win="usage">📊 Graphs, trends & history ›</button></div>`;
+    <button class="pbtn gold wide" data-win="usage">📊 Open the usage window: graphs, apps, history ›</button></div>`;
 }
 async function loadUsageHistory() {
   const yNow = new Date().getFullYear(), days = {}, labels = {}, cats = {};
@@ -2311,14 +2398,17 @@ async function loadUsageHistory() {
 }
 const dKey = d => ymd(d);
 function uRange(n, offset = 0) { const out = []; const t = new Date(); t.setHours(12, 0, 0, 0); for (let i = n - 1 + offset; i >= offset; i--) { const d = new Date(t); d.setDate(t.getDate() - i); out.push(dKey(d)); } return out; }
-function svgBars(vals, { labels = [], color = '#e9a85a', line = null, h = 120, fmt = v => fmtDur(v), stack = null } = {}) {
-  const W = 320, n = Math.max(1, vals.length), bw = W / n, max = Math.max(1, ...vals, ...(line || []).filter(x => x != null)) * 1.1;
+function svgBars(vals, { labels = [], color = '#e9a85a', line = null, h = 120, fmt = v => fmtDur(v), stack = null, keys = null, tips = [], ref = null, vals: showVals = false } = {}) {
+  const W = 320, n = Math.max(1, vals.length), bw = W / n, top = Math.max(1, ...vals, ...(line || []).filter(x => x != null)), max = Math.max(top, ref && top > ref * .6 ? ref : 0) * 1.12;
+  const attr = (i, v) => `data-utip="${esc((tips[i] || labels[i] || '') + ' · ' + fmt(v))}"${keys?.[i] ? ` data-uday="${keys[i]}"` : ''}`;
   const bars = vals.map((v, i) => { const y = h - v / max * h;
-    if (stack) { let acc = 0; return stack[i].map(([c, m]) => { const hh = m / max * h, r = `<rect x="${i * bw + bw * .12}" y="${h - acc - hh}" width="${bw * .76}" height="${hh}" fill="${c}"><title>${labels[i] || ''} ${fmt(m)}</title></rect>`; acc += hh; return r; }).join(''); }
-    return `<rect x="${i * bw + bw * .12}" y="${y}" width="${bw * .76}" height="${h - y}" rx="${Math.min(3, bw / 4)}" fill="${color}"><title>${labels[i] || ''} · ${fmt(v)}</title></rect>`; }).join('');
-  const ln = line ? `<polyline fill="none" stroke="#6fd3ff" stroke-width="2" points="${line.map((v, i) => v == null ? '' : `${i * bw + bw / 2},${h - v / max * h}`).filter(Boolean).join(' ')}"/>` : '';
+    const hit = `<rect x="${i * bw}" y="0" width="${bw}" height="${h}" fill="transparent" ${attr(i, v)}/>`;   // the whole column is tappable
+    if (stack) { let acc = 0; return stack[i].map(([c, m]) => { const hh = m / max * h, r = `<rect x="${i * bw + bw * .12}" y="${h - acc - hh}" width="${bw * .76}" height="${hh}" fill="${c}"/>`; acc += hh; return r; }).join('') + hit; }
+    return `<rect x="${i * bw + bw * .12}" y="${y}" width="${bw * .76}" height="${h - y}" rx="${Math.min(3, bw / 4)}" fill="${color}"/>${showVals && v ? `<text class="uval" x="${i * bw + bw / 2}" y="${Math.max(10, y - 3)}" text-anchor="middle">${esc(fmt(v))}</text>` : ''}${hit}`; }).join('');
+  const ln = line ? `<polyline fill="none" stroke="#6fd3ff" stroke-width="2" pointer-events="none" points="${line.map((v, i) => v == null ? '' : `${i * bw + bw / 2},${h - v / max * h}`).filter(Boolean).join(' ')}"/>` : '';
+  const rl = ref && max > ref ? `<line x1="0" x2="${W}" y1="${h - ref / max * h}" y2="${h - ref / max * h}" stroke="#ef5350" stroke-dasharray="4 4" stroke-width="1" pointer-events="none"/>` : '';
   const ticks = labels.length ? labels.map((l, i) => l && (n <= 12 || i % Math.ceil(n / 8) === 0) ? `<text x="${i * bw + bw / 2}" y="${h + 12}" text-anchor="middle">${esc(l)}</text>` : '').join('') : '';
-  return `<svg class="uchart" viewBox="0 0 ${W} ${h + 16}" preserveAspectRatio="none">${bars}${ln}${ticks}</svg>`;
+  return `<svg class="uchart" viewBox="0 0 ${W} ${h + 16}" preserveAspectRatio="none">${rl}${bars}${ln}${ticks}</svg>`;
 }
 function uStats(keys) {
   const D = UDATA.days, have = keys.filter(k => D[k]), tot = have.reduce((a, k) => a + (D[k].total || 0), 0), apps = {}, cats = {};
@@ -2331,19 +2421,26 @@ function appCatU(p) { const keep = USAGE; USAGE = { cats: UDATA.cats }; const c 
 function vUsageWin() {
   const top = `<div class="pwin-top"><button class="pmini" data-win="">‹ Back</button><b>📊 Phone usage</b><span></span></div>`;
   if (!UDATA) return `<div class="pwin">${top}<div class="hint">Loading the history…</div></div>`;
-  const N = URANGE, keys = uRange(N), prev = uRange(N, N), S = uStats(keys), Sp = uStats(prev), D = UDATA.days, L = p => esc(UDATA.labels[p] || p);
+  const D = UDATA.days, L = p => esc(UDATA.labels[p] || p);
+  if (!Object.keys(D).length) return `<div class="pwin puse">${top}<div class="uempty">📊<b>No usage data yet</b><span>It comes from Shredder Guard on his phone every 10 minutes.</span>
+    ${GUARD ? `<small>Guard ${esc(GUARD.v || '?')} · Usage access ${GUARD.usage ? '✅' : '❌ off'} · last report: ${esc(GUARD.usageNote || '–')}${GUARD.updNote ? ` · 🔄 ${esc(GUARD.updNote)}` : ''}</small>` : ''}</div></div>`;
+  const N = URANGE, keys = uRange(N), prev = uRange(N, N), S = uStats(keys), Sp = uStats(prev);
   const pct = (a, b) => b > 0 ? Math.round((a - b) / b * 100) : null, ch = pct(S.avg, Sp.avg);
   // buckets: days (≤ 90), weeks (1 year), months (5 years)
-  const bucket = N <= 90 ? k => k : N <= 366 ? k => { const d = new Date(k + 'T12:00'); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return dKey(d); } : k => k.slice(0, 7);
+  const byDay = N <= 90, bucket = byDay ? k => k : N <= 366 ? k => { const d = new Date(k + 'T12:00'); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return dKey(d); } : k => k.slice(0, 7);
   const B = new Map(); for (const k of keys) { const b = bucket(k); if (!B.has(b)) B.set(b, []); B.get(b).push(k); }
-  const bk = [...B.keys()], bVals = bk.map(b => { const h = B.get(b).filter(k => D[k]); return h.length ? h.reduce((a, k) => a + D[k].total, 0) / h.length : 0; });
-  const lab = bk.map(b => N <= 31 ? b.slice(8) : N <= 90 ? b.slice(5).replace('-', '.') : N <= 366 ? b.slice(5).replace('-', '.') : b.slice(2).replace('-', '.'));
+  const bk0 = [...B.keys()], f0 = bk0.findIndex(b => B.get(b).some(k => D[k])), bk = f0 > 0 ? bk0.slice(f0) : bk0, per = (b, f) => { const h = B.get(b).filter(k => D[k]); return h.length ? h.reduce((a, k) => a + f(D[k]), 0) / h.length : 0; };
+  const bVals = bk.map(b => per(b, x => x.total || 0));
+  const lab = bk.map(b => N <= 31 ? b.slice(8) : N <= 366 ? b.slice(5).replace('-', '.') : b.slice(2).replace('-', '.'));
+  const tipL = bk.map(b => byDay ? new Date(b + 'T12:00').toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' }) : N <= 366 ? 'Week of ' + b.slice(5).replace('-', '.') : b);
   const ma = bVals.map((_, i) => { const w = bVals.slice(Math.max(0, i - 6), i + 1); return w.reduce((a, v) => a + v, 0) / w.length; });
   const catOrder = Object.keys(UCAT), stack = bk.map(b => { const c = {}; const h = B.get(b).filter(k => D[k]); for (const k of h) for (const [p, m] of Object.entries(D[k].apps || {})) { const t = appCatU(p); c[t] = (c[t] || 0) + m / h.length; } return catOrder.filter(t => c[t]).map(t => [UCAT[t][2], c[t]]); });
   const wd = [1, 2, 3, 4, 5, 6, 0], wdN = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'], wdV = wd.map(w => { const h = S.have.filter(k => new Date(k + 'T12:00').getDay() === w); return h.length ? h.reduce((a, k) => a + D[k].total, 0) / h.length : 0; });
   const heat = wd.map(w => { const h = S.have.filter(k => new Date(k + 'T12:00').getDay() === w && Array.isArray(D[k].hours)); return Array.from({ length: 24 }, (_, i) => h.length ? h.reduce((a, k) => a + (D[k].hours[i] || 0), 0) / h.length : 0); });
-  const hmax = Math.max(1, ...heat.flat()), hours = Array.from({ length: 24 }, (_, i) => heat.reduce((a, r) => a + r[i], 0));
-  const apps = Object.entries(S.apps).sort((a, b) => b[1] - a[1]).slice(0, 12);
+  const hmax = Math.max(1, ...heat.flat()), hours = Array.from({ length: 24 }, (_, i) => heat.reduce((a, r) => a + r[i], 0) / 7);
+  const apps = Object.entries(S.apps).sort((a, b) => b[1] - a[1]).slice(0, 15);
+  const best = S.have.length ? S.have.reduce((a, k) => D[k].total < D[a].total ? k : a) : null, worst = S.have.length ? S.have.reduce((a, k) => D[k].total > D[a].total ? k : a) : null;
+  const dn = k => new Date(k + 'T12:00').toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' });
   // 🧠 what it means
   const ins = [];
   if (ch != null && Math.abs(ch) >= 5) ins.push(`${ch > 0 ? '📈' : '📉'} Screen time is <b>${ch > 0 ? 'up' : 'down'} ${Math.abs(ch)}%</b> compared with the ${N} days before (${fmtDur(Sp.avg)} → ${fmtDur(S.avg)} a day).`);
@@ -2356,27 +2453,42 @@ function vUsageWin() {
   if (rise.length && rise.at(-1)[1] <= -20) ins.push(`🧊 <b>${L(rise.at(-1)[0])}</b> is down ${-rise.at(-1)[1]}%.`);
   if (S.unlocks != null) ins.push(`🔓 About <b>${Math.round(S.unlocks)} unlocks</b> a day.`);
   const eng = S.cats.english || 0; if (S.tot) ins.push(`📘 English is <b>${Math.round(eng / S.tot * 100)}%</b> of his phone time.`);
-  const dsel = UDAY && D[UDAY] ? UDAY : keys.filter(k => D[k]).at(-1), DD = D[dsel];
-  return `<div class="pwin puse">${top}
-    <div class="ptabs">${[[7, '7 days'], [30, '30 days'], [90, '3 months'], [365, '1 year'], [1826, '5 years']].map(([v, l]) => `<button class="pc ${URANGE === v ? 'on' : ''}" data-ur="${v}">${l}</button>`).join('')}</div>
-    <div class="ustats"><div><b>${fmtDur(S.avg)}</b><span>a day</span></div><div><b class="${ch > 0 ? 'up' : ch < 0 ? 'down' : ''}">${ch == null ? '–' : (ch > 0 ? '+' : '') + ch + '%'}</b><span>vs before</span></div><div><b>${Math.round(S.tot / 60)} h</b><span>in total</span></div><div><b>${S.unlocks == null ? '–' : Math.round(S.unlocks)}</b><span>unlocks a day</span></div></div>
-    <div class="psub">Screen time ${N <= 90 ? 'per day' : N <= 366 ? 'per week (a day)' : 'per month (a day)'} · <span style="color:#6fd3ff">trend</span></div>${svgBars(bVals, { labels: lab, line: ma })}
-    <div class="psub">What kind of apps</div>${svgBars(bVals, { labels: lab, stack })}
+  const T = [['over', '⭐ Overview'], ['apps', '📱 Apps'], ['when', '🕒 When'], ['day', '📅 One day']];
+  const tabs = `<div class="usec">${T.map(([k, l]) => `<button class="${USEC === k ? 'on' : ''}" data-usec="${k}">${l}</button>`).join('')}</div>`;
+  const range = `<div class="ptabs">${[[7, '7 d'], [30, '30 d'], [90, '3 mo'], [365, '1 yr'], [1826, '5 yrs']].map(([v, l]) => `<button class="pc ${URANGE === v ? 'on' : ''}" data-ur="${v}">${l}</button>`).join('')}</div>`;
+  const kpi = `<div class="ustats"><div><b>${fmtDur(S.avg)}</b><span>a day</span></div><div><b class="${ch > 0 ? 'up' : ch < 0 ? 'down' : ''}">${ch == null ? '–' : (ch > 0 ? '+' : '') + ch + '%'}</b><span>vs before</span></div><div><b>${Math.round(S.tot / 60)} h</b><span>in total</span></div><div><b>${S.unlocks == null ? '–' : Math.round(S.unlocks)}</b><span>unlocks a day</span></div></div>`;
+  const tapHint = `<div class="hint">${byDay ? 'Tap a bar to open that day.' : 'Tap a bar to see its value.'}</div>`;
+  let body = '';
+  if (USEC === 'over') body = `${kpi}
+    <div class="psub">Screen time ${byDay ? 'per day' : N <= 366 ? 'per week (a day)' : 'per month (a day)'} · <span style="color:#6fd3ff">— 7-point trend</span> · <span style="color:#ef5350">┄ 3 h</span></div>
+    ${svgBars(bVals, { labels: lab, line: ma, keys: byDay ? bk : null, tips: tipL, ref: 180 })}${tapHint}
+    ${best && worst && best !== worst ? `<div class="ubest"><div data-uday="${best}">🏅 Best day<b>${fmtDur(D[best].total)}</b><small>${dn(best)}</small></div><div data-uday="${worst}">🔥 Most<b>${fmtDur(D[worst].total)}</b><small>${dn(worst)}</small></div></div>` : ''}
+    <div class="psub">What it means</div>${ins.map(x => `<div class="uins">${x}</div>`).join('') || '<div class="hint">Not enough data yet.</div>'}`;
+  else if (USEC === 'apps') {
+    const sel = UAPP && S.apps[UAPP] != null ? UAPP : null;
+    body = `<div class="psub">What kind of apps</div>${svgBars(bVals, { labels: lab, stack, keys: byDay ? bk : null, tips: tipL })}
     <div class="uleg">${catOrder.filter(t => S.cats[t]).map(t => `<span><i style="background:${UCAT[t][2]}"></i>${UCAT[t][0]} ${UCAT[t][1]} ${Math.round(S.cats[t] / Math.max(1, S.tot) * 100)}%</span>`).join('')}</div>
-    <div class="psub">Days of the week</div>${svgBars(wdV, { labels: wdN, h: 80 })}
-    <div class="psub">When in the day (darker = more)</div>
-    <div class="uheat">${heat.map((r, i) => `<span>${wdN[i]}</span>${r.map((v, hh) => `<i style="opacity:${v ? .15 + .85 * v / hmax : .05}" title="${wdN[i]} ${hh}:00 · ${Math.round(v)} min"></i>`).join('')}`).join('')}</div><div class="uhl"><span></span><span>0</span><span>6</span><span>12</span><span>18</span><span>24</span></div>
-    <div class="psub">What it means</div>${ins.map(x => `<div class="uins">${x}</div>`).join('') || '<div class="hint">Not enough data yet.</div>'}
-    <div class="psub">Top apps</div>
+    <div class="psub">Top apps · tap one for its own chart and to allow / block it</div>
     <div class="utop">${apps.map(([p, m]) => { const a = m / Math.max(1, S.have.length), b = (Sp.apps[p] || 0) / Math.max(1, Sp.have.length), c = pct(a, b), cat = appCatU(p);
-      return `<div><span>${UCAT[cat][0]} ${L(p)}</span><b>${fmtDur(a)}/day</b><small>${Math.round(m / Math.max(1, S.tot) * 100)}%</small><small class="${c > 0 ? 'up' : c < 0 ? 'down' : ''}">${c == null ? 'new' : (c > 0 ? '▲' : c < 0 ? '▼' : '') + Math.abs(c) + '%'}</small></div>`; }).join('') || '<div class="hint">No data.</div>'}</div>
-    <div class="psub">One day</div>
-    <input type="date" id="u-day" class="pin" value="${dsel || ''}" min="${Object.keys(D).sort()[0] || ''}" max="${ymd()}">
+      return `<div class="${sel === p ? 'on' : ''}" data-uapp2="${esc(p)}"><span>${UCAT[cat][0]} ${L(p)}</span><b>${fmtDur(a)}/day</b><small>${Math.round(m / Math.max(1, S.tot) * 100)}%</small><small class="${c > 0 ? 'up' : c < 0 ? 'down' : ''}">${c == null ? 'new' : (c > 0 ? '▲' : c < 0 ? '▼' : '') + Math.abs(c) + '%'}</small></div>
+      ${sel === p ? `<div class="uappd">${svgBars(bk.map(bb => per(bb, x => x.apps?.[p] || 0)), { labels: lab, color: UCAT[cat][2], keys: byDay ? bk : null, tips: tipL, h: 90 })}
+        <div class="hint">Opened about ${Math.round(S.have.reduce((a2, k) => a2 + (D[k].opens?.[p] || 0), 0) / Math.max(1, S.have.length))}× a day</div>${vRuleBtns(p)}</div>` : ''}`; }).join('') || '<div class="hint">No data.</div>'}</div>`;
+  } else if (USEC === 'when') body = `<div class="psub">Days of the week (a day)</div>${svgBars(wdV, { labels: wdN, h: 90, tips: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], vals: true })}
+    <div class="psub">Hours of the day (average minutes)</div>${svgBars(hours, { labels: hours.map((_, i) => i % 3 ? '' : String(i)), h: 80, tips: hours.map((_, i) => `${i}:00–${i + 1}:00`), color: '#6fd3ff' })}
+    <div class="psub">Week × hour (darker = more) · tap a square</div>
+    <div class="uheat">${heat.map((r, i) => `<span>${wdN[i]}</span>${r.map((v, hh) => `<i style="opacity:${v ? .15 + .85 * v / hmax : .05}" data-utip="${wdN[i]} ${hh}:00–${hh + 1}:00 · ${Math.round(v)} min"></i>`).join('')}`).join('')}</div><div class="uhl"><span></span><span>0</span><span>6</span><span>12</span><span>18</span><span>24</span></div>
+    ${S.nightDays ? `<div class="ubad">🌙 Phone during sleep time on ${S.nightDays} day${S.nightDays === 1 ? '' : 's'} · ${fmtDur(S.night)} in total</div>` : ''}`;
+  else {
+    const all = Object.keys(D).sort(), dsel = UDAY && D[UDAY] ? UDAY : all.at(-1), DD = D[dsel], i = all.indexOf(dsel);
+    body = `<div class="uday"><button class="pmini" data-uday="${all[i - 1] || ''}" ${i > 0 ? '' : 'disabled'}>‹</button><input type="date" id="u-day" class="pin" value="${dsel || ''}" min="${all[0] || ''}" max="${ymd()}"><button class="pmini" data-uday="${all[i + 1] || ''}" ${i < all.length - 1 ? '' : 'disabled'}>›</button></div>
     ${DD ? `<div class="ustats"><div><b>${fmtDur(DD.total)}</b><span>screen time</span></div><div><b>${DD.pickups ?? '–'}</b><span>unlocks</span></div><div><b>${DD.first || '–'}</b><span>first</span></div><div><b>${DD.last || '–'}</b><span>last</span></div></div>
       ${DD.night > 0 ? `<div class="ubad">🌙 ${fmtDur(DD.night)} during sleep time</div>` : ''}
-      ${Array.isArray(DD.hours) ? svgBars(DD.hours, { labels: DD.hours.map((_, i) => i % 6 ? '' : String(i)), h: 70 }) : ''}
-      ${Object.entries(DD.apps || {}).sort((a, b) => b[1] - a[1]).map(([p, m]) => `<div class="papp" data-uapp="${esc(p)}"><span>${UCAT[appCatU(p)][0]} ${L(p)}<small>${DD.opens?.[p] ? `opened ${DD.opens[p]}×` : ''}</small></span><div class="bar"><i style="width:${m / Math.max(1, DD.total) * 100}%;background:${UCAT[appCatU(p)][2]}"></i></div><b>${fmtDur(m)}</b></div>${uOpen === p ? vRuleBtns(p) : ''}`).join('')}` : '<div class="hint">No data for this day.</div>'}
-    <div class="hint" style="margin-top:8px">History since ${Object.keys(D).sort()[0] || '–'} (Shredder Guard 2.8 keeps every day, up to 5 years). Tap an app to allow / block it.</div></div>`;
+      ${Array.isArray(DD.hours) ? `<div class="psub">Hour by hour</div>${svgBars(DD.hours, { labels: DD.hours.map((_, i2) => i2 % 3 ? '' : String(i2)), h: 80, tips: DD.hours.map((_, i2) => `${i2}:00–${i2 + 1}:00`) })}` : ''}
+      <div class="psub">Apps · tap one to allow / block it</div>
+      ${Object.entries(DD.apps || {}).sort((a, b) => b[1] - a[1]).map(([p, m]) => `<div class="papp" data-uapp="${esc(p)}"><span>${UCAT[appCatU(p)][0]} ${L(p)}<small>${DD.opens?.[p] ? `opened ${DD.opens[p]}×` : ''}</small></span><div class="bar"><i style="width:${m / Math.max(1, DD.total) * 100}%;background:${UCAT[appCatU(p)][2]}"></i></div><b>${fmtDur(m)}</b></div>${uOpen === p ? vRuleBtns(p) : ''}`).join('')}` : '<div class="hint">No data for this day.</div>'}`;
+  }
+  return `<div class="pwin puse">${top}${tabs}${USEC === 'day' ? '' : range}${body}
+    <div class="hint" style="margin-top:10px">History since ${Object.keys(D).sort()[0] || '–'} · kept up to 5 years · updated ${USAGE?.at ? ago(USAGE.at) : '–'}</div></div>`;
 }
 function vRuleBtns(p) { const c = ctlCfg(), r = c.apps[p] || ctlDefault(p); return `<div class="uacts">${[['always', '✅ Allowed'], ['rules', '⏱ Rules'], ['off', '⛔ Blocked']].map(([v, l]) => `<button class="pmini ${r === v ? 'on' : ''}" data-urule="${v}" data-p="${esc(p)}">${l}</button>`).join('')}</div>`; }
 
@@ -2401,6 +2513,9 @@ async function openWin(w) {
 /* ---------- events ---------- */
 document.addEventListener('click', async e => {
   const w = e.target.closest('[data-win]'); if (w) return openWin(w.dataset.win);
+  const ud = e.target.closest('[data-uday]'); if (ud && ud.dataset.uday) { UDAY = ud.dataset.uday; USEC = 'day'; uOpen = ''; render(); return scrollTo(0, 0); }
+  const ut = e.target.closest('[data-utip]'); if (ut) return toast(ut.dataset.utip, 2500);
+  const ua2 = e.target.closest('[data-uapp2]'); if (ua2 && !e.target.closest('button')) { UAPP = UAPP === ua2.dataset.uapp2 ? '' : ua2.dataset.uapp2; return render(); }
   const row = e.target.closest('[data-pid]'); if (row && !e.target.closest('input')) return punDetail(row.dataset.pid);
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   if (d.pstep) { setP(PMIN + +d.pstep); return; }
@@ -2410,10 +2525,11 @@ document.addEventListener('click', async e => {
   if (d.pinfo !== undefined) return modal(`<div class="kicker">ⓘ Colours</div>${[['g', 'Active (counting down now)'], ['y', 'Waiting for activation'], ['r', 'Completed'], ['w', 'Cancelled / ended early']].map(([c, l]) => `<div class="pinfo"><i class="s-${c}"></i>${l}</div>`).join('')}<div class="hint">Only one parent's punishment runs at a time. Its minutes pause during sleep time. Only the parent who gave it can activate, cancel or end it.</div><button class="pbtn wide" data-mclose>OK</button>`);
   if (d.rc) { RCOINS = +d.rc; return render(); }
   if (d.ur) { URANGE = +d.ur; return render(); }
-  if (d.act === 'reward' && !busy) { const coins = Math.max(1, Math.round(+$('#r-coins').value || 0)), note = $('#r-note').value.trim(), sel = $('.prew .msg-anim-pick'), anim = sel?.value || msgAnimDefault('gift', ANIMS);
-    if (!confirm(`Send ${fullCoins(coins)} coins to ${CFG.name || 'him'}${note ? ` for "${note}"` : ''}?`)) return;
-    if (sel?.value) msgAnimRemember('gift', sel.value);
-    if (await change(C => { C.bank = [...(C.bank || []), { amount: coins, note, at: Date.now(), by: P.n, reward: true }]; sendMsg(C, { kind: 'gift', by: P.n, title: `🏆 ${P.n}: +${fullCoins(coins)} coins`, text: note, anim, url: anim ? ANIMS?.[anim] || '' : '' }); }, `reward ${coins}`)) RCOINS = 500;
+  if (d.usec) { USEC = d.usec; return render(); }
+  if (d.act === 'reward' && !busy) { const coins = Math.max(1, Math.round(+$('#r-coins').value || 0)), note = $('#r-note').value.trim(), key = meKey() + '_reward';
+    if (!confirm(`Send ${fullCoins(coins)} coins to ${CFG.name || 'him'}${note ? ` for "${note}"` : ''}?\nHe takes it (or says no) in Word Shredder.`)) return;
+    if (await change(C => { C.bank = [...(C.bank || []), { id: 'rw-' + uid().slice(0, 8), amount: coins, note, at: Date.now(), by: P.n, reward: true, ask: true, media: key }];
+      sendMsg(C, { kind: 'gift', by: P.n, title: `🏆 ${P.n} sent you ${fullCoins(coins)} coins!`, text: (note ? note + ' · ' : '') + 'Open Word Shredder to take them.', anim: '', url: siteURL(SITE[key]) }); }, `reward ${coins}`)) RCOINS = 500;
     return; }
 });
 document.addEventListener('change', e => {
