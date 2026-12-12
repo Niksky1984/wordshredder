@@ -2,7 +2,7 @@
  "format": "wordshredder",
  "version": 2,
  "kind": "site",
- "updated": "2026-12-12T19:56:10.209Z",
+ "updated": "2026-12-12T20:20:16.669Z",
  "words": [
   {
    "id": "8233ef60-cc0a-4334-8db0-7fc366387485",
@@ -2224,6 +2224,9 @@
   "mom_vibe": "content/media/mom_vibe-5c575c4391.mp4",
   "dad_vibe": "content/media/dad_vibe-f3504e8596.mp4",
   "mom_pun_on": "content/media/mom_pun_on-7ae0ef3a0c.mp4",
+  "dad_pun_on": "content/media/dad_pun_on-40c2862792.mp4",
+  "lock_on": "content/media/lock_on-1597179b36.mp4",
+  "lock_off": "content/media/lock_off-8e4579f59a.mp4",
   "levels": {
    "1": "content/levels/level-01-43eb3a1c6f.webp",
    "2": "content/levels/level-02-69045e8ca4.webp",
