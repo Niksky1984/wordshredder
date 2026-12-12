@@ -2291,7 +2291,8 @@ function vChatWin() {
 
 /* ---------- 📊 phone usage: graphs, trends, analysis, 5 years ---------- */
 function vUsageCard() {
-  if (!USAGE) return `<div class="panel"><div class="kicker">📊 Phone usage</div><div class="hint">Comes from Shredder Guard (needs "Usage access" on his phone).</div></div>`;
+  if (!USAGE) return `<div class="panel"><div class="kicker">📊 Phone usage</div><div class="hint">Comes from Shredder Guard (needs "Usage access" on his phone).</div>
+    ${GUARD ? `<div class="hint">Guard ${esc(GUARD.v || '?')} · Usage access ${GUARD.usage ? '✅' : '❌ off'} · last report: <b>${esc(GUARD.usageNote || 'no info (Guard 2.9 tells more)')}</b></div>` : '<div class="hint">No report from Guard yet.</div>'}</div>`;
   const days = Object.keys(USAGE.days || {}).sort(), D = USAGE.days[days.at(-1)] || {}, max = Math.max(1, ...days.map(k => USAGE.days[k].total));
   const fresh = USAGE.now && Date.now() - USAGE.at < 20 * 60000;
   return `<div class="panel puse"><div class="kicker">📊 Phone usage · today</div>
