@@ -416,6 +416,10 @@ div#snow{position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.5;
 .msg-anim video,.msg-anim img{width:100%;height:100%;object-fit:contain}.msg-ico{font-size:96px}.msg-text{font-size:18px;margin:6px 0 0;white-space:pre-wrap}
 /* 🖼️ screen border */
 .scr-border{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none;z-index:2}.msg-anim{position:relative}.al-acts{z-index:3}
+/* 🏆 reward pop-up: Mom's / Dad's 1:1 clip */
+.rw-pop .rw-media{width:min(260px,66vw);aspect-ratio:1/1;margin:0 auto 12px;border-radius:18px;overflow:hidden;background:#000}
+.rw-pop .rw-media .media video,.rw-pop .rw-media .media img{width:100%;height:100%;object-fit:cover}
+.rw-pop .rw-coins{font-size:30px;font-weight:800;color:var(--gold,#f5c451);margin:4px 0 8px}
 
 /* admin page additions (on top of app.css) */
 body{user-select:text;-webkit-user-select:text}
@@ -780,10 +784,11 @@ function treasury(requests = [], opt = {}) {
   for (const f of CFG.fines || []) if (!CFG.penNo?.[f.id]) { const p = (CFG.penalties || []).find(x => x.id === f.pid); hist.push({ kind: 'penalty', amount: -Math.abs(f.amount), title: `⚠️ ${p?.title || 'Fine'}`, label: f.note || '', at: f.at, key: f.id, pid: f.pid }); }
   for (const [id, d] of Object.entries(CFG.speakOk || {})) if (d.ok && d.coins > 0) hist.push({ kind: 'speak', amount: Math.round(d.coins), title: '🎤 Speaking challenge', label: d.by ? `OK from ${d.by}` : '', at: d.at || 0, id });
   for (const [id, d] of Object.entries(CFG.askOk || {})) if (d.ok && d.coins > 0) hist.push({ kind: 'ask', amount: -Math.round(d.coins), title: `⏰ ${d.min} min phone time`, label: d.by ? `from ${d.by}` : '', at: d.at || 0, id });
-  for (const b of CFG.bank || []) hist.push({ kind: 'bank', amount: b.amount, title: b.amount >= 0 ? `${b.reward ? '🏆 ' : ''}From ${b.by || 'Dad'}` : `Taken by ${b.by || 'Dad'}`, label: b.note || '', at: b.at });
+  for (const b of CFG.bank || []) if (!b.ask || requests.some(q => q.rw === b.id && q.ok)) hist.push({ kind: 'bank', amount: b.amount, title: b.amount >= 0 ? `${b.reward ? '🏆 ' : ''}From ${b.by || 'Dad'}` : `Taken by ${b.by || 'Dad'}`, label: b.note || '', at: b.at });
   const pending = [];
   for (const q of requests) {
     if (q.ask) continue;                           // ⏰ asking for phone time (coins it cost: from CFG.askOk below)
+    if (q.rw) continue;                            // 🏆 his answer to a reward from the remote (the coins count above, only when he took it)
     if (q.chore) {                                 // 📋 a task he says is done: coins once Mom or Dad approve
       const d = CFG.choreOk?.[q.id];
       if (d?.ok && d.coins > 0) hist.push({ kind: 'chore', amount: Math.round(d.coins), title: `📋 ${d.title || 'Task'}`, label: d.by ? `OK from ${d.by}` : '', at: d.at || q.at, id: q.id });
@@ -1140,6 +1145,9 @@ function choreState(ch, requests) {
 /* ---------- 📱 phone control rules (Dad's desk, parent app; Guard has the same in Java) ---------- */
 /* ---------- ⏰ asking for phone time · 💬 messages to him ---------- */
 const askCfg = () => ({ ...CFG_DEFAULT.ask, ...(CFG.ask || {}) });
+/* 🏆 rewards from the remote wait for his answer: he takes them (coins go in) or says no (nothing). */
+const rewardAnswer = (b, requests = []) => requests.find(q => q.rw === b.id);
+const rewardsWaiting = (requests = []) => (CFG.bank || []).filter(b => b.ask && b.id && !rewardAnswer(b, requests));
 function askState(requests = [], now = Date.now()) {
   const A = askCfg(), asks = requests.filter(q => q.ask && !q.cancelled).sort((a, b) => b.at - a.at), last = asks[0], d = last && CFG.askOk?.[last.id];
   const pending = last && !d && now - last.at < A.wait * 60000 ? last : null, cool = d && !d.ok ? d.at + A.cool * 60000 : 0;
@@ -1154,10 +1162,36 @@ const untilFromTime = s => { const [h, m] = String(s).split(':').map(Number); co
    CFG.puns = [{id, type, name, owner, min, at, st: wait|run|done|cancel, end, endBy, why, term}] (old finished ones move to log/punish-archive.json).
    CFG.punRun = {owner, ids, from}: the punishments running now, one after another. Only one parent's punishment runs at a time.
    The minutes pause during sleep time. Only the parent who gave it can activate, cancel or end it (Dad's desk can override, with a reason). */
+/* 📥 videos kept on the phone (Cache API): the remotes and the app play them from the phone, not from the internet each time.
+   Studio puts a content hash in every file name, so a kept file never goes stale; a new video = a new name = downloaded once. */
+const MBLOB = {};
+async function mediaLocal(u, store = 'ws-media') {
+  if (!u) return ''; if (MBLOB[u]) return MBLOB[u];
+  if (!('caches' in self) || !/^https?:/.test(u)) return u;
+  try { const c = await caches.open(store); let r = await c.match(u);
+    if (!r) { const f = await fetch(u); if (!f.ok) return u; await c.put(u, f.clone()); r = f; }
+    return MBLOB[u] = URL.createObjectURL(await r.blob()); } catch { return u; }
+}
+async function mediaWarm(urls, store = 'ws-media') {        // download what's missing, switch the players on screen to the phone's copy, forget videos no longer used
+  const want = [...new Set(urls.filter(Boolean))];
+  try { if ('caches' in self) { const c = await caches.open(store); for (const k of await c.keys()) if (!want.includes(k.url)) await c.delete(k); } } catch {}
+  for (const u of want) { const b = await mediaLocal(u, store); if (b !== u) document.querySelectorAll('video[data-u]').forEach(v => { if (v.dataset.u === u && v.getAttribute('src') !== b) { v.src = b; v.play().catch(() => {}); } }); }
+}
+const vsrc = u => `data-u="${esc(u)}" src="${esc(MBLOB[u] || u)}"`;
+/* 🌙 weekly sleep time: night.days[0..6] (0 = Sunday) = {on, from, to}. A night belongs to the evening's day: Friday's row = Friday 23:15 → Saturday 06:00.
+   Without days every day uses night.from / night.to (older settings). */
+const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], DOW_ORDER = [1, 2, 3, 4, 5, 6, 0];
+function sleepDays(night) { return DOW.map((_, i) => { const r = night?.days?.[i]; return { on: r ? r.on !== false : true, from: r?.from || night?.from || '23:10', to: r?.to || night?.to || '06:10' }; }); }
+function asleepAt(night, ms) {
+  if (!night?.on) return false;
+  const d = new Date(ms), m = d.getHours() * 60 + d.getMinutes(), w = d.getDay(), D = sleepDays(night);
+  const a = D[w], af = hm(a.from), at = hm(a.to); if (a.on && (af <= at ? m >= af && m < at : m >= af)) return true;
+  const y = D[(w + 6) % 7], yf = hm(y.from), yt = hm(y.to); return y.on && yf > yt && m < yt;      // last night's sleep, still running this morning
+}
 function awakeMs(a, b, night = ctlCfg().night) {           // ms between a and b that are NOT in sleep time
   if (b <= a) return 0; if (!night?.on) return b - a;
-  const f = hm(night.from), t = hm(night.to); let ms = 0;
-  for (let x = a; x < b;) { const d = new Date(x), m = d.getHours() * 60 + d.getMinutes(), asleep = f <= t ? m >= f && m < t : m >= f || m < t;
+  let ms = 0;
+  for (let x = a; x < b;) { const d = new Date(x), asleep = asleepAt(night, x);
     const next = Math.min(b, x - (d.getSeconds() * 1000 + d.getMilliseconds()) + 60000); if (!asleep) ms += next - x; x = next; }
   return ms;
 }
@@ -1254,7 +1288,7 @@ function ctlWhy(now = clock(), used = null) {
   if (Date.now() < (c.freeUntil || 0)) return null;
   if (c.mode === 'lock') return `${c.by || 'Dad'} locked the phone`;
   if (Date.now() < (c.lockUntil || 0)) return `${c.lockBy || 'Dad'} locked the phone until ${hhmm(c.lockUntil)}`;
-  if (c.night.on) { const m = nowMin(now), f = hm(c.night.from), t = hm(c.night.to); if (f <= t ? m >= f && m < t : m >= f || m < t) return 'Sleep time'; }
+  if (asleepAt(c.night, +now)) return 'Sleep time';
   if (c.mode === 'study' && !excused(ymd(now))) { const done = new Set(sessOn(ymd(now)).filter(x => x.slot >= 0).map(x => x.slot)); if (CFG.slots.some((s, i) => nowMin(now) >= hm(s.from) && !done.has(i))) return 'English first'; }
   if (c.earn.on && used != null && earnState(used).left <= 0) return 'No game time left';
   return null;
@@ -2657,7 +2691,8 @@ function vPhone() {
       <div class="hint">Today: ${E.english} min English → ${E.earned} min earned${used != null ? ` · ${used} used · <b>${E.left} min left</b>` : ' · used: needs Guard with Usage access'}</div>` : ''}
       <div class="kicker" style="margin-top:14px">🌙 Sleep time</div>
       <div class="set-row"><span>Sleep time<div class="hint">His phone sleeps at night. 🌙 goodnight.mp4 plays once when it starts, ☀️ Goodmorning.mp4 once when it ends (Studio → Media; needs Guard 2.6)</div></span><label class="sw"><input type="checkbox" data-ctl="night.on" ${c.night.on ? 'checked' : ''}><i></i></label></div>
-      ${c.night.on ? `<div class="set-row"><span>From – to</span><span class="times"><input type="time" data-ctl="night.from" value="${c.night.from}"> – <input type="time" data-ctl="night.to" value="${c.night.to}"></span></div>
+      ${c.night.on ? `${(() => { const D = sleepDays(c.night); return DOW_ORDER.map(i => `<div class="set-row"><span><label><input type="checkbox" data-sday="${i}" data-sk="on" ${D[i].on ? 'checked' : ''}> ${DOW[i]}</label></span><span class="times"><input type="time" data-sday="${i}" data-sk="from" value="${D[i].from}"> → <input type="time" data-sday="${i}" data-sk="to" value="${D[i].to}"></span></div>`).join(''); })()}
+      <div class="hint">Each row: bedtime that evening → wake-up the next morning.</div>
       <div class="set-row"><span>The whole phone sleeps<div class="hint">On: every app is paused, even ✅ Allowed ones (WhatsApp, Chrome…); only calls and the alarm clock work. Off: only ⏱ Rules apps are paused.</div></span><label class="sw"><input type="checkbox" data-ctl="night.all" ${c.night.all !== false ? 'checked' : ''}><i></i></label></div>` : ''}</div>
     <div class="panel"><div class="kicker">His apps · ${apps.length || '–'}</div>
       <div class="hint" style="margin:4px 0 8px">✅ Allowed: always works · ⏱ Rules: paused when locked (mode, night) · ⛔ Blocked: never works (your on/off switch). Then press Save.</div>
@@ -2692,6 +2727,8 @@ document.addEventListener('click', async e => {
 });
 document.addEventListener('change', e => {
   const t = e.target, d = t.dataset || {};
+  if (d.sday !== undefined) { const c = ctlCfg(), days = sleepDays(c.night), i = +d.sday; days[i] = { ...days[i], [d.sk]: t.type === 'checkbox' ? t.checked : t.value };
+    c.night = { ...c.night, days, from: days[1].from, to: days[1].to }; CFG.control = c; return touch(); }
   if (d.ctl) { const c = ctlCfg(), [a, k] = d.ctl.split('.'); c[a] = { ...c[a], [k]: t.type === 'checkbox' ? t.checked : t.type === 'number' ? Math.max(0, +t.value || 0) : t.value }; CFG.control = c; return touch(); }
   if (d.ctlp) { const c = ctlCfg(); c.protect[d.ctlp] = t.checked; CFG.control = c; return touch(); }
   if (d.ask) { const v = d.ask === 'on' ? t.checked : d.ask === 'mins' ? [...new Set(t.value.split(/[^0-9]+/).map(Number).filter(n => n > 0 && n <= 600))].sort((a, b) => a - b) : Math.max(0, Math.round(+t.value || 0));
@@ -2764,7 +2801,7 @@ jobs:
               urllib.request.urlopen(urllib.request.Request(n.get('server', 'https://ntfy.sh'), data=body, method='POST', headers={'Content-Type': 'application/json'}))
           PY
 `;
-const NOTE_EV = [['done', '✅ Session done / did not count'], ['missed', '❌ Missed a session (from Guard)'], ['quit', '🚪 Quit a session'], ['chore', '📋 He says a task is done'], ['speak', '🎤 Speaking challenge recorded'], ['ask', '⏰ He asks for phone time'], ['punish', '⛔ Punishments activated / ended'], ['request', '💸 Withdrawals and shop'], ['cheat', '🚫 Tricks caught (clock, permissions)'], ['guard', '🛡️ Guard silent (needs the watchdog file)']];
+const NOTE_EV = [['done', '✅ Session done / did not count'], ['missed', '❌ Missed a session (from Guard)'], ['quit', '🚪 Quit a session'], ['chore', '📋 He says a task is done'], ['speak', '🎤 Speaking challenge recorded'], ['ask', '⏰ He asks for phone time'], ['punish', '⛔ Punishments activated / ended'], ['request', '💸 Withdrawals and shop'], ['reward', '🏆 He took / said no to a reward'], ['cheat', '🚫 Tricks caught (clock, permissions)'], ['guard', '🛡️ Guard silent (needs the watchdog file)']];
 function vNotify() {
   const n = notifyCfg(), url = n.topic ? `${n.server.replace(/\/$/, '')}/${n.topic}` : '';
   return `<div class="panel"><div class="kicker">6 · 🔔 Alerts on your phone</div>
