@@ -1,0 +1,38 @@
+# Word Shredder — briefing for Claude (read this first, it saves the exploring)
+
+Son's English-word app (Christmas / ski theme, strict anti-cheat) + Dad's and Mom's control pages. Owner: Nikita (Niksky1984). Single-file HTML pages, no build step, GitHub Pages (push to `main` = live in ~1 min).
+
+## Token rules (important)
+- The pages are huge (index ~380 KB, admin ~360 KB, parent ~315 KB ≈ 90k tokens EACH). **Never Read a whole page.**
+- Find code with `tools/map.sh [file] [filter]` (function/const index with line numbers), then `grep -n` and read only a 20–60 line range.
+- Validate with `tools/check.sh` (node --check of every `<script>`). Run it after every change.
+- Patch surgically: Edit tool or a Python replace that asserts the anchor occurs exactly once. Never rewrite a page.
+- Python patch pitfall: if a helper both edits an outer string and returns its own copy, the edits get lost — re-grep that every change landed.
+
+## Files
+| File | What | Version const |
+|---|---|---|
+| index.html | Son's app (sessions, rewards, penalties, in-app pop-ups, alerts when Guard is missing) | `APP_VERSION` |
+| admin.html | Dad's desk (rules, 📱 Phone tab incl. 🪟 pop-up settings, signs rules) | `ADMIN_VERSION` |
+| parent.html | Parent remote for Dad and Mom (`parent-mom.webmanifest`), quick actions, signs with per-remote keys | `PARENT_VERSION` |
+| editor.html | Studio (words, media, publish content/) | — |
+| content/ | words.json + media used by all pages | — |
+| sw.js | network-first service worker (no cache bump needed) | — |
+| tools/ | map.sh, check.sh (Claude's helpers) | — |
+
+## Data and security
+- Rules live in the PRIVATE repo `Niksky1984/wordshredder-data` → `rules.json` = `{text, sig…}`: `text` is the JSON config (CFG), signed by Dad's desk / remote keys. **Never edit rules.json by hand** — the signature breaks and the phone rejects it. Config changes go through the pages (`touch()`+Save in admin, `change(C => …)` in parent).
+- Logs / rewards from the son's phone are in the same data repo (`log/`, `rewards/`) — read only the newest files.
+
+## Shared code (duplicated in index + admin + parent — change ALL copies)
+`popCfg POP_KINDS POP_DEF` (also mirrored in Shredder Guard `Pop.java`), `verifyRules ghClient rewardState treasury punNow punState punAct penaltyEvents sendMsg phoneAct ctlWhy sleepDays awakeMs dayStatus streakDays perfectRuns askState dealState taskState choreState spotStatus badgeCtx weatherCycle makeSnow mediaLocal render(names differ)`. Pop-up editor UI (`vPops popInput popSummary`) is in admin + parent only.
+
+## Related
+- Shredder Guard (Android, `Niksky1984/shredder-guard`): reads the same rules; its pop-ups follow `CFG.pop` (see its CLAUDE.md). Any new rules field the phone must obey needs a Guard change too.
+- README.md has a "New in x.y" section per release — add one for user-visible changes.
+
+## Testing
+`python3 -m http.server 8765` in the repo, then Playwright (mobile viewport 400×860, `is_mobile=True`). Pages need a token/link to fully render; test functions in isolation with `page.evaluate` (e.g. inject `vPops(...)` into a div), and screenshot.
+
+## Deploy check
+`git push origin HEAD:main`, then `gh run list -R Niksky1984/wordshredder -L 1` (pages-build-deployment).
