@@ -48,6 +48,16 @@ Then **Publish to site** (Studio) or **Save & send to his phone** (admin page).
 
 100 verbs built into Studio, in learning order (10 sets of 10). Verbs have **their own button** (home screen and Verbs tab), their own blue practice window and their own score. Verb practice never fills a word session and does not count for word levels; word sessions contain no verbs. Admin page → Rules: *Verb practice length* (default 5 min) and *Irregular verbs in rotation* (default 6). Rewards can use the rule *Every N irregular verbs learned*. First meeting: pick the right forms out of 6. After that: type **both** the past simple and the past participle; one wrong form = miss. Both learnt/learned, burnt/burned, was/were and got/gotten are accepted. His **Verbs** tab shows the sets and his progress.
 
+## New in 2.3 · 🪟 Pop-up settings
+Dad's desk → 📱 Phone → **🪟 Pop-ups on his phone** (then Save), or the parent remote → **🪟 Pop-ups** (then *Save pop-ups*). Tap a pop-up to change it:
+- **How long it stays**: until the video ends · for a set time (seconds, minutes, hours) · **the whole night / lock / punishment** · until it is closed.
+- **Can he close it**: no · OK button (after N seconds, or after the video) · only with **Mom's / Dad's PIN** (the Shredder Guard PIN; after it the window stays away for 30 min).
+- **Comes back** (night, lock, punishment): only once · **each time the screen turns on** · every N minutes. **Video loops** and **sound** on/off.
+- Pop-ups: 🌙 night window, ☀️ good morning, 🔒 lock window (new), ⛔ punishment window (new), 🚨 English-time alert, 🧊 blocked app, 🚫 cheating caught, 💬 messages, 🏆 reward and ⚠️ penalty in the app.
+- Examples: night window all night → *Night window* → stays *All night*, close *No*. Only the first 30 min → stays *For a set time* · 30 min, comes back *Each time the screen turns on*.
+- Safety: the night / lock / punishment windows have a **📞 Phone** button, and calls and the alarm clock push them away. The lock window never shows while he is doing a session.
+- Defaults are exactly how it worked before (lock and punishment windows are off), so nothing changes until you change it. Needs **Shredder Guard 3.1** (it updates itself).
+
 ## New in 2.1 · New parent remote (2.0)
 - **Top**: your own 🎬 vibe video, then the 🔒 status video of his phone (Mom's / Dad's punishment locked / unlocked, LOCK ON / OFF). Studio → Media & levels → 📱 Parent remote videos (16:9, ~10 s).
 - **🔒 Lock**: Lock now · Unlock · timer slider (Lock for / Free for) · Lock until · message with animation · 💬 all messages (full history, search).

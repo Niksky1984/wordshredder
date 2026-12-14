@@ -658,6 +658,17 @@ body.parent #wrap{max-width:560px}
 .uday{display:flex;gap:8px;align-items:center}.uday .pin{flex:1;margin:0}.uday .pmini{min-width:44px;font-size:20px}
 .uempty{text-align:center;padding:30px 10px;font-size:40px}.uempty b{display:block;font-size:18px;margin:8px 0}.uempty span,.uempty small{display:block;font-size:14px;color:var(--muted);margin-top:6px}
 
+/* 🪟 pop-up settings */
+.popk{border:1px solid rgba(255,255,255,.12);border-radius:14px;margin:6px 0;overflow:hidden}
+.popk.open{background:rgba(255,255,255,.04);border-color:rgba(233,168,90,.45)}
+.popk-h{all:unset;box-sizing:border-box;display:flex;gap:10px;align-items:center;width:100%;padding:10px 12px;cursor:pointer}
+.popk-i{font-size:22px;width:28px;text-align:center}.popk-n{flex:1;display:flex;flex-direction:column;text-align:left;min-width:0}
+.popk-n small{opacity:.72;font-size:12.5px;margin-top:2px;line-height:1.35}.popk-w{font-size:11px;opacity:.6;white-space:nowrap}
+.popk-body{padding:2px 12px 12px}
+.popk-f{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0;border-top:1px solid rgba(255,255,255,.07);font-size:14px}
+.popk-f>span{display:flex;flex-direction:column}.popk-f small{opacity:.6;font-size:11.5px}
+.popk-f select{max-width:58%}.popk-t{display:flex;gap:6px;flex-direction:row!important}.popk-t input{width:76px}
+.popk-hint{font-size:12.5px;opacity:.72;margin-top:8px;line-height:1.4}.popk-reset{margin-top:8px}
 </style>
 </head>
 <body class="parent">
@@ -1385,6 +1396,92 @@ function askAnswer(C, q, o) {   // o: {ok, min, coins, by, text, anim, url}; C i
   sendMsg(C, { kind: o.ok ? 'gift' : 'no', by: o.by, min, coins, text: o.text, anim: o.anim || '', url: o.url || '' });
 }
 const ctlCfg = () => { const d = CFG_DEFAULT.control, c = CFG.control || {}; return { ...d, ...c, night: { ...d.night, ...(c.night || {}) }, earn: { ...d.earn, ...(c.earn || {}) }, protect: { ...d.protect, ...(c.protect || {}) }, apps: { ...(c.apps || {}) } }; };
+/* 🪟 pop-up behaviour on his phone (rules → pop.{kind}), set in Dad's desk → 📱 Phone and in the parent remotes.
+   The same table is in Shredder Guard (Pop.java) and in index.html / admin.html / parent.html: keep them equal.
+   stay: clip = until the video ends · secs = for a set time · whole = as long as the night / lock / punishment lasts · close = until it is closed
+   close: none = he can't · ok = OK button · pin = Mom's / Dad's PIN (Shredder Guard only) · okSec: -1 = after the video
+   again (night / lock / punishment): never · screen = each time the screen turns on · every = every N minutes */
+const POP_KINDS = [
+  { k: 'night', icon: '🌙', name: 'Night window', hint: 'Sleep time starts. Video: 🌙 goodnight.mp4', state: true, guard: true },
+  { k: 'morning', icon: '☀️', name: 'Good morning', hint: 'Sleep time ends; the first time he switches the screen on. Video: ☀️ Goodmorning.mp4', guard: true },
+  { k: 'lock', icon: '🔒', name: 'Lock window', hint: 'While his phone is locked (Lock now, lock for / until, English first, no game time left). Video: 🔒 LOCK ON. Never while he is doing a session.', state: true, guard: true },
+  { k: 'pun', icon: '⛔', name: 'Punishment window', hint: 'While a punishment runs. Video: the punishment\'s own (Studio → ⛔ Punishments), else Mom\'s / Dad\'s "punishment: locked"', state: true, guard: true },
+  { k: 'alert', icon: '🚨', name: 'English-time alert', hint: 'How often it comes: Rules → 🚨 Strict alerts. "▶ Start my English" is always there.', guard: true, app: true },
+  { k: 'yeti', icon: '🧊', name: 'Blocked app (Yeti)', hint: 'He tries to open a paused app', guard: true },
+  { k: 'cheat', icon: '🚫', name: 'Cheating caught', hint: 'Guard caught a trick', guard: true },
+  { k: 'msg', icon: '💬', name: 'Messages', hint: 'From Mom / Dad: messages, yes / no answers, gifts, lock / unlock notes', guard: true, app: true },
+  { k: 'reward', icon: '🏆', name: 'Reward pop-up', hint: 'In Word Shredder: he takes the reward or says no, so it stays until he answers', app: true, answer: true },
+  { k: 'penalty', icon: '⚠️', name: 'Penalty pop-up', hint: 'In Word Shredder: the fine, the reason and his new balance', app: true },
+];
+const POP_BASE = { on: true, stay: 'clip', secs: 30, close: 'none', okSec: 3, again: 'never', every: 15, loop: false, sound: true };
+const POP_DEF = {
+  night: { secs: 1800, okSec: 5 }, morning: { secs: 10 },
+  lock: { on: false, stay: 'secs', secs: 60, okSec: 5, again: 'screen', loop: true, sound: false },
+  pun: { on: false, stay: 'secs', secs: 60, okSec: 5, again: 'screen', loop: true },
+  alert: { stay: 'close', secs: 60, close: 'ok', okSec: -1 },
+  msg: { stay: 'close', secs: 20, close: 'ok', okSec: 3, loop: true },
+  reward: { stay: 'close', close: 'ok', okSec: 0, loop: true, sound: false },
+  penalty: { stay: 'close', secs: 15, close: 'ok', okSec: 0, loop: true, sound: false },
+};
+const popKind = k => POP_KINDS.find(x => x.k === k);
+function popCfg(k, C = CFG) {
+  const K = popKind(k) || {}, p = { ...POP_BASE, ...(POP_DEF[k] || {}), ...(C?.pop?.[k] || {}) };
+  if (p.stay === 'whole' && !K.state) p.stay = 'close';
+  if (p.stay === 'close' && p.close === 'none') p.close = 'ok';           // "until it is closed" needs a way to close it
+  if (!K.state) p.again = 'never';
+  if (K.answer) { p.on = true; p.stay = 'close'; p.close = 'ok'; }
+  return p;
+}
+/* 🪟 the pop-up settings editor (Dad's desk → 📱 Phone, and the parent remotes) */
+const POP_STAY = { clip: 'Until the video ends', secs: 'For a set time', close: 'Until it is closed' };
+const POP_AGAIN = { never: 'Only once', screen: 'Each time the screen turns on', every: 'Every N minutes' };
+let POP_OPEN = '';
+function popSecs(s) { return s >= 3600 && s % 3600 === 0 ? s / 3600 + ' h' : s >= 60 && s % 60 === 0 ? s / 60 + ' min' : s >= 60 ? `${Math.floor(s / 60)} min ${s % 60} s` : s + ' s'; }
+function popSummary(k, p) {
+  const K = popKind(k); if (!p.on) return 'Off';
+  if (K.answer) return `${p.okSec > 0 ? `Buttons after ${p.okSec} s` : 'Buttons at once'} · ${p.sound ? 'sound' : 'silent'}`;
+  const stay = p.stay === 'clip' ? 'plays once' : p.stay === 'secs' ? `stays ${popSecs(p.secs)}` : p.stay === 'whole' ? (k === 'night' ? 'stays all night' : 'stays the whole time') : 'stays until closed';
+  const cl = p.close === 'none' ? (k === 'alert' ? 'only "Start my English"' : 'he can\'t close it') : p.close === 'pin' ? 'closes with your PIN' : p.okSec < 0 ? 'OK after the video' : p.okSec ? `OK after ${p.okSec} s` : 'OK at once';
+  const ag = K.state ? (p.again === 'screen' ? ' · again each time the screen turns on' : p.again === 'every' ? ` · again every ${p.every} min` : '') : '';
+  return `${stay} · ${cl}${ag}`;
+}
+function vPops(src, remote) {          // src: {kind: settings} being edited
+  const sel = (k, f, map, cur) => `<select data-pop="${k}" data-pk="${f}">${Object.entries(map).map(([v, l]) => `<option value="${v}" ${String(cur) === String(v) ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
+  return POP_KINDS.map(K => {
+    const k = K.k, p = popCfg(k, { pop: src }), open = POP_OPEN === k, where = K.guard && K.app ? 'Guard + app' : K.guard ? 'Guard' : 'App';
+    let body = '';
+    if (open) {
+      const unit = p.secs >= 3600 && p.secs % 3600 === 0 ? 3600 : p.secs >= 60 && p.secs % 60 === 0 ? 60 : 1;
+      const stays = { ...POP_STAY }; if (K.state) stays.whole = k === 'night' ? 'All night (the whole sleep time)' : k === 'pun' ? 'The whole punishment' : 'The whole lock';
+      const closes = { none: k === 'alert' ? 'No: only "▶ Start my English"' : 'No, he can\'t', ok: 'Yes, with an OK button', ...(K.guard ? { pin: 'Only with Mom\'s / Dad\'s PIN' + (K.app ? ' (in the app: OK)' : '') } : {}) };
+      const oks = { '-1': 'After the video', 0: 'At once', 3: 'After 3 s', 5: 'After 5 s', 10: 'After 10 s', 15: 'After 15 s', 30: 'After 30 s', 60: 'After 1 min', 120: 'After 2 min', 300: 'After 5 min' }; if (!(String(p.okSec) in oks)) oks[p.okSec] = `After ${p.okSec} s`;
+      const btnLbl = K.answer || k === 'alert' ? 'Buttons come' : p.close === 'pin' ? 'The PIN button comes' : 'The OK button comes';
+      body = `<div class="popk-body">
+        ${K.answer ? '' : `<label class="popk-f"><span>Show it</span><input type="checkbox" data-pop="${k}" data-pk="on" ${p.on ? 'checked' : ''}></label>`}
+        ${p.on && !K.answer ? `<label class="popk-f"><span>How long it stays</span>${sel(k, 'stay', stays, p.stay)}</label>
+          ${p.stay === 'secs' ? `<label class="popk-f"><span>Time</span><span class="popk-t"><input type="number" min="1" max="1440" step="any" data-pop="${k}" data-pk="secsN" value="${+(p.secs / unit).toFixed(2)}">${sel(k, 'secsU', { 1: 'sec', 60: 'min', 3600: 'hours' }, unit)}</span></label>` : ''}
+          <label class="popk-f"><span>Can he close it?</span>${sel(k, 'close', closes, p.close)}</label>` : ''}
+        ${p.on && (K.answer || k === 'alert' || p.close !== 'none') ? `<label class="popk-f"><span>${btnLbl}</span>${sel(k, 'okSec', oks, p.okSec)}</label>` : ''}
+        ${p.on && K.state ? `<label class="popk-f"><span>Comes back</span>${sel(k, 'again', POP_AGAIN, p.again)}</label>${p.again === 'every' ? `<label class="popk-f"><span>Every (minutes)</span><input type="number" min="1" max="600" data-pop="${k}" data-pk="every" value="${p.every}"></label>` : ''}` : ''}
+        ${p.on ? `<label class="popk-f"><span>Video loops<small>Off: it stops on its last picture</small></span><input type="checkbox" data-pop="${k}" data-pk="loop" ${p.loop ? 'checked' : ''}></label>
+          <label class="popk-f"><span>Sound</span><input type="checkbox" data-pop="${k}" data-pk="sound" ${p.sound ? 'checked' : ''}></label>` : ''}
+        <div class="popk-hint">${esc(K.hint)}${K.state && p.on && p.stay !== 'clip' ? ' · A 📞 Phone button is always on it, and calls and the alarm clock push it away.' : ''}${p.close === 'pin' ? ' · PIN = the Shredder Guard PIN; after it the window stays away for 30 min.' : ''}</div>
+        ${src?.[k] ? `<button class="${remote ? 'pbtn' : 'btn'} popk-reset" data-popreset="${k}">↺ Back to how it was</button>` : ''}</div>`;
+    }
+    return `<div class="popk ${open ? 'open' : ''}"><button class="popk-h" data-popopen="${k}"><span class="popk-i">${K.icon}</span><span class="popk-n"><b>${esc(K.name)}</b><small>${esc(popSummary(k, p))}</small></span><span class="popk-w">${where} ${open ? '▴' : '▾'}</span></button>${body}</div>`;
+  }).join('');
+}
+function popInput(el, src) {           // one field changed: write the whole (checked) settings of that pop-up into src
+  const k = el.dataset.pop, f = el.dataset.pk; if (!k || !f) return false;
+  const p = popCfg(k, { pop: src });
+  if (f === 'on' || f === 'loop' || f === 'sound') p[f] = el.checked;
+  else if (f === 'secsN' || f === 'secsU') { const row = el.closest('.popk'), n = +row.querySelector('[data-pk="secsN"]').value || 0, u = +row.querySelector('[data-pk="secsU"]').value || 1; p.secs = Math.max(3, Math.min(86400, Math.round(n * u))); }
+  else if (f === 'okSec' || f === 'every') p[f] = Math.max(f === 'every' ? 1 : -1, Math.round(+el.value || 0));
+  else p[f] = el.value;
+  if (f === 'stay' && p.stay === 'close' && p.close === 'none') p.close = 'ok';
+  src[k] = popCfg(k, { pop: { [k]: p } });
+  return true;
+}
 const ctlDefault = p => ['dialer', 'contacts', 'messaging', 'mms', 'camera', 'deskclock', 'clock', '.maps', 'com.whatsapp', 'com.android.chrome', 'org.chromium.webapk', 'calculator', 'com.android.settings', 'com.wordshredder'].some(a => p.includes(a)) ? 'always' : 'rules';
 // the same rules as Guard on his phone (Control.lockWhy)
 // 🎮 earned game time: English minutes today × rate (+ a daily base), up to the cap; used = minutes in apps that follow the rules (Guard counts them)
@@ -1938,7 +2035,7 @@ const speakToday = () => { const d = Math.floor(new Date(ymd() + 'T12:00').getTi
    Simple buttons only: his day, lock / unlock his phone, free time, tasks with coins, phone usage.
    All the settings stay in Dad's desk on the PC. Changes are signed with Dad's key (it came with the link).
    ========================================================= */
-const PARENT_VERSION = '2.1';
+const PARENT_VERSION = '2.2';
 const DAY = 86400000;
 let P = JSON.parse(localStorage.getItem('ws-parent') || 'null');      // {o: owner, t: token, a?: api, k: this remote's own key {priv, pub}, id, m: Dad's master public key, keys: trusted remotes, n: 'Mom' | 'Dad'}
 let CFG = structuredClone(CFG_DEFAULT), LOG = [], STATE = null, GUARD = null, USAGE = null, busy = '', loadedAt = 0, uDay = '';
@@ -2091,6 +2188,14 @@ function vPhoneCtl() {
     <div class="pgrid g2"><button class="pbtn" data-act="msgsend">💬 Send message only</button><button class="pbtn x" data-act="msglock">🔒 Lock now + message</button></div>
     <div class="pmsgs" data-win="chat">${last.map(m => `<div class="hint">${hhmm(m.at)} · ${esc(m.title)}${m.text ? `: ${esc(m.text)}` : ''}</div>`).join('') || '<div class="hint">No messages yet.</div>'}<b>💬 All messages ›</b></div></div>`;
 }
+let POP_DRAFT = null;                     // pop-up settings being changed here, not sent yet
+function vPopsCard() {
+  return `<div class="panel ppops"><div class="kicker">🪟 Pop-ups on his phone</div>
+    <div class="hint">How long the night, lock and punishment windows, alerts and messages stay, and how he can close them. Tap one to change it.</div>
+    ${vPops(POP_DRAFT || CFG.pop || {}, true)}
+    ${POP_DRAFT ? '<button class="pbtn gold" data-act="popsave">Save pop-ups</button><button class="pbtn" data-act="popcancel">Cancel</button>' : ''}
+    <div class="hint">Needs Shredder Guard 3.1 (it updates itself).</div></div>`;
+}
 function vSleep() {
   const n = ctlCfg().night;
   return `<div class="panel psleep"><div class="kicker">🌙 Sleep time</div>
@@ -2170,7 +2275,7 @@ function render() {
   $('#busy').textContent = busy; $('#busy').classList.toggle('hidden', !busy);
   const n = P ? waiting().length : 0; $('#badge').textContent = n || ''; $('#badge').classList.toggle('hidden', !n);
   if (P && WIN) { $('#main').innerHTML = WIN === 'puns' ? vPunWin() : WIN === 'chat' ? vChatWin() : vUsageWin(); return; }
-  $('#main').innerHTML = !P ? vLink() : `${vVibe()}${vWaiting()}${vPhoneCtl()}${vPunish()}${vReward()}${vSleep()}${vToday()}${vWeek()}${vUsageCard()}
+  $('#main').innerHTML = !P ? vLink() : `${vVibe()}${vWaiting()}${vPhoneCtl()}${vPunish()}${vReward()}${vSleep()}${vPopsCard()}${vToday()}${vWeek()}${vUsageCard()}
     <div class="foot">Parent remote ${PARENT_VERSION} · ${esc(P.n)} · <button class="linkbtn" data-act="refresh">Refresh</button> · <button class="linkbtn" data-act="unlink">Unlink this phone</button></div>`;
 }
 
@@ -2548,6 +2653,18 @@ takeLink(); render(); loadAll();
 try { makeSnow($('#xm-cv'), () => ({ mode: 'fixed', level: 20, wind: 15, gusts: 15, size: 90, speed: 70, haze: false }), { cap: 110, density: .6 }); } catch {}
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 
+</script>
+<script>
+/* 🪟 pop-up settings in the remote: changes wait in a draft until "Save pop-ups" */
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-popopen],[data-popreset],[data-act="popsave"],[data-act="popcancel"]'); if (!b) return;
+  e.stopImmediatePropagation();
+  if (b.dataset.popopen) { POP_OPEN = POP_OPEN === b.dataset.popopen ? '' : b.dataset.popopen; return render(); }
+  if (b.dataset.popreset) { POP_DRAFT = { ...(POP_DRAFT || CFG.pop || {}) }; delete POP_DRAFT[b.dataset.popreset]; return render(); }
+  if (b.dataset.act === 'popcancel') { POP_DRAFT = null; return render(); }
+  if (b.dataset.act === 'popsave' && !busy) { const d = POP_DRAFT; if (await change(C => { C.pop = d; }, 'pop-up settings')) POP_DRAFT = null; render(); }
+}, true);
+document.addEventListener('change', e => { const t = e.target; if (!t.dataset?.pop) return; POP_DRAFT = { ...(POP_DRAFT || CFG.pop || {}) }; if (popInput(t, POP_DRAFT)) render(); });
 </script>
 </body>
 </html>

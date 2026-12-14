@@ -1165,6 +1165,53 @@ function askAnswer(C, q, o) {   // o: {ok, min, coins, by, text, anim, url}; C i
   sendMsg(C, { kind: o.ok ? 'gift' : 'no', by: o.by, min, coins, text: o.text, anim: o.anim || '', url: o.url || '' });
 }
 const ctlCfg = () => { const d = CFG_DEFAULT.control, c = CFG.control || {}; return { ...d, ...c, night: { ...d.night, ...(c.night || {}) }, earn: { ...d.earn, ...(c.earn || {}) }, protect: { ...d.protect, ...(c.protect || {}) }, apps: { ...(c.apps || {}) } }; };
+/* 🪟 pop-up behaviour on his phone (rules → pop.{kind}), set in Dad's desk → 📱 Phone and in the parent remotes.
+   The same table is in Shredder Guard (Pop.java) and in index.html / admin.html / parent.html: keep them equal.
+   stay: clip = until the video ends · secs = for a set time · whole = as long as the night / lock / punishment lasts · close = until it is closed
+   close: none = he can't · ok = OK button · pin = Mom's / Dad's PIN (Shredder Guard only) · okSec: -1 = after the video
+   again (night / lock / punishment): never · screen = each time the screen turns on · every = every N minutes */
+const POP_KINDS = [
+  { k: 'night', icon: '🌙', name: 'Night window', hint: 'Sleep time starts. Video: 🌙 goodnight.mp4', state: true, guard: true },
+  { k: 'morning', icon: '☀️', name: 'Good morning', hint: 'Sleep time ends; the first time he switches the screen on. Video: ☀️ Goodmorning.mp4', guard: true },
+  { k: 'lock', icon: '🔒', name: 'Lock window', hint: 'While his phone is locked (Lock now, lock for / until, English first, no game time left). Video: 🔒 LOCK ON. Never while he is doing a session.', state: true, guard: true },
+  { k: 'pun', icon: '⛔', name: 'Punishment window', hint: 'While a punishment runs. Video: the punishment\'s own (Studio → ⛔ Punishments), else Mom\'s / Dad\'s "punishment: locked"', state: true, guard: true },
+  { k: 'alert', icon: '🚨', name: 'English-time alert', hint: 'How often it comes: Rules → 🚨 Strict alerts. "▶ Start my English" is always there.', guard: true, app: true },
+  { k: 'yeti', icon: '🧊', name: 'Blocked app (Yeti)', hint: 'He tries to open a paused app', guard: true },
+  { k: 'cheat', icon: '🚫', name: 'Cheating caught', hint: 'Guard caught a trick', guard: true },
+  { k: 'msg', icon: '💬', name: 'Messages', hint: 'From Mom / Dad: messages, yes / no answers, gifts, lock / unlock notes', guard: true, app: true },
+  { k: 'reward', icon: '🏆', name: 'Reward pop-up', hint: 'In Word Shredder: he takes the reward or says no, so it stays until he answers', app: true, answer: true },
+  { k: 'penalty', icon: '⚠️', name: 'Penalty pop-up', hint: 'In Word Shredder: the fine, the reason and his new balance', app: true },
+];
+const POP_BASE = { on: true, stay: 'clip', secs: 30, close: 'none', okSec: 3, again: 'never', every: 15, loop: false, sound: true };
+const POP_DEF = {
+  night: { secs: 1800, okSec: 5 }, morning: { secs: 10 },
+  lock: { on: false, stay: 'secs', secs: 60, okSec: 5, again: 'screen', loop: true, sound: false },
+  pun: { on: false, stay: 'secs', secs: 60, okSec: 5, again: 'screen', loop: true },
+  alert: { stay: 'close', secs: 60, close: 'ok', okSec: -1 },
+  msg: { stay: 'close', secs: 20, close: 'ok', okSec: 3, loop: true },
+  reward: { stay: 'close', close: 'ok', okSec: 0, loop: true, sound: false },
+  penalty: { stay: 'close', secs: 15, close: 'ok', okSec: 0, loop: true, sound: false },
+};
+const popKind = k => POP_KINDS.find(x => x.k === k);
+function popCfg(k, C = CFG) {
+  const K = popKind(k) || {}, p = { ...POP_BASE, ...(POP_DEF[k] || {}), ...(C?.pop?.[k] || {}) };
+  if (p.stay === 'whole' && !K.state) p.stay = 'close';
+  if (p.stay === 'close' && p.close === 'none') p.close = 'ok';           // "until it is closed" needs a way to close it
+  if (!K.state) p.again = 'never';
+  if (K.answer) { p.on = true; p.stay = 'close'; p.close = 'ok'; }
+  return p;
+}
+/* the in-app pop-ups follow it: buttons marked data-pop-later come after okSec (or after the video), stay = how long it stays, loop / sound */
+function popWire(sc, P, close) {
+  const v = sc.querySelector('video'), later = [...sc.querySelectorAll('[data-pop-later]')];
+  const show = () => later.forEach(b => b.classList.remove('hidden'));
+  later.forEach(b => b.classList.add('hidden'));
+  if (v) { v.loop = P.loop && P.stay !== 'clip'; v.muted = !P.sound; v.play?.()?.catch?.(() => { v.muted = true; v.play().catch(() => {}); }); }
+  if (P.okSec < 0) { if (v) { v.addEventListener('ended', show); v.addEventListener('error', show); setTimeout(show, 30000); } else setTimeout(show, 5000); }
+  else if (P.okSec > 0) setTimeout(show, P.okSec * 1000); else show();
+  if (P.stay === 'clip') { if (v) { v.addEventListener('ended', () => close('auto')); v.addEventListener('error', () => setTimeout(() => close('auto'), 3500)); setTimeout(() => close('auto'), 60000); } else setTimeout(() => close('auto'), 6000); }
+  else if (P.stay === 'secs') setTimeout(() => close('auto'), P.secs * 1000);
+}
 const ctlDefault = p => ['dialer', 'contacts', 'messaging', 'mms', 'camera', 'deskclock', 'clock', '.maps', 'com.whatsapp', 'com.android.chrome', 'org.chromium.webapk', 'calculator', 'com.android.settings', 'com.wordshredder'].some(a => p.includes(a)) ? 'always' : 'rules';
 // the same rules as Guard on his phone (Control.lockWhy)
 // 🎮 earned game time: English minutes today × rate (+ a daily base), up to the cap; used = minutes in apps that follow the rules (Guard counts them)
@@ -1979,7 +2026,7 @@ const speakToday = () => { const d = Math.floor(new Date(ymd() + 'T12:00').getTi
    Words/media: content/words.json (published from Studio)
    Storage: IndexedDB · Rules (schedule, rewards): CFG
    ========================================================= */
-const APP_VERSION = '2.2';   // 0.1 app + Studio · 0.2 online link, signed rules, admin page · 0.3 avatar, real snow · 0.4 irregular verbs
+const APP_VERSION = '2.3';   // 0.1 app + Studio · 0.2 online link, signed rules, admin page · 0.3 avatar, real snow · 0.4 irregular verbs
 const DAY = 86400000;
 const REVIEW_DAYS = [2, 5, 12, 30, 60, 120];
 const ACTIVE_CAP = 12;                                   // items in rotation at a time
@@ -2333,13 +2380,14 @@ async function borderHTML(key) {
 async function checkAlert(force) {
   if (sess || overlayOpen || alertOpen || document.hidden || guardActive() || !alertDue()) return;
   const a = alertCfgA(); if (!force && Date.now() - alertLast < a.every * 60000) return;
+  const P = popCfg('alert'); if (!P.on) return;
   alertLast = Date.now(); alertOpen = true;
   const b = await blobGet('media:alert'), u = b ? await imgURL('media:alert') : null;
   const sc = openScrim(`<div class="alert-pop">${u ? `<video id="al-v" src="${u}" playsinline autoplay></video>` : `<div class="al-ph"><div class="al-ic">🚨</div><h2>English time!</h2><p>Your session is waiting. This is not a request.</p></div>`}${await borderHTML('alert')}
-    <div class="al-acts hidden" id="al-acts"><button class="primary gold" data-al="go">▶ Start my session now</button><button class="ghost" data-al="later">Again in ${a.every} min</button></div></div>`);
-  const v = $('#al-v', sc), show = () => $('#al-acts', sc)?.classList.remove('hidden');   // the buttons come only after the video
-  if (v) { v.onended = show; v.onerror = show; v.play().catch(() => { v.muted = true; v.play().catch(show); }); setTimeout(show, 30000); } else setTimeout(show, 5000);
-  sc.addEventListener('click', e => { const bt = e.target.closest('[data-al]'); if (!bt) return; v?.pause(); sc.close(); alertOpen = false; alertLast = Date.now(); if (bt.dataset.al === 'go') startSession(); });
+    <div class="al-acts" id="al-acts"><button class="primary gold" data-al="go" data-pop-later>▶ Start my session now</button>${P.close !== 'none' ? `<button class="ghost" data-al="later" data-pop-later>Again in ${a.every} min</button>` : ''}</div></div>`);
+  const v = $('#al-v', sc), shut = () => { if (!sc.isConnected) return; v?.pause(); sc.close(); alertOpen = false; alertLast = Date.now(); };
+  popWire(sc, P, shut);                                                     // Mom's / Dad's settings: buttons after the video (default), how long it stays, sound
+  sc.addEventListener('click', e => { const bt = e.target.closest('[data-al]'); if (!bt) return; shut(); if (bt.dataset.al === 'go') startSession(); });
 }
 setInterval(() => checkAlert(), 30000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(() => checkAlert(), 1500); });
@@ -2474,9 +2522,12 @@ async function noticeMsgs() {
     const guard = GUARD_SEEN && parseFloat(GUARD_SEEN.v) >= 2.4 && Date.now() - GUARD_SEEN.at < 40 * 60000;
     if (fresh.some(m => m.kind === 'gift')) confetti(60);
     if (guard) return render();
+    const P = popCfg('msg'); if (!P.on) return render();                  // Mom / Dad switched message pop-ups off
     for (const m of fresh) await new Promise(async res => {
-      const sc = openScrim(`<div class="dlg msg-pop"><div class="msg-anim">${await msgMedia(m)}${await borderHTML('msg')}</div><h2>${esc(m.title)}</h2>${m.text ? `<p class="msg-text">${esc(m.text)}</p>` : ''}${m.kind === 'no' ? `<div class="hint">You can ask again in ${askCfg().cool} min.</div>` : ''}<button class="primary gold" data-m="ok" style="margin-top:12px">OK</button></div>`);
-      sc.addEventListener('click', e => { if (e.target.closest('[data-m]')) { sc.close(); res(); } });
+      const sc = openScrim(`<div class="dlg msg-pop"><div class="msg-anim">${await msgMedia(m)}${await borderHTML('msg')}</div><h2>${esc(m.title)}</h2>${m.text ? `<p class="msg-text">${esc(m.text)}</p>` : ''}${m.kind === 'no' ? `<div class="hint">You can ask again in ${askCfg().cool} min.</div>` : ''}${P.close !== 'none' ? '<button class="primary gold" data-m="ok" data-pop-later style="margin-top:12px">OK</button>' : ''}</div>`);
+      const shut = () => { if (sc.isConnected) { sc.querySelector('video')?.pause(); sc.close(); res(); } };
+      popWire(sc, P, shut);
+      sc.addEventListener('click', e => { if (e.target.closest('[data-m]')) shut(); });
     });
     render();
   } finally { msgsNoticing = false; setTimeout(() => noticeRewards(), 400); }
@@ -2493,7 +2544,8 @@ async function noticeRewards() {
       const ok = await new Promise(async res => {
         const sc = openScrim(`<div class="dlg msg-pop rw-pop"><div class="rw-media">${await mediaOrPh(key, 'reward')}</div>
           <h2>🏆 You got a reward from ${esc(who)}!</h2><div class="rw-coins">+${fullCoins(b.amount)} coins</div>${b.note ? `<p class="msg-text">${esc(b.note)}</p>` : ''}
-          <div class="btn-row"><button class="ghost" data-rw="no">❌ Reject</button><button class="primary gold" data-rw="ok">✅ Accept</button></div></div>`);
+          <div class="btn-row"><button class="ghost" data-rw="no" data-pop-later>❌ Reject</button><button class="primary gold" data-rw="ok" data-pop-later>✅ Accept</button></div></div>`);
+        popWire(sc, popCfg('reward'), () => {});                          // stays until he answers
         sc.addEventListener('click', e => { const t = e.target.closest('[data-rw]'); if (!t) return;
           if (t.dataset.rw === 'no' && !confirm(`Say no to ${fullCoins(b.amount)} coins from ${who}?`)) return;
           sc.close(); res(t.dataset.rw === 'ok'); });
@@ -2680,13 +2732,16 @@ async function checkPenalties() {
     const unseen = pens.filter(h => !seen.includes(h.key)); if (!unseen.length) return;
     await kvSet('penSeen', [...seen, ...unseen.map(h => h.key)].slice(-2000));
     const fresh = unseen.filter(h => h.at > Date.now() - 7 * DAY).sort((a, b) => a.at - b.at); if (!fresh.length) return;   // old ones (e.g. restored on a new phone) are not shown again
+    const PP = popCfg('penalty'); if (!PP.on) return render();             // Mom / Dad switched the penalty pop-up off (it is still in his history)
     const h = fresh.at(-1), p = (CFG.penalties || []).find(x => x.id === h.pid), total = fresh.reduce((a, x) => a + x.amount, 0);
     const sc = openScrim(`<div class="dlg pen-pop"><div class="pen-anim r11">${await mediaOrPh(p?.animName ? 'anim:' + p.animName : 'penalty:' + (h.pid || ''), 'penalty')}</div>
       <div class="kicker">Penalty${fresh.length > 1 ? ` · ${fresh.length} new` : ''}</div><h2>${esc(p?.title || h.title.replace(/^⚠️ /, ''))}</h2>
       ${p?.text ? `<p>${esc(p.text)}</p>` : ''}<p class="pen-why">${esc(h.label)}</p>
       <div class="pen-amt">−${fullCoins(Math.abs(total))}</div><p>Treasury now: <b class="${T.balance < 0 ? 'neg-num' : 'gold-num'}">${T.balance < 0 ? '−' : ''}${fullCoins(Math.abs(T.balance))}</b></p>
-      <button class="primary" data-r="1">OK</button></div>`);
-    sc.addEventListener('click', e => { if (e.target.closest('[data-r]')) { sc.close(); render(); } });
+      ${PP.close !== 'none' ? '<button class="primary" data-r="1" data-pop-later>OK</button>' : ''}</div>`);
+    const shut = () => { if (sc.isConnected) { sc.querySelector('video')?.pause(); sc.close(); render(); } };
+    popWire(sc, PP, shut);
+    sc.addEventListener('click', e => { if (e.target.closest('[data-r]')) shut(); });
   } finally { penBusy = false; }
 }
 function penaltiesHTML() {
