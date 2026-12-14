@@ -669,6 +669,25 @@ body.parent #wrap{max-width:560px}
 .popk-f>span{display:flex;flex-direction:column}.popk-f small{opacity:.6;font-size:11.5px}
 .popk-f select{max-width:58%}.popk-t{display:flex;gap:6px;flex-direction:row!important}.popk-t input{width:76px}
 .popk-hint{font-size:12.5px;opacity:.72;margin-top:8px;line-height:1.4}.popk-reset{margin-top:8px}
+/* ⏱ live punishment clock (index + parent) */
+.pclk{position:relative;width:100%;max-width:380px;margin:0 auto 12px;aspect-ratio:830/865}
+.pclk>img,.pclk>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.pclk-t{font:900 30px system-ui,-apple-system,"Segoe UI",sans-serif;fill:#0b2c4d;paint-order:stroke;stroke:#e9f8ff;stroke-width:5px;letter-spacing:.5px}
+.pclk-t.zz,.pclk.asleep .pclk-red{opacity:.75}
+.pclk.asleep .pclk-hands{filter:grayscale(.6)}
+.pclk-crack path{fill:none;stroke:#f2fbff;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:700;stroke-dashoffset:700;animation:pclkCrack .8s ease-out forwards;filter:drop-shadow(0 0 5px #8fdcff)}
+@keyframes pclkCrack{to{stroke-dashoffset:0}}
+.pclk-flash{fill:#fff;opacity:0;pointer-events:none}
+.pclk.broken{animation:pclkShake .45s .7s}
+.pclk.broken .pclk-flash{animation:pclkFlash 1.3s 1.2s forwards}
+.pclk.broken .pclk-red,.pclk.broken .pclk-hands{transition:opacity .7s .9s;opacity:0}
+@keyframes pclkFlash{35%{opacity:.9}100%{opacity:.15}}
+@keyframes pclkShake{25%{transform:translate(-5px,2px) rotate(-.6deg)}50%{transform:translate(4px,-2px) rotate(.5deg)}75%{transform:translate(-3px,1px)}}
+.pclk-free{text-align:center;margin:0 auto 12px;max-width:420px;animation:pclkIn .6s}
+.pclk-free video{width:100%;max-height:60vh;border-radius:14px;display:block;background:#000}
+.pclk-free b{display:block;margin-top:8px;font-size:18px}
+.pclk-free-t{font-size:90px;line-height:1.2}
+@keyframes pclkIn{from{opacity:0;transform:scale(.92)}}
 </style>
 </head>
 <body class="parent">
@@ -1359,6 +1378,78 @@ function punAct(C, a) {     // a: {act: add | activate | cancel | terminate, by,
   }
   throw new Error('Unknown action');
 }
+/* ⏱ live punishment clock (index + parent: keep both copies equal). A 60-minute kitchen timer on the frame picture (Studio → ⏱ Punishment clock, else img/punclock.webp):
+   red = time left (all red while more than 60 min are left), the minute hand on the edge of the red, a ticking second hand, "PUNISHMENT TIME: h:mm:ss" on the sign.
+   It stands still with "⏸ Sleep time" during sleep time. When it ends the ice cracks and Mom's / Dad's "punishment: unlocked" video plays.
+   A page puts <div data-pclock></div> where pclkShow() is true and sets PCLK.media(key) (clock · mom_pun_off · dad_pun_off → URL) and PCLK.redraw(). */
+const PCLK = { run: null, end: null, media: () => '', redraw: () => {}, mount: () => {} };   // mount: the page shows the clock where it belongs (a punishment just started)
+const PCLK_G = { cx: 415, cy: 432.5, r: 229, sx: 417, sy: 764 };                   // the dial and the sign in the frame picture (830 × 865)
+const pclkShow = () => !!((CFG && punNow()) || (PCLK.end && !PCLK.end.done) || (PCLK.run && Date.now() - PCLK.run.at < 5000));
+const pclkFmt = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(s / 3600)}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; };
+function pclkFlake() {   // ❄ the cap in the middle
+  const { cx, cy } = PCLK_G; let d = '';
+  for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3, p = (r, da = 0) => `${(cx + r * Math.sin(a + da)).toFixed(1)} ${(cy - r * Math.cos(a + da)).toFixed(1)}`;
+    d += `M${cx} ${cy}L${p(25)}M${p(15)}L${p(22, .38)}M${p(15)}L${p(22, -.38)}`; }
+  return `<circle cx="${cx}" cy="${cy}" r="17" fill="#0e3550" stroke="#bfeaff" stroke-width="2"/><path d="${d}" stroke="#fff" stroke-width="3.2" stroke-linecap="round" fill="none"/><circle cx="${cx}" cy="${cy}" r="4" fill="#fff"/>`;
+}
+function pclkHTML() {
+  const { cx, cy, r, sx, sy } = PCLK_G;
+  return `<div class="pclk"><img src="${esc(PCLK.media('clock') || 'img/punclock.webp')}" alt="" onerror="this.onerror=null;this.src='img/punclock.webp'"><svg viewBox="0 0 830 865" aria-hidden="true">
+    <defs><radialGradient id="pclk-rg"><stop offset="0" stop-color="#ff5a4a" stop-opacity=".45"/><stop offset=".8" stop-color="#e01a2a" stop-opacity=".62"/><stop offset="1" stop-color="#b0001a" stop-opacity=".78"/></radialGradient></defs>
+    <path class="pclk-red" fill="url(#pclk-rg)" stroke="#ff8b7d" stroke-width="3" d=""/>
+    <g class="pclk-hands"><g class="pclk-min"><path d="M${cx - 9} ${cy + 22}L${cx - 5} ${cy - r * .8}L${cx} ${cy - r * .9}L${cx + 5} ${cy - r * .8}L${cx + 9} ${cy + 22}Z" fill="#1d1208" stroke="#f3d9a6" stroke-width="2.5"/></g>
+      <g class="pclk-sec"><line x1="${cx}" y1="${cy + 40}" x2="${cx}" y2="${cy - r * .93}" stroke="#ff2b3a" stroke-width="4" stroke-linecap="round"/><circle cx="${cx}" cy="${cy + 40}" r="7" fill="#ff2b3a"/></g>
+      ${pclkFlake()}</g>
+    <g class="pclk-crack"></g><circle class="pclk-flash" cx="${cx}" cy="${cy}" r="${r}"/>
+    <text class="pclk-t" x="${sx}" y="${sy}" text-anchor="middle" dominant-baseline="central"></text></svg></div>`;
+}
+function pclkCrack() {   // jagged cracks from a point near the middle, and a ring of them round it
+  const { cx, cy, r } = PCLK_G, ox = cx + 18, oy = cy - 26; let s = 7, d = [];
+  const rnd = () => (s = (s * 9301 + 49297) % 233280) / 233280;
+  for (let i = 0; i < 11; i++) { let a = i / 11 * Math.PI * 2 + rnd() * .4, x = ox, y = oy, p = `M${x} ${y}`;
+    for (let k = 1; k <= 6; k++) { const rr = r * k / 6 * (.88 + rnd() * .14); a += (rnd() - .5) * .5; x = ox + rr * Math.sin(a); y = oy - rr * Math.cos(a); p += `L${x.toFixed(1)} ${y.toFixed(1)}`; }
+    d.push(p); }
+  let ring = ''; for (let i = 0; i <= 12; i++) { const a = i / 12 * Math.PI * 2, rr = r * (.34 + rnd() * .1); ring += `${i ? 'L' : 'M'}${(ox + rr * Math.sin(a)).toFixed(1)} ${(oy - rr * Math.cos(a)).toFixed(1)}`; }
+  d.push(ring);
+  return d.map((p, i) => `<path d="${p}" style="animation-delay:${(i * .06).toFixed(2)}s"/>`).join('');
+}
+function pclkFree(el) {   // 🔓 after the cracks: the owner's "punishment: unlocked" video, then the page goes back to normal
+  const E = PCLK.end, u = PCLK.media(E.owner === 'Mom' ? 'mom_pun_off' : 'dad_pun_off'), fin = () => { if (!E.done) { E.done = true; PCLK.redraw(); } };
+  el.innerHTML = `<div class="pclk-free">${u ? `<video src="${esc(u)}" autoplay muted playsinline></video>` : '<div class="pclk-free-t">🔓</div>'}<b>🔓 Punishment over: you're free!</b></div>`;
+  const v = el.querySelector('video'); if (v) { v.addEventListener('ended', () => setTimeout(fin, 1500)); v.addEventListener('error', () => setTimeout(fin, 4000)); v.play().catch(() => {}); }
+  setTimeout(fin, v ? 30000 : 6000);
+}
+function pclkTick() {
+  if (typeof CFG === 'undefined' || !CFG) return;
+  const now = Date.now(), n = punNow(now);
+  if (n) { PCLK.run = { owner: n.owner, at: now }; PCLK.end = null; }
+  else if (PCLK.run) { if (now - PCLK.run.at < 5000) PCLK.end = { owner: PCLK.run.owner, at: now }; PCLK.run = null; }
+  const els = document.querySelectorAll('[data-pclock]'); if (!els.length) { if (n) PCLK.mount(); return; }
+  const { cx, cy, r } = PCLK_G;
+  for (const el of els) {
+    if (!el.firstElementChild) el.innerHTML = pclkHTML();
+    if (PCLK.end) {
+      if (PCLK.end.done) { el.innerHTML = ''; continue; }
+      if (el.dataset.ph === 'end') continue; el.dataset.ph = 'end';
+      const left = 2600 - (now - PCLK.end.at), box = el.querySelector('.pclk');
+      if (left <= 0 || !box) { pclkFree(el); continue; }
+      box.querySelector('.pclk-crack').innerHTML = pclkCrack(); const t = box.querySelector('.pclk-t'); t.removeAttribute('textLength'); t.textContent = '🔓 TIME IS UP!'; box.classList.add('broken');
+      setTimeout(() => { if (el.isConnected) pclkFree(el); }, left);
+      continue;
+    }
+    if (!n) continue;
+    const night = { ...CFG_DEFAULT.control.night, ...(CFG.control?.night || {}) }, asleep = asleepAt(night, now);
+    const f = Math.min(1, n.left / 3600000), a = f * 2 * Math.PI, sec = Math.ceil(n.left / 1000) % 60;
+    const red = el.querySelector('.pclk-red');
+    red.setAttribute('d', f >= .9999 ? `M${cx} ${cy - r}A${r} ${r} 0 1 1 ${cx - .01} ${cy - r}Z` : f <= 0 ? '' : `M${cx} ${cy}L${cx} ${cy - r}A${r} ${r} 0 ${f > .5 ? 1 : 0} 1 ${(cx + r * Math.sin(a)).toFixed(2)} ${(cy - r * Math.cos(a)).toFixed(2)}Z`);
+    el.querySelector('.pclk-min').setAttribute('transform', `rotate(${(f * 360).toFixed(2)} ${cx} ${cy})`);
+    el.querySelector('.pclk-sec').setAttribute('transform', `rotate(${(360 - sec * 6) % 360} ${cx} ${cy})`);
+    const t = el.querySelector('.pclk-t'), txt = asleep ? `⏸ SLEEP TIME · ${pclkFmt(n.left)}` : `PUNISHMENT TIME: ${pclkFmt(n.left)}`;
+    if (t.textContent !== txt) { t.textContent = txt; t.setAttribute('textLength', 388); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); t.classList.toggle('zz', asleep); }
+    el.querySelector('.pclk').classList.toggle('asleep', asleep);
+  }
+}
+setInterval(() => { try { pclkTick(); } catch {} }, 1000);
 /* 🔒 one place for every phone action (Dad's desk and the remotes); C = the rules being changed (the same object as CFG)
    a: {act: lock | unlock | lockFor | lockUntil | freeFor | study | off, min, until, by, tell, text, anim, url} */
 function phoneAct(C, a) {
@@ -2035,7 +2126,7 @@ const speakToday = () => { const d = Math.floor(new Date(ymd() + 'T12:00').getTi
    Simple buttons only: his day, lock / unlock his phone, free time, tasks with coins, phone usage.
    All the settings stay in Dad's desk on the PC. Changes are signed with Dad's key (it came with the link).
    ========================================================= */
-const PARENT_VERSION = '2.2';
+const PARENT_VERSION = '2.3';
 const DAY = 86400000;
 let P = JSON.parse(localStorage.getItem('ws-parent') || 'null');      // {o: owner, t: token, a?: api, k: this remote's own key {priv, pub}, id, m: Dad's master public key, keys: trusted remotes, n: 'Mom' | 'Dad'}
 let CFG = structuredClone(CFG_DEFAULT), LOG = [], STATE = null, GUARD = null, USAGE = null, busy = '', loadedAt = 0, uDay = '';
@@ -2277,6 +2368,7 @@ function render() {
   if (P && WIN) { $('#main').innerHTML = WIN === 'puns' ? vPunWin() : WIN === 'chat' ? vChatWin() : vUsageWin(); return; }
   $('#main').innerHTML = !P ? vLink() : `${vVibe()}${vWaiting()}${vPhoneCtl()}${vPunish()}${vReward()}${vSleep()}${vPopsCard()}${vToday()}${vWeek()}${vUsageCard()}
     <div class="foot">Parent remote ${PARENT_VERSION} · ${esc(P.n)} · <button class="linkbtn" data-act="refresh">Refresh</button> · <button class="linkbtn" data-act="unlink">Unlink this phone</button></div>`;
+  pclkTick();
 }
 
 /* ---------- events ---------- */
@@ -2347,6 +2439,8 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && P 
    ========================================================= */
 let SITE = {};                    // the site's media list (words.json → media): videos for the remote, punishment types
 const siteURL = p => p ? new URL(p, location.href).href : '';
+PCLK.media = k => siteURL(SITE[k]);
+PCLK.redraw = () => render();
 const ownerKey = n => String(n || '').toLowerCase() === 'mom' ? 'mom' : 'dad';
 const meKey = () => ownerKey(P?.n);
 const PUN_TYPES = () => (SITE.punish || []).filter(t => t && t.name);
@@ -2371,6 +2465,7 @@ function statusKey() {
   return 'lock_off';
 }
 function vStatusVideo() {
+  if (pclkShow()) return '<div class="pstatus-v" data-pclock></div>';     // ⏱ the live punishment clock while it runs (and its ending)
   const k = statusKey(), ph = { mom_pun_on: '⛔👩', dad_pun_on: '⛔👨', mom_pun_off: '🔓👩', dad_pun_off: '🔓👨', lock_on: '🔒', lock_off: '🔓' }[k];
   return `<div class="pstatus-v" data-k="${k}">${vid(siteURL(SITE[k]), 'pv16', `<span>${ph}</span>`)}</div>`;
 }
@@ -2442,7 +2537,7 @@ function punDetail(id) {
 
 /* 📥 keep the remote's videos on this phone */
 function warmRemote() {
-  const keys = [meKey() + '_vibe', 'mom_pun_on', 'mom_pun_off', 'dad_pun_on', 'dad_pun_off', 'lock_on', 'lock_off'];
+  const keys = [meKey() + '_vibe', 'mom_pun_on', 'mom_pun_off', 'dad_pun_on', 'dad_pun_off', 'lock_on', 'lock_off', 'clock'];
   mediaWarm([...keys.map(k => siteURL(SITE[k])), ...PUN_TYPES().map(t => siteURL(t.video))], 'ws-remote-media');
 }
 /* ---------- 🏆 rewards ---------- */
