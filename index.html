@@ -1951,6 +1951,8 @@ async function resolve(ok, why) {
   if (rec) { try { rec.abort(); } catch {} rec = null; }
   c.phase = 'result'; c.ok = ok; c.why = why;
   const w = c.w, was = w.learned ? CFG.target : (w.count || 0);
+  if (w.learned) { const R = sess.rv = sess.rv || { n: 0, ok: 0, on: 0, ook: 0 }; R.n++; if (ok) R.ok++;   // 🧠 memory check: a learned word asked again
+    if (Date.now() - (w.learnedAt || Date.now()) >= 30 * DAY) { R.on++; if (ok) R.ook++; } }               // … learned 30+ days ago
   w.seen = (w.seen || 0) + 1; w.lastSeen = Date.now();
   let chip;
   if (ok) {
@@ -1996,6 +1998,7 @@ async function finishSession(timeUp) {
   // which slot gets the credit: the one that was open at the start, if not already done today; otherwise it is an extra
   const credit = valid && s.slot >= 0 && !sessOn(day).some(x => x.slot === s.slot) ? s.slot : -1;
   const rec = { id: s.id, day, start: s.start, end: Date.now(), skew: s.skew, tier: s.tier, hard: s.hard || undefined, ok: valid, slot: credit, slots: CFG.slots.length, cfgV: CFG.v || 0, minutes: CFG.minutes, need: CFG.minCorrect, cards: s.cards, correct: s.correct, wrong: s.wrong, timeouts: s.timeouts, left: s.left, fast: s.fast, learned: s.learned, quit: !timeUp, ...(s.g ? { g: s.g.n, gok: s.g.ok, gneed: gramCfg().min } : {}) };
+  if (s.rv) rec.rv = s.rv;
   LOG.push(rec); await kvSet('sessions', LOG);
   const earn = valid && credit < 0 ? await punEarnAsk(s, rec) : 0;
   { const who = CFG.name || 'He', min = Math.round((rec.end - rec.start) / 60000);
@@ -2020,7 +2023,7 @@ async function finishSession(timeUp) {
 async function finishVerbs(timeUp) {          // verb practice: logged on its own, never fills a word slot
   const s = sess, day = ymd(new Date(s.start));
   const rec = { id: s.id, kind: 'verbs', day, start: s.start, end: Date.now(), skew: s.skew, tier: s.tier, hard: s.hard || undefined, ok: timeUp, slot: -1, minutes: CFG.verbMinutes || 5, cards: s.cards, correct: s.correct, wrong: s.wrong, timeouts: s.timeouts, left: s.left, fast: s.fast, learned: s.learned, quit: !timeUp };
-  const prevBest = verbStats().best;
+  const prevBest = verbStats().best; if (s.rv) rec.rv = s.rv;
   LOG.push(rec); await kvSet('sessions', LOG);
   if (verbLearned() > VPEAK) { VPEAK = verbLearned(); await kvSet('vpeak', VPEAK); }
   const close = () => { $('#session').classList.add('hidden'); $('#session').classList.remove('verbs'); $('#stage').innerHTML = ''; sess = null; render(); syncData(); checkBadges(); };
@@ -2102,7 +2105,7 @@ function punEarnCard() {
 }
 async function finishFix(timeUp) {            // extra practice on his trouble words: never fills a slot
   const s = sess, day = ymd(new Date(s.start));
-  LOG.push({ id: s.id, kind: 'fix', day, start: s.start, end: Date.now(), skew: s.skew, tier: s.tier, ok: timeUp, slot: -1, minutes: CFG.fixMinutes || 5, cards: s.cards, correct: s.correct, wrong: s.wrong, timeouts: s.timeouts, left: s.left, fast: s.fast, learned: s.learned, quit: !timeUp });
+  LOG.push({ id: s.id, kind: 'fix', day, start: s.start, end: Date.now(), skew: s.skew, tier: s.tier, ok: timeUp, slot: -1, minutes: CFG.fixMinutes || 5, cards: s.cards, correct: s.correct, wrong: s.wrong, timeouts: s.timeouts, left: s.left, fast: s.fast, learned: s.learned, quit: !timeUp, ...(s.rv ? { rv: s.rv } : {}) });
   await kvSet('sessions', LOG);
   if (learnedCount() > PEAK) { PEAK = learnedCount(); await kvSet('peak', PEAK); }
   const close = () => { $('#session').classList.add('hidden'); $('#session').classList.remove('verbs'); $('#stage').innerHTML = ''; sess = null; render(); syncData(); };

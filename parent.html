@@ -873,7 +873,7 @@ function vToday() {
   return `<div class="panel"><div class="kicker">Today · ${STATE ? `his phone ${ago(STATE.updated)}` : 'no data yet'}</div>
     <div class="pchips">${st.map(chip).join('') || '<span class="hint">No sessions set</span>'}</div>
     <div class="pstats"><div><b>🔥 ${streakDays()}</b><span>perfect days</span></div><div><b class="gold-num">${T ? fmtCoins(T.balance) : '–'}</b><span>coins</span></div>
-      <div><b>📚 ${STATE?.learned ?? '–'}</b><span>words learned</span></div><div><b>📘 ${g ? Math.min(g.unit + 1, g.total) + '/' + g.total : '–'}</b><span>grammar unit</span></div></div></div>`;
+      <div><b>📚 ${STATE?.learned ?? '–'}</b><span>words learned</span></div><div><b>📘 ${g ? Math.min(g.unit + 1, g.total) + '/' + g.total : '–'}</b><span>grammar unit</span></div></div>${(R => R.n ? `<div class="hint" style="margin-top:8px">🧠 <b>Memory</b> · last 30 days: he still knew <b>${R.pct}%</b> of ${R.n} learned word${R.n === 1 ? '' : 's'} asked again${R.on ? ` · words learned 30+ days ago: <b>${R.opct}%</b> of ${R.on}` : ''}.</div>` : '')(memoryRate())}</div>`;
 }
 let TMIN = 30; try { TMIN = Math.min(720, Math.max(1, +localStorage.getItem('ws-tmin') || 30)); } catch {}
 const hm24 = t => { const d = new Date(t); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };

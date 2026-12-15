@@ -128,6 +128,12 @@ function perfectRuns() {
   }
   return runs;
 }
+// 🧠 memory: of the learned words asked again (spaced reviews at 2, 5, 12, 30, 60, 120 days), how many he still knew. Sessions log rv = {n, ok, on, ook} (on/ook: words learned 30+ days ago)
+function memoryRate(days = 30, now = Date.now()) {
+  const R = { n: 0, ok: 0, on: 0, ook: 0 };
+  for (const x of LOG) if (x.rv && (x.end || 0) > now - days * 864e5) for (const k in R) R[k] += x.rv[k] || 0;
+  return { ...R, pct: R.n ? Math.round(R.ok / R.n * 100) : null, opct: R.on ? Math.round(R.ook / R.on * 100) : null };
+}
 function streakDays() { const r = perfectRuns().at(-1); if (!r) return 0; let d = addDays(r.last, 1); while (d < ymd() && excused(d)) d = addDays(d, 1); return d >= ymd() ? r.len : 0; }
 // For one reward: progress now + every earned instance {key,label}. Keys never change, so "paid" marks stay attached.
 function rewardState(r) {
