@@ -689,6 +689,35 @@ body.parent #wrap{max-width:560px}
 .pclk-free-t{font-size:90px;line-height:1.2}
 @keyframes pclkIn{from{opacity:0;transform:scale(.92)}}
 .prand{margin:10px 0;padding:8px 10px;border-radius:14px;border:1px solid rgba(255,255,255,.1)}.prand.on{border-color:var(--gold2,#e9a85a);background:rgba(233,168,90,.08)}.prand .pcoins{margin:6px 0}
+/* ✨ remote 2.5: one look for every card, row, switch and window; soft motion, no jumps */
+#main.nav-in{animation:pNavIn .3s cubic-bezier(.2,.8,.2,1)}#main.nav-back{animation:pNavBack .3s cubic-bezier(.2,.8,.2,1)}
+@keyframes pNavIn{from{opacity:0;transform:translateX(32px)}}@keyframes pNavBack{from{opacity:0;transform:translateX(-32px)}}
+.panel{box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.pbtn,.pmini,.pc,.ptype,.pnav,.linkbtn,.prow2{transition:transform .12s ease,background-color .2s,border-color .2s,color .2s,box-shadow .2s,opacity .2s;-webkit-tap-highlight-color:transparent}
+.pbtn:active,.pmini:active,.pc:active,.ptype:active,.pnav:active{transform:scale(.97)}.prow2:active{transform:scale(.99)}
+.pbtn:focus-visible,.pmini:focus-visible,.pc:focus-visible,.pnav:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+.pbtn:disabled,.pc:disabled{opacity:.45}
+.pnav{display:flex;align-items:center;gap:12px;width:100%;min-height:62px;padding:10px 12px;margin-top:8px;border-radius:16px;background:var(--surface2);border:1.5px solid var(--line);text-align:left;color:var(--text)}
+.pnav>i{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-style:normal;font-size:20px;background:rgba(255,255,255,.07)}
+.pnav>span{flex:1;min-width:0}.pnav b{display:block;font-size:15.5px;font-weight:800}.pnav small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pnav>em{font-style:normal;font-size:28px;line-height:1;color:var(--muted);transition:transform .2s}.pnav:hover>em{transform:translateX(3px)}
+.pnav.hot{border-color:var(--gold)}.pnav.hot small{color:var(--gold2)}.pnav.hot>i{background:rgba(233,168,90,.18)}
+.pnav .pbadge{margin-right:2px}
+.pwin-top{position:sticky;top:0;z-index:30;margin:-6px -6px 12px;padding:10px 8px;background:rgba(11,23,34,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-top:0;border-radius:0 0 16px 16px}
+.pwin-top b{flex:1;text-align:center;font-size:17px}.pwin-top>:last-child:not(b){min-width:64px;text-align:right}.pwin-top [data-win=""]{min-width:64px;margin-left:0;border-radius:99px}
+.prow input[type=checkbox]{-webkit-appearance:none;appearance:none;width:50px;height:30px;flex:none;margin:0;border:0;border-radius:15px;background:rgba(255,255,255,.16);position:relative;cursor:pointer;transition:background .22s}
+.prow input[type=checkbox]::after{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.35);transition:transform .25s cubic-bezier(.3,1.4,.5,1)}
+.prow input[type=checkbox]:checked{background:linear-gradient(135deg,var(--gold2),var(--gold))}.prow input[type=checkbox]:checked::after{transform:translateX(20px)}
+.prow input[type=checkbox]:disabled{opacity:.4}
+.sday{transition:opacity .2s,border-color .2s}
+.pmodal{animation:pFade .18s ease}.pmodal-box{animation:pSheet .26s cubic-bezier(.2,.8,.2,1);box-shadow:0 20px 60px rgba(0,0,0,.5)}.pmodal.out{opacity:0;transition:opacity .16s}
+@keyframes pFade{from{opacity:0}}@keyframes pSheet{from{transform:translateY(28px) scale(.98);opacity:.3}}
+#busy{top:auto;bottom:calc(20px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:8px;border-radius:99px;padding:9px 16px;box-shadow:0 10px 30px rgba(0,0,0,.45);animation:pFade .2s}
+#busy.hidden{display:none}#busy::before{content:'';width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,255,255,.25);border-top-color:var(--gold2);animation:pSpin .8s linear infinite}
+@keyframes pSpin{to{transform:rotate(360deg)}}
+.pbtn.gold.dirty{animation:pPulse 1.6s ease-in-out infinite}.pbtn.gold.dirty::after{content:' ●'}
+@keyframes pPulse{50%{box-shadow:0 0 0 7px rgba(233,168,90,.22)}}
+@media (prefers-reduced-motion:reduce){#main.nav-in,#main.nav-back,.pmodal,.pmodal-box,.pbtn.gold.dirty{animation:none!important}}
 </style>
 </head>
 <body class="parent">
@@ -2166,7 +2195,7 @@ const speakToday = () => { const d = Math.floor(new Date(ymd() + 'T12:00').getTi
    Simple buttons only: his day, lock / unlock his phone, free time, tasks with coins, phone usage.
    All the settings stay in Dad's desk on the PC. Changes are signed with Dad's key (it came with the link).
    ========================================================= */
-const PARENT_VERSION = '2.4';
+const PARENT_VERSION = '2.5';
 const DAY = 86400000;
 let P = JSON.parse(localStorage.getItem('ws-parent') || 'null');      // {o: owner, t: token, a?: api, k: this remote's own key {priv, pub}, id, m: Dad's master public key, keys: trusted remotes, n: 'Mom' | 'Dad'}
 let CFG = structuredClone(CFG_DEFAULT), LOG = [], STATE = null, GUARD = null, USAGE = null, busy = '', loadedAt = 0, uDay = '';
@@ -2320,10 +2349,12 @@ function vPhoneCtl() {
     <div class="pmsgs" data-win="chat">${last.map(m => `<div class="hint">${hhmm(m.at)} · ${esc(m.title)}${m.text ? `: ${esc(m.text)}` : ''}</div>`).join('') || '<div class="hint">No messages yet.</div>'}<b>💬 All messages ›</b></div></div>`;
 }
 let POP_DRAFT = null;                     // pop-up settings being changed here, not sent yet
-function vPopsCard() {      // compact on the main screen: the list opens in its own window
+function vPopsCard() {      // ⚙️ his phone's settings on the main screen: one row each, they open in their own window
   const on = POP_KINDS.filter(K => popCfg(K.k, { pop: POP_DRAFT || CFG.pop || {} }).on).length;
-  return `<div class="panel ppops"><div class="kicker">🪟 Pop-ups on his phone</div>
-    <button class="pbtn wide" data-win="pops">🪟 Pop-up settings · ${on} of ${POP_KINDS.length} on${POP_DRAFT ? ' · <b>not saved</b>' : ''} ›</button></div>`;
+  const n = ctlCfg().night, D = sleepDays(n)[new Date().getDay()];
+  return `<div class="panel ppops"><div class="kicker">⚙️ His phone's settings</div>
+    ${navBtn('sleep', '🌙', 'Sleep time', !n.on ? 'Off' : D.on ? `Tonight ${D.from} → ${D.to}${n.all !== false ? ' · whole phone sleeps' : ''}` : 'No sleep time tonight')}
+    ${navBtn('pops', '🪟', 'Pop-ups on his phone', POP_DRAFT ? 'Changed · not saved yet' : `${on} of ${POP_KINDS.length} on · how long they stay, how he closes them`, !!POP_DRAFT)}</div>`;
 }
 function vPopsWin() {
   return `<div class="pwin"><div class="pwin-top"><button class="pmini" data-win="">‹ Back</button><b>🪟 Pop-ups on his phone</b><span></span></div><div class="panel ppops">
@@ -2331,11 +2362,6 @@ function vPopsWin() {
     ${vPops(POP_DRAFT || CFG.pop || {}, true)}
     ${POP_DRAFT ? '<button class="pbtn gold" data-act="popsave">Save pop-ups</button><button class="pbtn" data-act="popcancel">Cancel</button>' : ''}
     <div class="hint">Needs Shredder Guard 3.1 (it updates itself).</div></div></div>`;
-}
-function vSleep() {         // compact on the main screen: tonight's times; the week opens in its own window
-  const n = ctlCfg().night, d = new Date().getDay(), D = sleepDays(n)[d];
-  return `<div class="panel psleep"><div class="kicker">🌙 Sleep time</div>
-    <button class="pbtn wide" data-win="sleep">🌙 ${!n.on ? 'Off' : D.on ? `Tonight ${D.from} → ${D.to}` : 'No sleep time tonight'} · change ›</button></div>`;
 }
 function vSleepWin() {
   const n = ctlCfg().night;
@@ -2410,14 +2436,24 @@ function setIcon() {        // 👩 Mom's phone gets the MOM icon (iPhone reads 
   set('l-apple', 'href', mom ? 'icons/mom-180.png' : 'icons/parent-180.png'); set('l-icon', 'href', mom ? 'icons/mom-192.png' : 'icons/parent-192.png');
   set('l-man', 'href', mom ? 'parent-mom.webmanifest' : 'parent.webmanifest'); set('l-title', 'content', mom ? 'Mom remote' : 'Dad remote'); document.title = `Word Shredder · ${P.n}'s remote`;
 }
+/* ✨ swap the screen without a flash: playing videos keep playing, the focused field keeps focus, a new window slides in */
+let NAV_ANIM = '', MAIN_Y = 0;
+function paint(html) {
+  const main = $('#main'), keep = new Map(), ae = document.activeElement, aid = ae && main.contains(ae) ? ae.id : '';
+  main.querySelectorAll('video[data-u]').forEach(v => { if (!keep.has(v.dataset.u)) keep.set(v.dataset.u, v); });
+  main.innerHTML = html;
+  main.querySelectorAll('video[data-u]').forEach(v => { const old = keep.get(v.dataset.u); if (old) { keep.delete(v.dataset.u); old.className = v.className; v.replaceWith(old); old.play?.().catch(() => {}); } });
+  if (aid) { const el = document.getElementById(aid); if (el && el !== document.activeElement) el.focus({ preventScroll: true }); }
+  if (NAV_ANIM) { main.classList.remove('nav-in', 'nav-back'); void main.offsetWidth; main.classList.add(NAV_ANIM); NAV_ANIM = ''; }
+}
 function render() {
   setIcon();
   $('#who').textContent = P ? `${P.n}'s remote` : 'Parent remote';
   $('#busy').textContent = busy; $('#busy').classList.toggle('hidden', !busy);
   const n = P ? waiting().length : 0; $('#badge').textContent = n || ''; $('#badge').classList.toggle('hidden', !n);
-  if (P && WIN) { $('#main').innerHTML = WIN === 'puns' ? vPunWin() : WIN === 'chat' ? vChatWin() : WIN === 'pops' ? vPopsWin() : WIN === 'sleep' ? vSleepWin() : vUsageWin(); return; }
-  $('#main').innerHTML = !P ? vLink() : `${vVibe()}${vWaiting()}${vPhoneCtl()}${vPunish()}${vReward()}${vSleep()}${vPopsCard()}${vToday()}${vWeek()}${vUsageCard()}
-    <div class="foot">Parent remote ${PARENT_VERSION} · ${esc(P.n)} · <button class="linkbtn" data-act="refresh">Refresh</button> · <button class="linkbtn" data-act="unlink">Unlink this phone</button></div>`;
+  if (P && WIN) { paint(WIN === 'puns' ? vPunWin() : WIN === 'chat' ? vChatWin() : WIN === 'pops' ? vPopsWin() : WIN === 'sleep' ? vSleepWin() : vUsageWin()); return; }
+  paint(!P ? vLink() : `${vVibe()}${vWaiting()}${vPhoneCtl()}${vPunish()}${vReward()}${vPopsCard()}${vToday()}${vWeek()}${vUsageCard()}
+    <div class="foot">Parent remote ${PARENT_VERSION} · ${esc(P.n)} · <button class="linkbtn" data-act="refresh">Refresh</button> · <button class="linkbtn" data-act="unlink">Unlink this phone</button></div>`);
   pclkTick();
 }
 
@@ -2456,7 +2492,7 @@ document.addEventListener('click', async e => {
     return change(C => phoneAct(C, { act: d.mode, by: P.n, tell, anim, url: anim ? ANIMS?.[anim] || '' : '' }), 'phone: ' + d.mode); }
   if (d.act === 'sleepcopy') { const rows = [...document.querySelectorAll('.sday')], m = rows.find(r => r.dataset.sd === '1'); if (!m) return;
     for (const r of rows) { r.querySelector('.sd-on').checked = m.querySelector('.sd-on').checked; r.querySelector('.sd-from').value = m.querySelector('.sd-from').value; r.querySelector('.sd-to').value = m.querySelector('.sd-to').value; r.classList.toggle('off', !m.querySelector('.sd-on').checked); }
-    return toast('Copied. Change any day, then Save.', 2500); }
+    document.querySelector('[data-act="sleepsave"]')?.classList.add('dirty'); return toast('Copied. Change any day, then Save.', 2500); }
   if (d.act === 'sleepsave') { const on = $('#s-on').checked, all = $('#s-all').checked, days = [];
     for (const r of document.querySelectorAll('.sday')) days[+r.dataset.sd] = { on: r.querySelector('.sd-on').checked, from: r.querySelector('.sd-from').value, to: r.querySelector('.sd-to').value };
     if (days.some(x => x && x.on && (!x.from || !x.to))) return toast('Set both times for every ticked day.');
@@ -2499,10 +2535,12 @@ let WIN = '', PSEL = new Set(), PTAB = 'mine', ARCH = { puns: null, msgs: null }
 let PMIN = 30; try { PMIN = Math.min(720, Math.max(5, +localStorage.getItem('ws-pmin') || 30)); } catch {}
 let RCOINS = 500;
 const usedNow = () => GUARD && GUARD.day === ymd() && GUARD.gameMin >= 0 ? GUARD.gameMin : null;
+/* ✨ one row style for everything that opens a window: icon · title · what's inside · › */
+const navBtn = (win, ico, title, sub = '', hot = false) => `<button class="pnav ${hot ? 'hot' : ''}" data-win="${win}"><i>${ico}</i><span><b>${title}</b>${sub ? `<small>${sub}</small>` : ''}</span><em>›</em></button>`;
 const vid = (url, cls, ph = '') => url ? `<video class="${cls}" ${vsrc(url)} autoplay muted loop playsinline></video>` : `<div class="${cls} vph">${ph}</div>`;
 function modal(html) {
   const m = document.createElement('div'); m.className = 'pmodal'; m.innerHTML = `<div class="pmodal-box">${html}</div>`;
-  document.body.appendChild(m); m.close = () => m.remove(); m.addEventListener('click', e => { if (e.target === m || e.target.closest('[data-mclose]')) m.close(); }); return m;
+  document.body.appendChild(m); m.close = () => { m.classList.add('out'); setTimeout(() => m.remove(), 160); }; m.addEventListener('click', e => { if (e.target === m || e.target.closest('[data-mclose]')) m.close(); }); return m;
 }
 
 /* ---------- 🎬 top: the parent's vibe screen, then what his phone is doing ---------- */
@@ -2532,7 +2570,7 @@ function vPunish() {
     ${mine.length ? `<div class="ptypes">${mine.map(t => `<button class="ptype" data-ptype="${esc(t.id)}">${t.video ? `<video ${vsrc(siteURL(t.video))} muted loop autoplay playsinline></video>` : '<i>⛔</i>'}<b>${esc(t.name)}</b></button>`).join('')}</div>`
       : `<div class="hint">No punishments for ${esc(P.n)} yet. Add them on the PC: Studio → Media & levels → ⛔ Punishments (name, video, ${esc(P.n)}), then Publish.</div>`}
     ${vPunRand()}
-    <button class="pbtn wide" data-win="puns">📋 Punishment list${wait ? ` · ${wait} waiting` : ''} ›</button></div>`;
+    ${navBtn('puns', '📋', 'Punishment list', wait ? `${wait} waiting for you` : 'Active, waiting, completed, cancelled', wait > 0)}</div>`;
 }
 /* 🎲 random activation: my waiting punishments start by themselves at a secret time within the window (never in sleep time) */
 const PRAND_H = [[6, '6 h'], [24, '1 day'], [72, '3 days'], [168, '1 week']];
@@ -2642,7 +2680,7 @@ function vChatWin() {
 function vUsageCard() {
   if (!USAGE) return `<div class="panel"><div class="kicker">📊 Phone usage</div><div class="hint">Comes from Shredder Guard (needs "Usage access" on his phone).</div>
     ${GUARD ? `<div class="hint">Guard ${esc(GUARD.v || '?')} · Usage access ${GUARD.usage ? '✅' : '❌ off'} · last report: <b>${esc(GUARD.usageNote || 'no info (Guard 2.9 tells more)')}</b></div>` : '<div class="hint">No report from Guard yet.</div>'}
-    <button class="pbtn wide" data-win="usage">📊 Open the usage window ›</button></div>`;
+    ${navBtn('usage', '📊', 'Usage window', 'Graphs, apps, history')}</div>`;
   const days = Object.keys(USAGE.days || {}).sort(), D = USAGE.days[days.at(-1)] || {}, max = Math.max(1, ...days.map(k => USAGE.days[k].total));
   const fresh = USAGE.now && Date.now() - USAGE.at < 20 * 60000;
   return `<div class="panel puse"><div class="kicker">📊 Phone usage · today</div>
@@ -2650,7 +2688,7 @@ function vUsageCard() {
     ${D.night > 0 ? `<div class="ubad">🌙 ${fmtDur(D.night)} during sleep time</div>` : ''}
     ${fresh ? `<div class="unow">▶ Now: <b>${esc(USAGE.labels?.[USAGE.now.p] || USAGE.now.p)}</b> · since ${hhmm(USAGE.now.since)}</div>` : ''}
     <div class="umini">${days.map(k => `<i style="height:${Math.round(USAGE.days[k].total / max * 100)}%"></i>`).join('')}</div>
-    <button class="pbtn gold wide" data-win="usage">📊 Open the usage window: graphs, apps, history ›</button></div>`;
+    ${navBtn('usage', '📊', 'Usage window', 'Graphs, apps, history')}</div>`;
 }
 async function loadUsageHistory() {
   const yNow = new Date().getFullYear(), days = {}, labels = {}, cats = {};
@@ -2766,14 +2804,27 @@ async function archiveOld(C) {      // called before every change: old finished 
   try { if (oldP.length) { await archiveAdd('log/punish-archive.json', oldP); C.puns = C.puns.filter(p => !oldP.includes(p)); }
     if (oldM.length) { await archiveAdd('log/messages-archive.json', oldM); C.msgs = C.msgs.slice(-20); } } catch {}
 }
-async function openWin(w) {
-  WIN = w; window.scrollTo(0, 0); render();
+async function openWin(w, fromHistory = false) {
+  if (!fromHistory) {                                   // 📱 the phone's Back button closes a window instead of leaving the remote
+    if (!w && history.state?.win) return history.back();
+    if (w) WIN ? history.replaceState({ win: w }, '') : history.pushState({ win: w }, '');
+  }
+  if (w === WIN) return;
+  if (!WIN && w) MAIN_Y = window.scrollY;
+  NAV_ANIM = w ? 'nav-in' : 'nav-back'; WIN = w; render(); window.scrollTo(0, w ? 0 : MAIN_Y);
   if (w === 'puns') { ARCH.puns = (await archiveRead('log/punish-archive.json')).list; if (WIN === 'puns') render(); }      // fresh every time: another remote may have moved some there
   if (w === 'chat') { ARCH.msgs = (await archiveRead('log/messages-archive.json')).list; if (WIN === 'chat') render(); }
   if (w === 'usage' && !UDATA) loadUsageHistory();
 }
 
 /* ---------- events ---------- */
+addEventListener('popstate', e => { if (P) openWin(e.state?.win || '', true); });
+document.addEventListener('pointerdown', e => { if (e.target.closest('.pnav,.pbtn,.pc,.prow input')) try { navigator.vibrate?.(6); } catch {} }, { passive: true });   // a tiny tap you can feel
+document.addEventListener('change', e => {            // 🌙 sleep window: rows dim at once, Save shows there are changes
+  const t = e.target; if (!t.closest?.('.psleep')) return;
+  if (t.classList.contains('sd-on')) t.closest('.sday')?.classList.toggle('off', !t.checked);
+  document.querySelector('[data-act="sleepsave"]')?.classList.add('dirty');
+});
 document.addEventListener('click', async e => {
   const w = e.target.closest('[data-win]'); if (w) return openWin(w.dataset.win);
   const ud = e.target.closest('[data-uday]'); if (ud && ud.dataset.uday) { UDAY = ud.dataset.uday; USEC = 'day'; uOpen = ''; render(); return scrollTo(0, 0); }
