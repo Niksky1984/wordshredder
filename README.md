@@ -48,6 +48,18 @@ Then **Publish to site** (Studio) or **Save & send to his phone** (admin page).
 
 100 verbs built into Studio, in learning order (10 sets of 10). Verbs have **their own button** (home screen and Verbs tab), their own blue practice window and their own score. Verb practice never fills a word session and does not count for word levels; word sessions contain no verbs. Admin page → Rules: *Verb practice length* (default 5 min) and *Irregular verbs in rotation* (default 6). Rewards can use the rule *Every N irregular verbs learned*. First meeting: pick the right forms out of 6. After that: type **both** the past simple and the past participle; one wrong form = miss. Both learnt/learned, burnt/burned, was/were and got/gotten are accepted. His **Verbs** tab shows the sets and his progress.
 
+## New in 2.6 · ⚡ earn time off · 🗓 modes · 🕓 undo · 📊 weekly report
+
+- **⚡ Earn time off a punishment** (remote → Punishment, per parent, off by default): while your punishment runs, an extra session with 90%+ correct asks you for 5–20 min off. You approve it in ✋ Waiting; never more than the share you chose (25/50/75%). Guard just follows the shorter time.
+- **🗓 Modes** (remote → ⚙️ His phone's settings): 🎄 Holiday / 🤒 Sick / ✈️ Travel until a date: sleep time later by 30–90 min and/or the days excused (no penalties, streak safe). "Back to normal" puts everything back. His app shows the mode.
+- **🕓 Change history + undo** (remote → ⚙️): every change to his rules with who and when; tap one to see what it changed and ↩ undo it. Punishments are never undone.
+- **📱 My phone + 📜 My rules** (his app): why his phone is locked and what opens it; every rule in plain words. Shredder Guard 3.4 shows the same line on the lock window.
+- **🧠 Memory**: learned words asked again are counted; the remote shows how many he still knew (and of words learned 30+ days ago).
+- **📊 Weekly report** (remote → This week → Weekly report): any past week in detail, with Share.
+- **🤖 Fill with Claude** (Studio → word): translation, IPA, example, family, opposite and level for the empty fields. Your own Anthropic API key, kept only in that browser.
+- **🩺 Guard health** (remote, top): a red card when Guard is silent, lacks a permission or an update waits; Mom and Dad get alerts by themselves (Guard's watchdog, every 30 min).
+- Under the hood: one `shared.js` for the code the pages shared, and a parity test that stops a Guard build whose punishment maths differs from the pages.
+
 ## New in 2.5 · 🎲 Random punishments · a tidier remote
 - **🎲 Random activation** (parent remote → ⛔ Punishment): switch it on and choose a window (6 h, 1 day, 3 days, 1 week). Every punishment waiting in your list, and every new one, then **starts by itself at a secret random time** in that window, never in sleep time. He gets no warning; you see the time in the punishment's details. Never two at once: a random one waits until the running punishment ends. ▶ Activate still starts one now, ✖ Cancel still works until it starts. Switching it off takes the secret times away. Needs Shredder Guard 3.3 to lock his phone at that time.
 - **No Terminate any more:** a running punishment can't be stopped from the remotes. (Dad's desk keeps its emergency *End (override)* with a reason everyone sees.)

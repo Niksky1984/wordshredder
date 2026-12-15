@@ -366,7 +366,7 @@ function openWord(id) {
       <div class="field"><label>Level</label><select id="m-tier" class="big-sel">${TIERS_S.map(([id, ic, nm]) => `<option value="${id}" ${tierOf(w || {}) === id ? 'selected' : ''}>${ic} ${nm}</option>`).join('')}</select></div>
       <div class="field"><label>Word family <small>(optional) e.g. decision (n), decisive (adj)</small></label><input id="m-fam" value="${esc(w?.family)}" placeholder="decision (n), decisive (adj)"></div>
       <div class="field"><label>Opposite <small>(optional) e.g. unreliable</small></label><input id="m-opp" value="${esc(w?.opp)}" placeholder="unreliable"></div>
-      <button class="btn" id="m-auto" type="button">✨ Auto-fill IPA, example, opposite</button> <span class="note" id="m-auto-msg"></span></div></div>
+      <button class="btn" id="m-auto" type="button">✨ Auto-fill IPA, example, opposite</button> <button class="btn" id="m-ai" type="button" title="Claude fills the empty fields: translation, IPA, example, family, opposite, level">🤖 Fill with Claude</button> <span class="note" id="m-auto-msg"></span></div></div>
     <div class="m-foot"><span class="msg" id="m-msg"></span><button class="btn" id="m-cancel">Cancel</button>${w ? '' : '<button class="btn" id="m-save-next">Save &amp; add another</button>'}<button class="btn gold" id="m-save">Save</button></div></div>`;
   document.body.appendChild(sc);
   const ib = $('#ib', sc);
@@ -395,6 +395,18 @@ function openWord(id) {
     fill('#m-ipa', d.ipa); fill('#m-ex', d.example); fill('#m-opp', d.opp);
     msg.textContent = `Filled from the dictionary${d.pos ? ' (' + d.pos + ')' : ''}. Check it before saving.`; validate();
   };
+  $('#m-ai', sc).onclick = async e => {             // 🤖 Claude fills only the empty fields; you check them before saving
+    const en = $('#m-en', sc).value.trim(), msg = $('#m-auto-msg', sc); if (!en) return msg.textContent = 'Type the English word first.';
+    e.target.disabled = true; msg.textContent = 'Asking Claude…';
+    try {
+      const d = await aiFill(en, $('#m-ex', sc).value.trim());
+      const fill = (id, v) => { const el = $(id, sc); if (v && !el.value.trim()) el.value = v; };
+      fill('#m-ru', d.ru); fill('#m-ipa', d.ipa); fill('#m-ex', d.example); fill('#m-fam', d.family); fill('#m-opp', d.opp);
+      if (!w && TIERS_S.some(t => t[0] === d.tier)) $('#m-tier', sc).value = d.tier;
+      msg.textContent = 'Filled by Claude. Check it before saving.'; validate();
+    } catch (err) { msg.textContent = err.message; }
+    e.target.disabled = false;
+  };
   const save = async again => {
     if (!validate()) return;
     const data = { en: $('#m-en', sc).value.trim(), ipa: $('#m-ipa', sc).value.trim(), ru: $('#m-ru', sc).value.trim(), example: $('#m-ex', sc).value.trim(), family: $('#m-fam', sc).value.trim(), opp: $('#m-opp', sc).value.trim(), tier: $('#m-tier', sc).value, image, updated: Date.now() };
@@ -406,6 +418,43 @@ function openWord(id) {
   $('#m-save', sc).onclick = () => save(false);
   const sn = $('#m-save-next', sc); if (sn) sn.onclick = () => save(true);
   validate(); setTimeout(() => $('#m-en', sc).focus(), 50);
+}
+/* 🤖 Claude fill-in (Studio only, Dad's PC): Dad's own Anthropic API key stays in this browser (localStorage), never in the repo or the pages.
+   Uses the official Anthropic SDK as an ES module; structured output so the answer is always these fields. */
+const AI_KEY = 'ws-claude-key';
+let aiClient = null;
+async function aiGetClient() {
+  let key = localStorage.getItem(AI_KEY);
+  if (!key) { key = (prompt('Paste your Anthropic API key (console.anthropic.com → API keys). It stays only in this browser on this PC.') || '').trim(); if (!key) throw new Error('No API key: nothing was sent.'); localStorage.setItem(AI_KEY, key); aiClient = null; }
+  if (!aiClient) { const { default: Anthropic } = await import('https://esm.sh/@anthropic-ai/sdk'); aiClient = new Anthropic({ apiKey: key, dangerouslyAllowBrowser: true }); }
+  return aiClient;
+}
+const AI_SCHEMA = { type: 'object', additionalProperties: false, required: ['ru', 'ipa', 'example', 'family', 'opp', 'tier'], properties: {
+  ru: { type: 'string', description: 'Short Russian translation (the most common meaning; up to 3 variants separated by ", ")' },
+  ipa: { type: 'string', description: 'British IPA between slashes, e.g. /ˈæp.əl/' },
+  example: { type: 'string', description: 'One natural example sentence for a 12-year-old that contains the exact English item; Christmas or skiing themes welcome' },
+  family: { type: 'string', description: 'Word family with parts of speech, e.g. "decision (n), decisive (adj)"; empty if none' },
+  opp: { type: 'string', description: 'A common opposite; empty if none' },
+  tier: { type: 'string', enum: ['baby', 'boy', 'pro'], description: 'Difficulty: baby = A1/A2 basics, boy = B1, pro = B2 and harder' } } };
+async function aiFill(en, example = '') {
+  const client = await aiGetClient();
+  let r;
+  try {
+    r = await client.beta.messages.create({
+      model: 'claude-opus-5-5', max_tokens: 2000,
+      betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default',     // if Claude declines, the API retries on a fallback model in the same call
+      output_config: { effort: 'low', format: { type: 'json_schema', schema: AI_SCHEMA } },
+      system: 'You help a Russian-speaking father make English vocabulary cards for his 12-year-old son (A2→B2). Be accurate and simple.',
+      messages: [{ role: 'user', content: `English item: "${en}"${example ? `\nThe card already has this example: "${example}"` : ''}\nFill in the card fields.` }],
+    });
+  } catch (e) {
+    if (e?.status === 401) { localStorage.removeItem(AI_KEY); aiClient = null; throw new Error('Anthropic says the API key is not valid. It was forgotten: press the button again to paste a new one.'); }
+    if (e?.status === 429) throw new Error('Too many requests right now. Wait a minute and try again.');
+    throw new Error('Claude could not be reached: ' + (e?.message || e));
+  }
+  if (r.stop_reason === 'refusal') throw new Error('Claude declined this one. Fill it in by hand.');
+  const t = r.content.find(b => b.type === 'text'); if (!t) throw new Error('Claude sent no answer. Try again.');
+  try { return JSON.parse(t.text); } catch { throw new Error('Claude sent an answer that could not be read. Try again.'); }
 }
 const nextOrder = () => words.reduce((m, w) => Math.max(m, w.order || 0), 0) + 1;
 
