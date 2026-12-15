@@ -1,0 +1,16 @@
+name: Tests
+on: [push, workflow_dispatch]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Syntax of every page and shared.js
+        run: bash tools/check.sh
+      - name: Parity cases are up to date (Shredder Guard checks its punishment logic against them)
+        run: |
+          node tools/parity.js
+          git diff --exit-code tools/parity-cases.json || { echo "::error::Run node tools/parity.js and commit tools/parity-cases.json"; exit 1; }

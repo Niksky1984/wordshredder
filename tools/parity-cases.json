@@ -1,0 +1,1556 @@
+{
+ "note": "made by tools/parity.js from shared.js; checked by Shredder Guard (tools/Parity.java) in its build",
+ "cases": [
+  {
+   "name": "plain run @0m",
+   "cfg": {
+    "control": {
+     "night": {
+      "on": false
+     }
+    },
+    "puns": [
+     {
+      "id": "a",
+      "name": "P a",
+      "owner": "Dad",
+      "min": 30,
+      "st": "run"
+     }
+    ],
+    "punRun": {
+     "owner": "Dad",
+     "ids": [
+      "a"
+     ],
+     "from": 1797278400000
+    }
+   },
+   "now": 1797278400000,
+   "why": "Dad's punishment: P a",
+   "left": 1800000
+  },
+  {
+   "name": "plain run @10m",
+   "cfg": {
+    "control": {
+     "night": {
+      "on": false
+     }
+    },
+    "puns": [
+     {
+      "id": "a",
+      "name": "P a",
+      "owner": "Dad",
+      "min": 30,
+      "st": "run"
+     }
+    ],
+    "punRun": {
+     "owner": "Dad",
+     "ids": [
+      "a"
+     ],
+     "from": 1797278400000
+    }
+   },
+   "now": 1797279000000,
+   "why": "Dad's punishment: P a",
+   "left": 1200000
+  },
+  {
+   "name": "plain run @29m",
+   "cfg": {
+    "control": {
+     "night": {
+      "on": false
+     }
+    },
+    "puns": [
+     {
+      "id": "a",
+      "name": "P a",
+      "owner": "Dad",
+      "min": 30,
+      "st": "run"
+     }
+    ],
+    "punRun": {
+     "owner": "Dad",
+     "ids": [
+      "a"
+     ],
+     "from": 1797278400000
+    }
+   },
+   "now": 1797280140000,
+   "why": "Dad's punishment: P a",
+   "left": 60000
+  },
+  {
+   "name": "plain run @30m",
+   "cfg": {
+    "control": {
+     "night": {
+      "on": false
+     }
+    },
+    "puns": [
+     {
+      "id": "a",
+      "name": "P a",
+      "owner": "Dad",
+      "min": 30,
+      "st": "run"
+     }
+    ],
+    "punRun": {
+     "owner": "Dad",
+     "ids": [
+      "a"
+     ],
+     "from": 1797278400000
+    }
+   },
+   "now": 1797280200000,
+   "why": null,
+   "left": 0
+  },
+  {
+   "name": "plain run @31m",
+   "cfg": {
+    "control": {
+     "night": {
+      "on": false
+     }
+    },
+    "puns": [
+     {
+      "id": "a",
+      "name": "P a",
+      "owner": "Dad",
+      "min": 30,
+      "st": "run"
+     }
+    ],
+    "punRun": {
+     "owner": "Dad",
+     "ids": [
+      "a"
+     ],
+     "from": 1797278400000
+    }
+   },
+   "now": 1797280260000,
+   "why": null,
+   "left": 0
+  },
+  {
+   "name": "two in a row @5m",
+   "cfg": {
+    "control": {
+     "night": {
+      "on": false
+     }
+    },
+    "puns": [
+     {
+      "id": "a",
+      "name": "P a",
+      "owner": "Mom",
+      "min": 20,
+      "st": "run"
+     },
+     {
+      "id": "b",
+      "name": "P b",
+      "owner": "Mom",
+      "min": 15,
+      "st": "run"
+     }
+    ],
+    "punRun": {
+     "owner": "Mom",
+     "ids": [
+      "a",
+      "b"
+     ],
+     "from": 1797278400000
+    }
+   },
+   "now": 1797278700000,
+   "why": "Mom's punishment: P a",
+   "left": 1800000
+  },
+  {
+   "name": "two in a row @19m",
+   "cfg": {
+    "control": {
+     "night": {
+      "on": false
+     }
+    },
+    "puns": [
+     {
+      "id": "a",
+      "name": "P a",
+      "owner": "Mom",
+      "min": 20,
+      "st": "run"
+     },
+     {
+      "id": "b",
+      "name": "P b",
+      "owner": "Mom",
+      "min": 15,
+      "st": "run"
+     }
+    ],
+    "punRun": {
+     "owner": "Mom",
+     "ids": [
+      "a",
+      "b"
+     ],
+     "from": 1797278400000
+    }
+   },
+   "now": 1797279540000,
+   "why": "Mom's punishment: P a",
+   "left": 960000
+  },
+  {
+   "name": "two in a row @20m",
+   "cfg": {
+    "control": {
+     "night": {
+      "on": false
+     }
+    },
+    "puns": [
+     {
+      "id": "a",
+      "name": "P a",
+      "owner": "Mom",
+      "min": 20,
+      "st": "run"
+     },
+     {
+      "id": "b",
+      "name": "P b",
+      "owner": "Mom",
+      "min": 15,
+      "st": "run"
+     }
+    ],
+    "punRun": {
+     "owner": "Mom",
+     "ids": [
+      "a",
+      "b"
+     ],
+     "from": 1797278400000
+    }
+   },
+   "now": 1797279600000,
+   "why": "Mom's punishment: P b",
+   "left": 900000
+  },
+  {
+   "name": "two in a row @34m",
+   "cfg": {
+    "control": {
+     "night": {
+      "on": false
+     }
+    },
+    "puns": [
+     {
+      "id": "a",
+      "name": "P a",
+      "owner": "Mom",
+      "min": 20,
+      "st": "run"
+     },
+     {
+      "id": "b",
+      "name": "P b",
+      "owner": "Mom",
+      "min": 15,
+      "st": "run"
+     }
+    ],
+    "punRun": {
+     "owner": "Mom",
+     "ids": [
+      "a",
+      "b"
+     ],
+     "from": 1797278400000
+    }
+   },
+   "now": 1797280440000,
+   "why": "Mom's punishment: P b",
+   "left": 60000
+  },
+  {
+   "name": "two in a row @35m",
+   "cfg": {
+    "control": {
+     "night": {
+      "on": false
+     }
+    },
+    "puns": [
+     {
+      "id": "a",
+      "name": "P a",
+      "owner": "Mom",
+      "min": 20,
+      "st": "run"
+     },
+     {
+      "id": "b",
+      "name": "P b",
+      "owner": "Mom",
+      "min": 15,
+      "st": "run"
+     }
+    ],
+    "punRun": {
+     "owner": "Mom",
+     "ids": [
+      "a",
+      "b"
+     ],
+     "from": 1797278400000
+    }
+   },
+   "now": 1797280500000,
+   "why": null,
+   "left": 0
+  },
+  {
+   "name": "two in a row @60m",
+   "cfg": {
+    "control": {
+     "night": {
+      "on": false
+     }
+    },
+    "puns": [
+     {
+      "id": "a",
+      "name": "P a",
+      "owner": "Mom",
+      "min": 20,
+      "st": "run"
+     },
+     {
+      "id": "b",
+      "name": "P b",
+      "owner": "Mom",
+      "min": 15,
+      "st": "run"
+     }
+    ],
+    "punRun": {
+     "owner": "Mom",
+     "ids": [
+      "a",
+      "b"
+     ],
+     "from": 1797278400000
+    }
+   },
+   "now": 1797282000000,
+   "why": null,
+   "left": 0
+  },
+  {
+   "name": "pauses at night @100m",
+   "cfg": {
+    "control": {
+     "night": {
+      "on": true,
+      "from": "22:30",
+      "to": "06:35"
+     }
+    },
+    "puns": [
+     {
+      "id": "a",
+      "name": "P a",
+      "owner": "Dad",
+      "min": 180,
+      "st": "run"
+     }
+    ],
+    "punRun": {
+     "owner": "Dad",
+     "ids": [
+      "a"
+     ],
+     "from": 1797278400000
+    }
+   },
+   "now": 1797284400000,
+   "why": "Dad's punishment: P a",
+   "left": 4800000
+  },
+  {
+   "name": "pauses at night @150m",
+   "cfg": {
+    "control": {
+     "night": {
+      "on": true,
+      "from": "22:30",
+      "to": "06:35"
+     }
+    },
+    "puns": [
+     {
+      "id": "a",
+      "name": "P a",
+      "owner": "Dad",
+      "min": 180,
+      "st": "run"
+     }
+    ],
+    "punRun": {
+     "owner": "Dad",
+     "ids": [
+      "a"
+     ],
+     "from": 1797278400000
+    }
+   },
+   "now": 1797287400000,
+   "why": "Dad's punishment: P a",
+   "left": 1800000
+  },
+  {
+   "name": "pauses at night @200m",
+   "cfg": {
+    "control": {
+     "night": {
+      "on": true,
+      "from": "22:30",
+      "to": "06:35"
+     }
+    },
+    "puns": [
+     {
+      "id": "a",
+      "name": "P a",
+      "owner": "Dad",
+      "min": 180,
+      "st": "run"
+     }
+    ],
+    "punRun": {
+     "owner": "Dad",
+     "ids": [
+      "a"
+     ],
+     "from": 1797278400000
+    }
+   },
+   "now": 1797290400000,
+   "why": "Dad's punishment: P a",
+   "left": 1800000
+  },
+  {
+   "name": "pauses at night @600m",
+   "cfg": {
+    "control": {
+     "night": {
+      "on": true,
+      "from": "22:30",
+      "to": "06:35"
+     }
+    },
+    "puns": [
+     {
+      "id": "a",
+      "name": "P a",
+      "owner": "Dad",
+      "min": 180,
+      "st": "run"
+     }
+    ],
+    "punRun": {
+     "owner": "Dad",
+     "ids": [
+      "a"
+     ],
+     "from": 1797278400000
+    }
+   },
+   "now": 1797314400000,
+   "why": "Dad's punishment: P a",
+   "left": 1800000
+  },
+  {
+   "name": "pauses at night @640m",
+   "cfg": {
+    "control": {
+     "night": {
+      "on": true,
+      "from": "22:30",
+      "to": "06:35"
+     }
+    },
+    "puns": [
+     {
+      "id": "a",
+      "name": "P a",
+      "owner": "Dad",
+      "min": 180,
+      "st": "run"
+     }
+    ],
+    "punRun": {
+     "owner": "Dad",
+     "ids": [
+      "a"
+     ],
+     "from": 1797278400000
+    }
+   },
+   "now": 1797316800000,
+   "why": "Dad's punishment: P a",
+   "left": 1500000
+  },
+  {
+   "name": "pauses at night @700m",
+   "cfg": {
+    "control": {
+     "night": {
+      "on": true,
+      "from": "22:30",
+      "to": "06:35"
+     }
+    },
+    "puns": [
+     {
+      "id": "a",
+      "name": "P a",
+      "owner": "Dad",
+      "min": 180,
+      "st": "run"
+     }
+    ],
+    "punRun": {
+     "owner": "Dad",
+     "ids": [
+      "a"
+     ],
+     "from": 1797278400000
+    }
+   },
+   "now": 1797320400000,
+   "why": null,
+   "left": 0
+  },
+  {
+   "name": "weekly sleep @100m",
+   "cfg": {
+    "control": {
+     "night": {
+      "on": true,
+      "from": "22:30",
+      "to": "06:35",
+      "days": [
+       {
+        "on": true,
+        "from": "21:00",
+        "to": "07:00"
+       },
+       {
+        "on": true,
+        "from": "22:45",
+        "to": "06:35"
+       },
+       {
+        "on": true,
+        "from": "22:30",
+        "to": "06:35"
+       },
+       {
+        "on": true,
+        "from": "22:30",
+        "to": "06:35"
+       },
+       {
+        "on": true,
+        "from": "22:30",
+        "to": "06:35"
+       },
+       {
+        "on": false,
+        "from": "22:30",
+        "to": "06:35"
+       },
+       {
+        "on": false,
+        "from": "22:30",
+        "to": "06:35"
+       }
+      ]
+     }
+    },
+    "puns": [
+     {
+      "id": "a",
+      "name": "P a",
+      "owner": "Dad",
+      "min": 120,
+      "st": "run"
+     }
+    ],
+    "punRun": {
+     "owner": "Dad",
+     "ids": [
+      "a"
+     ],
+     "from": 1797282000000
+    }
+   },
+   "now": 1797284400000,
+   "why": "Dad's punishment: P a",
+   "left": 4800000
+  },
+  {
+   "name": "weekly sleep @160m",
+   "cfg": {
+    "control": {
+     "night": {
+      "on": true,
+      "from": "22:30",
+      "to": "06:35",
+      "days": [
+       {
+        "on": true,
+        "from": "21:00",
+        "to": "07:00"
+       },
+       {
+        "on": true,
+        "from": "22:45",
+        "to": "06:35"
+       },
+       {
+        "on": true,
+        "from": "22:30",
+        "to": "06:35"
+       },
+       {
+        "on": true,
+        "from": "22:30",
+        "to": "06:35"
+       },
+       {
+        "on": true,
+        "from": "22:30",
+        "to": "06:35"
+       },
+       {
+        "on": false,
+        "from": "22:30",
+        "to": "06:35"
+       },
+       {
+        "on": false,
+        "from": "22:30",
+        "to": "06:35"
+       }
+      ]
+     }
+    },
+    "puns": [
+     {
+      "id": "a",
+      "name": "P a",
+      "owner": "Dad",
+      "min": 120,
+      "st": "run"
+     }
+    ],
+    "punRun": {
+     "owner": "Dad",
+     "ids": [
+      "a"
+     ],
+     "from": 1797282000000
+    }
+   },
+   "now": 1797288000000,
+   "why": "Dad's punishment: P a",
+   "left": 1200000
+  },
+  {
+   "name": "weekly sleep @300m",
+   "cfg": {
+    "control": {
+     "night": {
+      "on": true,
+      "from": "22:30",
+      "to": "06:35",
+      "days": [
+       {
+        "on": true,
+        "from": "21:00",
+        "to": "07:00"
+       },
+       {
+        "on": true,
+        "from": "22:45",
+        "to": "06:35"
+       },
+       {
+        "on": true,
+        "from": "22:30",
+        "to": "06:35"
+       },
+       {
+        "on": true,
+        "from": "22:30",
+        "to": "06:35"
+       },
+       {
+        "on": true,
+        "from": "22:30",
+        "to": "06:35"
+       },
+       {
+        "on": false,
+        "from": "22:30",
+        "to": "06:35"
+       },
+       {
+        "on": false,
+        "from": "22:30",
+        "to": "06:35"
+       }
+      ]
+     }
+    },
+    "puns": [
+     {
+      "id": "a",
+      "name": "P a",
+      "owner": "Dad",
+      "min": 120,
+      "st": "run"
+     }
+    ],
+    "punRun": {
+     "owner": "Dad",
+     "ids": [
+      "a"
+     ],
+     "from": 1797282000000
+    }
+   },
+   "now": 1797296400000,
+   "why": "Dad's punishment: P a",
+   "left": 900000
+  },
+  {
+   "name": "weekly sleep @700m",
+   "cfg": {
+    "control": {
+     "night": {
+      "on": true,
+      "from": "22:30",
+      "to": "06:35",
+      "days": [
+       {
+        "on": true,
+        "from": "21:00",
+        "to": "07:00"
+       },
+       {
+        "on": true,
+        "from": "22:45",
+        "to": "06:35"
+       },
+       {
+        "on": true,
+        "from": "22:30",
+        "to": "06:35"
+       },
+       {
+        "on": true,
+        "from": "22:30",
+        "to": "06:35"
+       },
+       {
+        "on": true,
+        "from": "22:30",
+        "to": "06:35"
+       },
+       {
+        "on": false,
+        "from": "22:30",
+        "to": "06:35"
+       },
+       {
+        "on": false,
+        "from": "22:30",
+        "to": "06:35"
+       }
+      ]
+     }
+    },
+    "puns": [
+     {
+      "id": "a",
+      "name": "P a",
+      "owner": "Dad",
+      "min": 120,
+      "st": "run"
+     }
+    ],
+    "punRun": {
+     "owner": "Dad",
+     "ids": [
+      "a"
+     ],
+     "from": 1797282000000
+    }
+   },
+   "now": 1797320400000,
+   "why": null,
+   "left": 0
+  },
+  {
+   "name": "weekly sleep @2000m",
+   "cfg": {
+    "control": {
+     "night": {
+      "on": true,
+      "from": "22:30",
+      "to": "06:35",
+      "days": [
+       {
+        "on": true,
+        "from": "21:00",
+        "to": "07:00"
+       },
+       {
+        "on": true,
+        "from": "22:45",
+        "to": "06:35"
+       },
+       {
+        "on": true,
+        "from": "22:30",
+        "to": "06:35"
+       },
+       {
+        "on": true,
+        "from": "22:30",
+        "to": "06:35"
+       },
+       {
+        "on": true,
+        "from": "22:30",
+        "to": "06:35"
+       },
+       {
+        "on": false,
+        "from": "22:30",
+        "to": "06:35"
+       },
+       {
+        "on": false,
+        "from": "22:30",
+        "to": "06:35"
+       }
+      ]
+     }
+    },
+    "puns": [
+     {
+      "id": "a",
+      "name": "P a",
+      "owner": "Dad",
+      "min": 120,
+      "st": "run"
+     }
+    ],
+    "punRun": {
+     "owner": "Dad",
+     "ids": [
+      "a"
+     ],
+     "from": 1797282000000
+    }
+   },
+   "now": 1797398400000,
+   "why": null,
+   "left": 0
+  },
+  {
+   "name": "random: due @0m",
+   "cfg": {
+    "control": {
+     "night": {
+      "on": false
+     }
+    },
+    "puns": [
+     {
+      "id": "r",
+      "name": "P r",
+      "owner": "Dad",
+      "min": 15,
+      "st": "wait",
+      "due": 1797280200000
+     }
+    ],
+    "punRun": null
+   },
+   "now": 1797278400000,
+   "why": null,
+   "left": 0
+  },
+  {
+   "name": "random: due @29m",
+   "cfg": {
+    "control": {
+     "night": {
+      "on": false
+     }
+    },
+    "puns": [
+     {
+      "id": "r",
+      "name": "P r",
+      "owner": "Dad",
+      "min": 15,
+      "st": "wait",
+      "due": 1797280200000
+     }
+    ],
+    "punRun": null
+   },
+   "now": 1797280140000,
+   "why": null,
+   "left": 0
+  },
+  {
+   "name": "random: due @30m",
+   "cfg": {
+    "control": {
+     "night": {
+      "on": false
+     }
+    },
+    "puns": [
+     {
+      "id": "r",
+      "name": "P r",
+      "owner": "Dad",
+      "min": 15,
+      "st": "wait",
+      "due": 1797280200000
+     }
+    ],
+    "punRun": null
+   },
+   "now": 1797280200000,
+   "why": "Dad's punishment: P r",
+   "left": 900000
+  },
+  {
+   "name": "random: due @44m",
+   "cfg": {
+    "control": {
+     "night": {
+      "on": false
+     }
+    },
+    "puns": [
+     {
+      "id": "r",
+      "name": "P r",
+      "owner": "Dad",
+      "min": 15,
+      "st": "wait",
+      "due": 1797280200000
+     }
+    ],
+    "punRun": null
+   },
+   "now": 1797281040000,
+   "why": "Dad's punishment: P r",
+   "left": 60000
+  },
+  {
+   "name": "random: due @45m",
+   "cfg": {
+    "control": {
+     "night": {
+      "on": false
+     }
+    },
+    "puns": [
+     {
+      "id": "r",
+      "name": "P r",
+      "owner": "Dad",
+      "min": 15,
+      "st": "wait",
+      "due": 1797280200000
+     }
+    ],
+    "punRun": null
+   },
+   "now": 1797281100000,
+   "why": null,
+   "left": 0
+  },
+  {
+   "name": "random: waits for a run @20m",
+   "cfg": {
+    "control": {
+     "night": {
+      "on": false
+     }
+    },
+    "puns": [
+     {
+      "id": "a",
+      "name": "P a",
+      "owner": "Mom",
+      "min": 60,
+      "st": "run"
+     },
+     {
+      "id": "r",
+      "name": "P r",
+      "owner": "Dad",
+      "min": 15,
+      "st": "wait",
+      "due": 1797279000000
+     }
+    ],
+    "punRun": {
+     "owner": "Mom",
+     "ids": [
+      "a"
+     ],
+     "from": 1797278400000
+    }
+   },
+   "now": 1797279600000,
+   "why": "Mom's punishment: P a",
+   "left": 2400000
+  },
+  {
+   "name": "random: waits for a run @59m",
+   "cfg": {
+    "control": {
+     "night": {
+      "on": false
+     }
+    },
+    "puns": [
+     {
+      "id": "a",
+      "name": "P a",
+      "owner": "Mom",
+      "min": 60,
+      "st": "run"
+     },
+     {
+      "id": "r",
+      "name": "P r",
+      "owner": "Dad",
+      "min": 15,
+      "st": "wait",
+      "due": 1797279000000
+     }
+    ],
+    "punRun": {
+     "owner": "Mom",
+     "ids": [
+      "a"
+     ],
+     "from": 1797278400000
+    }
+   },
+   "now": 1797281940000,
+   "why": "Mom's punishment: P a",
+   "left": 60000
+  },
+  {
+   "name": "random: waits for a run @60m",
+   "cfg": {
+    "control": {
+     "night": {
+      "on": false
+     }
+    },
+    "puns": [
+     {
+      "id": "a",
+      "name": "P a",
+      "owner": "Mom",
+      "min": 60,
+      "st": "run"
+     },
+     {
+      "id": "r",
+      "name": "P r",
+      "owner": "Dad",
+      "min": 15,
+      "st": "wait",
+      "due": 1797279000000
+     }
+    ],
+    "punRun": {
+     "owner": "Mom",
+     "ids": [
+      "a"
+     ],
+     "from": 1797278400000
+    }
+   },
+   "now": 1797282000000,
+   "why": "Dad's punishment: P r",
+   "left": 900000
+  },
+  {
+   "name": "random: waits for a run @74m",
+   "cfg": {
+    "control": {
+     "night": {
+      "on": false
+     }
+    },
+    "puns": [
+     {
+      "id": "a",
+      "name": "P a",
+      "owner": "Mom",
+      "min": 60,
+      "st": "run"
+     },
+     {
+      "id": "r",
+      "name": "P r",
+      "owner": "Dad",
+      "min": 15,
+      "st": "wait",
+      "due": 1797279000000
+     }
+    ],
+    "punRun": {
+     "owner": "Mom",
+     "ids": [
+      "a"
+     ],
+     "from": 1797278400000
+    }
+   },
+   "now": 1797282840000,
+   "why": "Dad's punishment: P r",
+   "left": 60000
+  },
+  {
+   "name": "random: waits for a run @75m",
+   "cfg": {
+    "control": {
+     "night": {
+      "on": false
+     }
+    },
+    "puns": [
+     {
+      "id": "a",
+      "name": "P a",
+      "owner": "Mom",
+      "min": 60,
+      "st": "run"
+     },
+     {
+      "id": "r",
+      "name": "P r",
+      "owner": "Dad",
+      "min": 15,
+      "st": "wait",
+      "due": 1797279000000
+     }
+    ],
+    "punRun": {
+     "owner": "Mom",
+     "ids": [
+      "a"
+     ],
+     "from": 1797278400000
+    }
+   },
+   "now": 1797282900000,
+   "why": null,
+   "left": 0
+  },
+  {
+   "name": "random: two chained @4m",
+   "cfg": {
+    "control": {
+     "night": {
+      "on": false
+     }
+    },
+    "puns": [
+     {
+      "id": "r1",
+      "name": "P r1",
+      "owner": "Dad",
+      "min": 10,
+      "st": "wait",
+      "due": 1797278700000
+     },
+     {
+      "id": "r2",
+      "name": "P r2",
+      "owner": "Mom",
+      "min": 10,
+      "st": "wait",
+      "due": 1797278880000
+     }
+    ],
+    "punRun": null
+   },
+   "now": 1797278640000,
+   "why": null,
+   "left": 0
+  },
+  {
+   "name": "random: two chained @5m",
+   "cfg": {
+    "control": {
+     "night": {
+      "on": false
+     }
+    },
+    "puns": [
+     {
+      "id": "r1",
+      "name": "P r1",
+      "owner": "Dad",
+      "min": 10,
+      "st": "wait",
+      "due": 1797278700000
+     },
+     {
+      "id": "r2",
+      "name": "P r2",
+      "owner": "Mom",
+      "min": 10,
+      "st": "wait",
+      "due": 1797278880000
+     }
+    ],
+    "punRun": null
+   },
+   "now": 1797278700000,
+   "why": "Dad's punishment: P r1",
+   "left": 600000
+  },
+  {
+   "name": "random: two chained @14m",
+   "cfg": {
+    "control": {
+     "night": {
+      "on": false
+     }
+    },
+    "puns": [
+     {
+      "id": "r1",
+      "name": "P r1",
+      "owner": "Dad",
+      "min": 10,
+      "st": "wait",
+      "due": 1797278700000
+     },
+     {
+      "id": "r2",
+      "name": "P r2",
+      "owner": "Mom",
+      "min": 10,
+      "st": "wait",
+      "due": 1797278880000
+     }
+    ],
+    "punRun": null
+   },
+   "now": 1797279240000,
+   "why": "Dad's punishment: P r1",
+   "left": 60000
+  },
+  {
+   "name": "random: two chained @15m",
+   "cfg": {
+    "control": {
+     "night": {
+      "on": false
+     }
+    },
+    "puns": [
+     {
+      "id": "r1",
+      "name": "P r1",
+      "owner": "Dad",
+      "min": 10,
+      "st": "wait",
+      "due": 1797278700000
+     },
+     {
+      "id": "r2",
+      "name": "P r2",
+      "owner": "Mom",
+      "min": 10,
+      "st": "wait",
+      "due": 1797278880000
+     }
+    ],
+    "punRun": null
+   },
+   "now": 1797279300000,
+   "why": "Mom's punishment: P r2",
+   "left": 600000
+  },
+  {
+   "name": "random: two chained @24m",
+   "cfg": {
+    "control": {
+     "night": {
+      "on": false
+     }
+    },
+    "puns": [
+     {
+      "id": "r1",
+      "name": "P r1",
+      "owner": "Dad",
+      "min": 10,
+      "st": "wait",
+      "due": 1797278700000
+     },
+     {
+      "id": "r2",
+      "name": "P r2",
+      "owner": "Mom",
+      "min": 10,
+      "st": "wait",
+      "due": 1797278880000
+     }
+    ],
+    "punRun": null
+   },
+   "now": 1797279840000,
+   "why": "Mom's punishment: P r2",
+   "left": 60000
+  },
+  {
+   "name": "random: two chained @25m",
+   "cfg": {
+    "control": {
+     "night": {
+      "on": false
+     }
+    },
+    "puns": [
+     {
+      "id": "r1",
+      "name": "P r1",
+      "owner": "Dad",
+      "min": 10,
+      "st": "wait",
+      "due": 1797278700000
+     },
+     {
+      "id": "r2",
+      "name": "P r2",
+      "owner": "Mom",
+      "min": 10,
+      "st": "wait",
+      "due": 1797278880000
+     }
+    ],
+    "punRun": null
+   },
+   "now": 1797279900000,
+   "why": null,
+   "left": 0
+  },
+  {
+   "name": "random: at night @120m",
+   "cfg": {
+    "control": {
+     "night": {
+      "on": true,
+      "from": "22:30",
+      "to": "06:35"
+     }
+    },
+    "puns": [
+     {
+      "id": "r",
+      "name": "P r",
+      "owner": "Dad",
+      "min": 60,
+      "st": "wait",
+      "due": 1797285600000
+     }
+    ],
+    "punRun": null
+   },
+   "now": 1797285600000,
+   "why": "Dad's punishment: P r",
+   "left": 3600000
+  },
+  {
+   "name": "random: at night @140m",
+   "cfg": {
+    "control": {
+     "night": {
+      "on": true,
+      "from": "22:30",
+      "to": "06:35"
+     }
+    },
+    "puns": [
+     {
+      "id": "r",
+      "name": "P r",
+      "owner": "Dad",
+      "min": 60,
+      "st": "wait",
+      "due": 1797285600000
+     }
+    ],
+    "punRun": null
+   },
+   "now": 1797286800000,
+   "why": "Dad's punishment: P r",
+   "left": 2400000
+  },
+  {
+   "name": "random: at night @160m",
+   "cfg": {
+    "control": {
+     "night": {
+      "on": true,
+      "from": "22:30",
+      "to": "06:35"
+     }
+    },
+    "puns": [
+     {
+      "id": "r",
+      "name": "P r",
+      "owner": "Dad",
+      "min": 60,
+      "st": "wait",
+      "due": 1797285600000
+     }
+    ],
+    "punRun": null
+   },
+   "now": 1797288000000,
+   "why": "Dad's punishment: P r",
+   "left": 1800000
+  },
+  {
+   "name": "random: at night @600m",
+   "cfg": {
+    "control": {
+     "night": {
+      "on": true,
+      "from": "22:30",
+      "to": "06:35"
+     }
+    },
+    "puns": [
+     {
+      "id": "r",
+      "name": "P r",
+      "owner": "Dad",
+      "min": 60,
+      "st": "wait",
+      "due": 1797285600000
+     }
+    ],
+    "punRun": null
+   },
+   "now": 1797314400000,
+   "why": "Dad's punishment: P r",
+   "left": 1800000
+  },
+  {
+   "name": "random: at night @700m",
+   "cfg": {
+    "control": {
+     "night": {
+      "on": true,
+      "from": "22:30",
+      "to": "06:35"
+     }
+    },
+    "puns": [
+     {
+      "id": "r",
+      "name": "P r",
+      "owner": "Dad",
+      "min": 60,
+      "st": "wait",
+      "due": 1797285600000
+     }
+    ],
+    "punRun": null
+   },
+   "now": 1797320400000,
+   "why": null,
+   "left": 0
+  },
+  {
+   "name": "cancelled / done ignored @10m",
+   "cfg": {
+    "control": {
+     "night": {
+      "on": false
+     }
+    },
+    "puns": [
+     {
+      "id": "x",
+      "name": "P x",
+      "owner": "Dad",
+      "min": 60,
+      "st": "cancel",
+      "due": 1797278400000
+     },
+     {
+      "id": "y",
+      "name": "P y",
+      "owner": "Dad",
+      "min": 60,
+      "st": "done"
+     }
+    ],
+    "punRun": null
+   },
+   "now": 1797279000000,
+   "why": null,
+   "left": 0
+  }
+ ]
+}

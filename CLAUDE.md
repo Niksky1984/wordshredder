@@ -15,6 +15,7 @@ Son's English-word app (Christmas / ski theme, strict anti-cheat) + Dad's and Mo
 | index.html | Son's app (sessions, rewards, penalties, in-app pop-ups, alerts when Guard is missing) | `APP_VERSION` |
 | admin.html | Dad's desk (rules, 📱 Phone tab incl. 🪟 pop-up settings, signs rules) | `ADMIN_VERSION` |
 | parent.html | Parent remote for Dad and Mom (`parent-mom.webmanifest`), quick actions, signs with per-remote keys | `PARENT_VERSION` |
+| shared.js | Code shared by index / admin / parent (see below) | — |
 | editor.html | Studio (words, media, publish content/) | — |
 | content/ | words.json + media used by all pages | — |
 | sw.js | network-first service worker (no cache bump needed) | — |
@@ -24,8 +25,13 @@ Son's English-word app (Christmas / ski theme, strict anti-cheat) + Dad's and Mo
 - Rules live in the PRIVATE repo `Niksky1984/wordshredder-data` → `rules.json` = `{text, sig…}`: `text` is the JSON config (CFG), signed by Dad's desk / remote keys. **Never edit rules.json by hand** — the signature breaks and the phone rejects it. Config changes go through the pages (`touch()`+Save in admin, `change(C => …)` in parent).
 - Logs / rewards from the son's phone are in the same data repo (`log/`, `rewards/`) — read only the newest files.
 
-## Shared code (duplicated in index + admin + parent — change ALL copies)
-`popCfg POP_KINDS POP_DEF` (also mirrored in Shredder Guard `Pop.java`), ⏱ punishment clock `PCLK PCLK_G pclk*` + its CSS (index + parent only; Guard's copy is `PunClock.java`, same geometry), `verifyRules ghClient rewardState treasury punNow punRunNow punSched punRandDue awakeEnd (🎲 random activation, mirrored in Guard `Pun.java`) punState punTidy punAct penaltyEvents sendMsg phoneAct ctlWhy sleepDays awakeMs dayStatus streakDays perfectRuns askState dealState taskState choreState spotStatus badgeCtx weatherCycle makeSnow mediaLocal render(names differ)`. Pop-up editor UI (`vPops popInput popSummary`) is in admin + parent only.
+## Shared code: `shared.js` (ONE copy, loaded by index + admin + parent before their own script)
+- 160 functions / constants that were identical in the pages live only in `shared.js`: `punNow punSched punAct punState punTidy awakeMs awakeEnd asleepAt sleepDays ctlCfg ctlWhy popCfg POP_KINDS POP_DEF PCLK* verifyRules ghClient rewardState treasury sendMsg phoneAct dayStatus streakDays …` (`tools/map.sh shared.js` lists them). Change them there, never re-add a copy to a page (a second `const` = SyntaxError, the page dies).
+- shared.js may use page things (CFG, LOG, STATE, clock(), render()…) only inside functions, never at load time.
+- Still different per page (each page has its own): `render loadAll clock ago gh tab ANIMS vTasks peakLearned peakVerbs`, and the clock's CSS (index + parent).
+- Mirrored in Shredder Guard: `POP_DEF` ↔ `Pop.java`, punishments (`punNow punSched awakeMs asleepAt`) ↔ `Pun.java` / `Control.asleepAt`, clock ↔ `PunClock.java`.
+- 🧪 After changing punishment / sleep logic run `node tools/parity.js` (rewrites `tools/parity-cases.json`) and commit it: Guard's build checks its Java against these cases and refuses to ship if they differ. The `Tests` workflow fails if the file is stale.
+- sw.js precaches shared.js (offline); bump `CACHE` when the file list changes.
 
 ## Related
 - Shredder Guard (Android, `Niksky1984/shredder-guard`): reads the same rules; its pop-ups follow `CFG.pop` (see its CLAUDE.md). Any new rules field the phone must obey needs a Guard change too.

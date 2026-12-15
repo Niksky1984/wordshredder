@@ -1,6 +1,6 @@
 // Word Shredder service worker: network-first so updates arrive instantly, cache fallback for offline.
-const CACHE = 'wordshredder-v2';
-const SHELL = ['./', './index.html', './manifest.webmanifest',
+const CACHE = 'wordshredder-v3';
+const SHELL = ['./', './index.html', './shared.js', './manifest.webmanifest',
   './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', e => {
