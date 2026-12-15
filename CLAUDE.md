@@ -29,9 +29,12 @@ Son's English-word app (Christmas / ski theme, strict anti-cheat) + Dad's and Mo
 - 160 functions / constants that were identical in the pages live only in `shared.js`: `punNow punSched punAct punState punTidy awakeMs awakeEnd asleepAt sleepDays ctlCfg ctlWhy popCfg POP_KINDS POP_DEF PCLK* verifyRules ghClient rewardState treasury sendMsg phoneAct dayStatus streakDays …` (`tools/map.sh shared.js` lists them). Change them there, never re-add a copy to a page (a second `const` = SyntaxError, the page dies).
 - shared.js may use page things (CFG, LOG, STATE, clock(), render()…) only inside functions, never at load time.
 - Still different per page (each page has its own): `render loadAll clock ago gh tab ANIMS vTasks peakLearned peakVerbs`, and the clock's CSS (index + parent).
-- Mirrored in Shredder Guard: `POP_DEF` ↔ `Pop.java`, punishments (`punNow punSched awakeMs asleepAt`) ↔ `Pun.java` / `Control.asleepAt`, clock ↔ `PunClock.java`.
+- Mirrored in Shredder Guard: `ctlHint` ↔ `Control.hint` (lock-window line), `POP_DEF` ↔ `Pop.java`, punishments (`punNow punSched awakeMs asleepAt`) ↔ `Pun.java` / `Control.asleepAt`, clock ↔ `PunClock.java`.
 - 🧪 After changing punishment / sleep logic run `node tools/parity.js` (rewrites `tools/parity-cases.json`) and commit it: Guard's build checks its Java against these cases and refuses to ship if they differ. The `Tests` workflow fails if the file is stale.
 - sw.js precaches shared.js (offline); bump `CACHE` when the file list changes.
+
+## Added in 2.6 (where to find it)
+- ⚡ earn time off: `punEarnCfg/punEarnRoom/punEarnApply` (shared), `punEarnAsk/punEarnCard` (index), `vPunEarn` + Waiting `k:'earn'` (parent). 🗓 modes: `PROFILES/profileOn/profileOff/profileNow` (shared), `vModeWin` (parent). 🕓 history/undo: `vHistWin/histDetail` (parent, `HIST_NO` = never undone). 📊 `weekReport/vReportWin` (parent). 🧠 `memoryRate` (shared), sessions log `rv`. 📱 `phoneCard/openRules` (index). 🤖 `aiFill` (editor, Claude API, key in localStorage `ws-claude-key`).
 
 ## Related
 - Shredder Guard (Android, `Niksky1984/shredder-guard`): reads the same rules; its pop-ups follow `CFG.pop` (see its CLAUDE.md). Any new rules field the phone must obey needs a Guard change too.
