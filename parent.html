@@ -697,6 +697,7 @@ body.parent #wrap{max-width:560px}
 .pbtn:active,.pmini:active,.pc:active,.ptype:active,.pnav:active{transform:scale(.97)}.prow2:active{transform:scale(.99)}
 .pbtn:focus-visible,.pmini:focus-visible,.pc:focus-visible,.pnav:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
 .pbtn:disabled,.pc:disabled{opacity:.45}
+.prep-days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:10px;text-align:center}.prep-days>div{background:rgba(255,255,255,.05);border-radius:10px;padding:6px 2px;font-size:13px;line-height:1.3}.prep-days small{display:block;opacity:.7}.prep-days span{display:block;word-break:break-all;font-size:11px}.prep-days em{font-style:normal;font-size:11px}
 .phist{margin:4px 0 10px;padding-left:20px;line-height:1.7}.phist small{opacity:.65}
 .pnav{display:flex;align-items:center;gap:12px;width:100%;min-height:62px;padding:10px 12px;margin-top:8px;border-radius:16px;background:var(--surface2);border:1.5px solid var(--line);text-align:left;color:var(--text)}
 .pnav>i{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-style:normal;font-size:20px;background:rgba(255,255,255,.07)}
@@ -865,7 +866,51 @@ function vWeek() {
     <div class="pstats">${st(`${done}/${due}`, 'sessions done')}${st(`🌟 ${perfect}`, 'perfect days')}${st(`📚 +${learned}`, 'words learned')}${st(cards ? Math.round(right / cards * 100) + '%' : '–', 'answers right')}
       ${st(gA ? Math.round(gO / gA * 100) + '%' : '–', 'grammar right')}${st(hmin(eng), 'English')}${st(USAGE ? hmin(screen) : '–', 'phone screen time')}${st(`<span class="gold-num">+${fmtCoins(coins)}</span>`, 'coins earned')}</div>
     ${USAGE && screen ? `<div class="pratio"><i style="width:${Math.min(100, eng / Math.max(1, eng + screen) * 100)}%"></i></div><div class="hint">English ${Math.round(eng / Math.max(1, eng + screen) * 100)}% of his phone time this week</div>` : ''}
-    ${trouble.length ? `<div class="hint" style="margin-top:8px">Hardest words this week: <b>${trouble.map(esc).join(', ')}</b></div>` : ''}</div>`;
+    ${trouble.length ? `<div class="hint" style="margin-top:8px">Hardest words this week: <b>${trouble.map(esc).join(', ')}</b></div>` : ''}
+    ${navBtn('report', '📊', 'Weekly report', 'Every week in detail · share it')}</div>`;
+}
+/* 📊 weekly report: one week (this one, last one, …) in detail, with a text to share */
+let REP_W = 1;
+function weekReport(off) {
+  const mon = mondayOf(); mon.setDate(mon.getDate() - 7 * off);
+  const all = weekDays(mon), days = all.filter(d => d <= ymd()), from = new Date(all[0] + 'T00:00').getTime(), to = new Date(addDays(all[6], 1) + 'T00:00').getTime(), wk = LOG.filter(x => days.includes(x.day));
+  const st = Object.fromEntries(days.map(d => [d, dayStatus(d)]));
+  const due = days.reduce((a, d) => a + st[d].filter(s => s !== 'later' && s !== 'excused').length, 0), done = days.reduce((a, d) => a + st[d].filter(s => s === 'done').length, 0);
+  const sum = k => wk.reduce((a, x) => a + (x[k] || 0), 0), rv = wk.reduce((a, x) => ({ n: a.n + (x.rv?.n || 0), ok: a.ok + (x.rv?.ok || 0) }), { n: 0, ok: 0 });
+  const H = treasury(REQS()).hist.filter(h => h.at >= from && h.at < to);
+  const puns = (CFG.puns || []).filter(p => (p.act || p.at) >= from && (p.act || p.at) < to && p.st !== 'cancel');
+  return { all, days, st, due, done, from, to, perfect: days.filter(d => perfectDay(d)).length,
+    learned: (STATE?.items || []).filter(i => !i.verb && i.learned && i.learnedAt >= from && i.learnedAt < to).length,
+    cards: sum('cards'), right: sum('correct'), extra: wk.filter(x => x.ok && x.slot === -1 && !x.kind).length, quit: wk.filter(x => x.quit).length,
+    eng: days.reduce((a, d) => a + englishMinutes(d), 0), screen: days.reduce((a, d) => a + (USAGE?.days?.[d]?.total || 0), 0),
+    earned: H.filter(h => h.amount > 0).reduce((a, h) => a + h.amount, 0), spent: -H.filter(h => h.amount < 0 && h.kind !== 'penalty').reduce((a, h) => a + h.amount, 0),
+    fines: H.filter(h => h.kind === 'penalty'), chores: H.filter(h => h.kind === 'chore').length, rv,
+    exam: wk.find(x => x.kind === 'exam'), puns, punMin: puns.reduce((a, p) => a + p.min, 0),
+    trouble: wk.length ? (STATE?.items || []).filter(i => i.lastWrong >= from && i.lastWrong < to && i.wrong).sort((a, b) => b.wrong - a.wrong).slice(0, 6).map(i => i.en) : [] };
+}
+function vReportWin() {
+  const R = weekReport(REP_W), pct = (a, b) => b ? Math.round(a / b * 100) + '%' : '–', st = (v, l) => `<div><b>${v}</b><span>${l}</span></div>`;
+  const label = REP_W === 0 ? 'This week' : REP_W === 1 ? 'Last week' : `${REP_W} weeks ago`, range = `${fmtDay(R.all[0])} – ${fmtDay(R.all[6])}`;
+  const chip = s => s === 'done' ? '✅' : s === 'missed' ? '❌' : s === 'excused' ? '🤒' : s === 'open' ? '⏳' : '·';
+  return `<div class="pwin"><div class="pwin-top"><button class="pmini" data-win="">‹ Back</button><b>📊 Weekly report</b><button class="pmini" data-act="repshare">Share</button></div>
+    <div class="panel"><div class="pgrid g2" style="align-items:center"><button class="pbtn" data-repw="${REP_W + 1}" ${REP_W >= 12 ? 'disabled' : ''}>‹ Older</button><button class="pbtn" data-repw="${REP_W - 1}" ${REP_W <= 0 ? 'disabled' : ''}>Newer ›</button></div>
+      <h2 style="margin:10px 0 2px">${label}</h2><div class="hint">${range}</div>
+      <div class="prep-days">${R.all.map(d => `<div><small>${DOW[new Date(d + 'T12:00').getDay()]}</small>${d > ymd() ? '<span>·</span>' : `<span>${(R.st[d] || []).map(chip).join('') || '–'}</span>`}${perfectDay(d) ? '<em>🌟</em>' : ''}</div>`).join('')}</div></div>
+    <div class="panel"><div class="kicker">📚 English</div><div class="pstats">${st(`${R.done}/${R.due}`, 'sessions done')}${st(`🌟 ${R.perfect}`, 'perfect days')}${st(`+${R.extra}`, 'extra sessions')}${st(R.quit, 'quit early')}
+      ${st(`+${R.learned}`, 'words learned')}${st(pct(R.right, R.cards), 'answers right')}${st(pct(R.rv.ok, R.rv.n), '🧠 memory')}${st(hmin(R.eng), 'English time')}</div>
+      ${R.exam ? `<div class="hint">⛷ Black Run exam: <b>${R.exam.score ?? '?'}%</b> ${R.exam.passed ? 'passed ✓' : 'not passed'}</div>` : ''}
+      ${R.trouble.length ? `<div class="hint" style="margin-top:6px">Hardest words: <b>${R.trouble.map(esc).join(', ')}</b></div>` : ''}</div>
+    <div class="panel"><div class="kicker">🪙 Coins & behaviour</div><div class="pstats">${st(`<span class="gold-num">+${fmtCoins(R.earned)}</span>`, 'coins earned')}${st(fmtCoins(R.spent), 'coins spent')}${st(R.chores, 'tasks done')}${st(R.fines.length, 'fines')}
+      ${st(R.puns.length, 'punishments')}${st(R.punMin ? hmin(R.punMin) : '–', 'punishment time')}${st(USAGE ? hmin(R.screen) : '–', 'phone screen time')}${st(USAGE && R.screen ? pct(R.eng, R.eng + R.screen) : '–', 'English share')}</div>
+      ${R.fines.length ? `<div class="hint">${R.fines.map(f => `${esc(f.title)} (−${fullCoins(-f.amount)})`).join(' · ')}</div>` : ''}
+      ${R.puns.length ? `<div class="hint">${R.puns.map(p => `⛔ ${esc(p.owner)}: ${esc(p.name)} ${hmin(p.min)}`).join(' · ')}</div>` : ''}</div></div>`;
+}
+function reportText() {
+  const R = weekReport(REP_W), pct = (a, b) => b ? Math.round(a / b * 100) + '%' : '–';
+  return [`📊 ${CFG.name || 'Word Shredder'} · week ${fmtDay(R.all[0])} – ${fmtDay(R.all[6])}`, `Sessions: ${R.done}/${R.due} · perfect days: ${R.perfect} · extra: ${R.extra}${R.quit ? ` · quit early: ${R.quit}` : ''}`,
+    `Words learned: +${R.learned} · answers right: ${pct(R.right, R.cards)} · memory: ${pct(R.rv.ok, R.rv.n)} · English: ${hmin(R.eng)}`,
+    `Coins: +${fullCoins(R.earned)} / −${fullCoins(R.spent)} · tasks: ${R.chores} · fines: ${R.fines.length} · punishments: ${R.puns.length}${R.punMin ? ` (${hmin(R.punMin)})` : ''}`,
+    R.trouble.length ? `Hardest words: ${R.trouble.join(', ')}` : ''].filter(Boolean).join('\n');
 }
 function vToday() {
   const st = dayStatus(), T = STATE ? treasury(REQS()) : null, g = STATE?.grammar;
@@ -1064,7 +1109,7 @@ function render() {
   $('#who').textContent = P ? `${P.n}'s remote` : 'Parent remote';
   $('#busy').textContent = busy; $('#busy').classList.toggle('hidden', !busy);
   const n = P ? waiting().length : 0; $('#badge').textContent = n || ''; $('#badge').classList.toggle('hidden', !n);
-  if (P && WIN) { paint(WIN === 'puns' ? vPunWin() : WIN === 'chat' ? vChatWin() : WIN === 'pops' ? vPopsWin() : WIN === 'sleep' ? vSleepWin() : WIN === 'mode' ? vModeWin() : WIN === 'hist' ? vHistWin() : vUsageWin()); return; }
+  if (P && WIN) { paint(WIN === 'puns' ? vPunWin() : WIN === 'chat' ? vChatWin() : WIN === 'pops' ? vPopsWin() : WIN === 'sleep' ? vSleepWin() : WIN === 'mode' ? vModeWin() : WIN === 'hist' ? vHistWin() : WIN === 'report' ? vReportWin() : vUsageWin()); return; }
   paint(!P ? vLink() : `${vVibe()}${vHealth()}${vWaiting()}${vPhoneCtl()}${vPunish()}${vReward()}${vPopsCard()}${vToday()}${vWeek()}${vUsageCard()}
     <div class="foot">Parent remote ${PARENT_VERSION} · ${esc(P.n)} · <button class="linkbtn" data-act="refresh">Refresh</button> · <button class="linkbtn" data-act="unlink">Unlink this phone</button></div>`);
   pclkTick();
@@ -1493,6 +1538,8 @@ document.addEventListener('click', async e => {
   if (d.pgroup) return punDo(d.pgroup, [...PSEL]);
   if (d.health !== undefined) return healthDetail();
   if (d.hist !== undefined) return histDetail(+d.hist);
+  if (d.repw !== undefined) { REP_W = Math.max(0, Math.min(12, +d.repw)); return render(); }
+  if (d.act === 'repshare') { const t = reportText(); try { if (navigator.share) await navigator.share({ text: t }); else { await navigator.clipboard.writeText(t); toast('Copied ✓ Paste it in a message.'); } } catch {} return; }
   if (d.prof) { MODE_SEL = { id: d.prof, ...PROFILES[d.prof], to: addDays(ymd(), PROFILES[d.prof].days - 1) }; return render(); }
   if (d.mshift !== undefined) { MODE_SEL = { ...(MODE_SEL || { id: 'holiday', ...PROFILES.holiday, to: addDays(ymd(), 6) }), shift: +d.mshift, to: $('#m-to')?.value || addDays(ymd(), 6), excuse: !!$('#m-ex')?.checked }; return render(); }
   if (d.act === 'modeon' && !busy) { const id = MODE_SEL?.id || 'holiday', to = $('#m-to')?.value || ymd(), excuse = !!$('#m-ex')?.checked, shift = MODE_SEL?.shift ?? PROFILES[id].shift, by = P.n;
