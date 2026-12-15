@@ -970,7 +970,7 @@ async function renderHome() {
   $('#v-home').innerHTML = `
     <div class="h-top"><div class="who"><button class="avatar ${(await avatarURL()) ? '' : 'empty'}" data-action="avatar" aria-label="Change avatar">${await avatarHTML()}</button><div><div class="kicker">${greeting()}</div><h1>${esc(CFG.name)}</h1></div></div><div class="h-right"><button class="bag" data-action="bank" aria-label="My treasury"><img src="img/bag_gold.png" alt=""><b class="${treasury(REQ).balance < 0 ? 'neg-num' : 'gold-num'}">${fmtCoins(treasury(REQ).balance)}</b></button><div class="streak">🔥 ${streakDays()} day${streakDays() === 1 ? '' : 's'}</div></div></div>
     <div class="lights">${'<i></i>'.repeat(14)}</div>
-    ${pclkShow() ? '<div data-pclock></div>' : ''}
+    ${pclkShow() ? '<div data-pclock></div>' : ''}${punEarnCard()}
     ${spotCard()}${taskCards()}
     ${activeEvents().map(e => `<div class="ev-banner"><span>${esc(e.icon || '🎉')}</span><div><b>${esc(e.name)}</b><small>${e.mult > 1 ? `coins ×${e.mult} · ` : ''}until ${new Date(e.to + 'T12:00').toLocaleDateString([], { day: 'numeric', month: 'short' })}</small></div></div>`).join('')}
     <div class="r169" style="margin-bottom:12px">${await mediaOrPh('home')}</div>
@@ -1996,6 +1996,7 @@ async function finishSession(timeUp) {
   const credit = valid && s.slot >= 0 && !sessOn(day).some(x => x.slot === s.slot) ? s.slot : -1;
   const rec = { id: s.id, day, start: s.start, end: Date.now(), skew: s.skew, tier: s.tier, hard: s.hard || undefined, ok: valid, slot: credit, slots: CFG.slots.length, cfgV: CFG.v || 0, minutes: CFG.minutes, need: CFG.minCorrect, cards: s.cards, correct: s.correct, wrong: s.wrong, timeouts: s.timeouts, left: s.left, fast: s.fast, learned: s.learned, quit: !timeUp, ...(s.g ? { g: s.g.n, gok: s.g.ok, gneed: gramCfg().min } : {}) };
   LOG.push(rec); await kvSet('sessions', LOG);
+  const earn = valid && credit < 0 ? await punEarnAsk(s, rec) : 0;
   { const who = CFG.name || 'He', min = Math.round((rec.end - rec.start) / 60000);
     if (!timeUp) notify('quit', `🚪 ${who} quit a session`, `After ${min} min · ${s.correct} correct`, ['door']);
     else if (valid) notify('done', `✅ ${who}: session done`, `${s.correct} correct of ${s.cards}${s.learned ? ` · ${s.learned} new words learned` : ''}${s.g ? ` · grammar ${s.g.ok}/${s.g.n}` : ''}`, ['white_check_mark']);
@@ -2006,7 +2007,7 @@ async function finishSession(timeUp) {
   if (!timeUp) return close();
   const b = await blobGet('media:done'), url = b ? await imgURL('media:done') : null;
   const head = valid ? (credit >= 0 ? `${slotName(CFG.slots[credit], credit)} session done ✓` : 'Extra session done ⭐') : 'This one does not count';
-  const sub = valid ? `${s.correct} correct of ${s.cards}${s.learned ? ` · ${s.learned} learned` : ''}` : s.correct < CFG.minCorrect ? `You need ${CFG.minCorrect} correct answers. You got ${s.correct}.` : `You need ${gramCfg().min} correct grammar answers 📘. You got ${s.g?.ok || 0}.`;
+  const sub = valid ? `${s.correct} correct of ${s.cards}${s.learned ? ` · ${s.learned} learned` : ''}${earn ? `<br>⚡ You asked for ${earn} min off your punishment. Waiting for an answer.` : ''}` : s.correct < CFG.minCorrect ? `You need ${CFG.minCorrect} correct answers. You got ${s.correct}.` : `You need ${gramCfg().min} correct grammar answers 📘. You got ${s.g?.ok || 0}.`;
   const sc = openScrim(`<div class="dlg" style="max-width:440px"><div class="kicker">Session over</div><h2 style="margin-top:6px">${head}</h2><p>${sub}</p>
     ${valid ? `<div class="r169" style="margin-bottom:14px;position:relative">${url ? `<div class="media" style="width:100%;height:100%"><video id="fin-v" src="${url}#t=0.1" playsinline preload="auto"></video></div>` : ph('done')}</div>` : ''}
     <button class="primary ${valid ? '' : 'gold'}" id="fin-ok">${valid && url ? 'Play the video' : 'Done'}</button></div>`);
@@ -2058,6 +2059,25 @@ async function finishExam(done) {             // done = all questions answered o
     <button class="primary" id="fin-ok">Done</button></div>`);
   if (passed) confetti(score >= 95 ? 140 : 90);
   $('#fin-ok', sc).onclick = () => { sc.close(); close(); };
+}
+// ⚡ earn time off a punishment: a good extra session while it runs asks Mom / Dad for minutes off (they approve in the remote)
+async function punEarnAsk(s, rec) {
+  const n = punNow(); if (!n) return 0;
+  const E = punEarnCfg(n.owner), pct = s.cards ? s.correct / s.cards * 100 : 0, room = punEarnRoom(n.cur);
+  if (!E.on || pct < E.need || room <= 0 || REQ.some(q => q.earn && !CFG.earnOk?.[q.id])) return 0;
+  const min = Math.min(E.min, room);
+  REQ.push({ id: uid(), at: Date.now(), earn: n.cur.id, min, sess: rec.id, pct: Math.round(pct), amount: 0 }); await kvSet('requests', REQ);
+  notify('punish', `⚡ ${CFG.name || 'He'} earned time off?`, `Extra session ${s.correct}/${s.cards} during ${n.owner}'s punishment. Asks for ${min} min off. Decide in the remote.`, ['zap']);
+  return min;
+}
+function punEarnCard() {
+  const n = punNow(); if (!n) return '';
+  const E = punEarnCfg(n.owner), room = punEarnRoom(n.cur), wait = REQ.find(q => q.earn && !CFG.earnOk?.[q.id]);
+  const last = REQ.filter(q => q.earn && CFG.earnOk?.[q.id] && Date.now() - CFG.earnOk[q.id].at < 864e5).pop(), d = last && CFG.earnOk[last.id];
+  if (!E.on && !d) return '';
+  const line = wait ? `Waiting: you asked for ${wait.min} min off.` : d ? (d.ok ? `${d.by || n.owner} took ${d.min} min off ✓` : `${d.by || n.owner} said no this time.`) : '';
+  const how = E.on ? (room > 0 ? `An extra session with ${E.need}%+ correct = ask for ${Math.min(E.min, room)} min off.` : 'You earned all the time off this punishment allows.') : '';
+  return `<div class="panel"><div class="row"><div class="ico">⚡</div><div class="tx"><b>Earn time off</b>${esc([how, line].filter(Boolean).join(' '))}</div></div></div>`;
 }
 async function finishFix(timeUp) {            // extra practice on his trouble words: never fills a slot
   const s = sess, day = ymd(new Date(s.start));

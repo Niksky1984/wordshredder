@@ -832,6 +832,8 @@ function waiting() {
   for (const a of T.penAwait) out.push({ k: 'pen', id: a.key, icon: '⚠️', title: a.title, sub: `−${fullCoins(a.amount)} coins · ${a.label}` });
   for (const x of LOG) if (x.kind === 'speak' && !CFG.speakOk?.[x.id]) out.push({ k: 'speak', id: x.id, icon: '🎤', title: x.prompt || 'Speaking challenge', sub: `${x.dur || '?'} s · ${new Date(x.end).toLocaleDateString([], { day: 'numeric', month: 'short' })}`, file: x.file });
   const S = askState(REQS()); if (S.pending) out.push({ k: 'ask', id: S.pending.id, q: S.pending, bal: T.balance });
+  for (const q of REQS()) if (q.earn && !CFG.earnOk?.[q.id]) { const p = (CFG.puns || []).find(x => x.id === q.earn), live = p && punState(p) === 'active';
+    out.push({ k: 'earn', id: q.id, icon: '⚡', title: `Earned ${q.min} min off ${p ? p.owner + "'s punishment" : 'a punishment'}?`, sub: `extra session ${q.pct || '?'}% correct · ${ago(q.at)}${live ? '' : ' · the punishment is over'}` }); }
   for (const ch of CFG.chores || []) { const s = choreState(ch, REQS()); if (s.st === 'wait') out.push({ k: 'chore', id: s.q.id, ch: ch.id, icon: '📋', title: ch.title, sub: `he says it's done${ch.coins ? ` · +${fullCoins(ch.coins)}` : ''}` }); }
   return out;
 }
@@ -1058,6 +1060,9 @@ document.addEventListener('click', async e => {
     if (d.k === 'wd') { const q = REQS().find(x => x.id === id); return change(C => { C.wd = { ...(C.wd || {}), [id]: { ok, at: Date.now(), amount: q?.amount || 0 } }; }, ok ? 'withdrawal approved' : 'withdrawal declined'); }
     if (d.k === 'coin') { const a = T.awaiting.find(x => x.key === id); return change(C => { if (ok) C.coinOk = { ...(C.coinOk || {}), [id]: a?.amount || 0 }; else C.coinNo = { ...(C.coinNo || {}), [id]: Date.now() }; }, ok ? 'coins approved' : 'coins declined'); }
     if (d.k === 'pen') { const a = T.penAwait.find(x => x.key === id); if (!ok && !confirm('Forgive this penalty?')) return; return change(C => { if (ok) C.penOk = { ...(C.penOk || {}), [id]: a?.amount || 0 }; else C.penNo = { ...(C.penNo || {}), [id]: Date.now() }; }, ok ? 'penalty applied' : 'penalty forgiven'); }
+    if (d.k === 'earn') { const q = REQS().find(x => x.id === id); if (!q) return; let got = 0;
+      await change(C => { got = punEarnApply(C, q, ok, P.n); }, ok ? `earn: ${q.min} min off the punishment` : 'earn: declined');
+      if (ok && !got) toast('That punishment is over or has no time left to earn off.'); return render(); }
     if (d.k === 'speak') { const coins = ok ? (CFG.talk?.coins ?? 300) : 0; return change(C => { C.speakOk = { ...(C.speakOk || {}), [id]: { ok, at: Date.now(), coins, by: P.n } }; }, ok ? 'speaking approved' : 'speaking: try again'); }
     if (d.k === 'chore') { const ch = (CFG.chores || []).find(x => x.id === d.ch); return change(C => { C.choreOk = { ...(C.choreOk || {}), [id]: { ok, at: Date.now(), coins: ok ? ch?.coins || 0 : 0, title: ch?.title || 'Task', by: P.n } }; }, `task ${ok ? 'approved' : 'not done'}`); }
   }
@@ -1153,7 +1158,7 @@ function vPunish() {
     <div class="psub">2 · What for (tap one)</div>
     ${mine.length ? `<div class="ptypes">${mine.map(t => `<button class="ptype" data-ptype="${esc(t.id)}">${t.video ? `<video ${vsrc(siteURL(t.video))} muted loop autoplay playsinline></video>` : '<i>⛔</i>'}<b>${esc(t.name)}</b></button>`).join('')}</div>`
       : `<div class="hint">No punishments for ${esc(P.n)} yet. Add them on the PC: Studio → Media & levels → ⛔ Punishments (name, video, ${esc(P.n)}), then Publish.</div>`}
-    ${vPunRand()}
+    ${vPunRand()}${vPunEarn()}
     ${navBtn('puns', '📋', 'Punishment list', wait ? `${wait} waiting for you` : 'Active, waiting, completed, cancelled', wait > 0)}</div>`;
 }
 /* 🎲 random activation: my waiting punishments start by themselves at a secret time within the window (never in sleep time) */
@@ -1165,6 +1170,14 @@ function vPunRand() {
     <div class="pcoins"><span class="hint">Within</span>${PRAND_H.map(([v, l]) => `<button class="pc ${v === h ? 'on' : ''}" data-prh="${v}">${l}</button>`).join('')}</div>
     <div class="hint">When it's on, every punishment in your list (and every new one) starts <b>by itself</b> at a secret random time within the window you chose, never in sleep time. ${esc(CFG.name || 'He')} gets no warning. Never two at once: they wait for each other. ▶ Activate still starts one now.</div></div>`;
 }
+function vPunEarn() {
+  const E = punEarnCfg(P.n);
+  return `<div class="prand ${E.on ? 'on' : ''}"><label class="prow"><span>⚡ Earn time off<small>${E.on ? `On · ${E.min} min off per good extra session, up to ${E.cap}%` : 'Off · no way to shorten your punishments'}</small></span><input type="checkbox" data-pearn ${E.on ? 'checked' : ''}></label>
+    ${E.on ? `<div class="pcoins"><span class="hint">Per session</span>${[5, 10, 15, 20].map(v => `<button class="pc ${v === E.min ? 'on' : ''}" data-pearnmin="${v}">${v} min</button>`).join('')}</div>
+    <div class="pcoins"><span class="hint">At most</span>${[25, 50, 75].map(v => `<button class="pc ${v === E.cap ? 'on' : ''}" data-pearncap="${v}">${v}%</button>`).join('')}</div>` : ''}
+    <div class="hint">While your punishment runs, an extra Word Shredder session with ${E.need}%+ correct asks you for time off. You approve or say no in ✋ Waiting. Never more than the share you chose.</div></div>`;
+}
+async function punEarnSet(patch, label) { const by = P.n; await change(C => { C.punEarn = { ...(C.punEarn || {}), [by]: { ...punEarnCfg(by, C), ...patch } }; }, label); render(); }
 async function punRandSet(on, hours) {
   const by = P.n; await change(C => { punAct(C, { act: 'random', by, on, hours }); }, `random activation ${on ? 'on, within ' + hours + ' h' : 'off'}`); render();
 }
@@ -1422,6 +1435,8 @@ document.addEventListener('click', async e => {
   if (d.ptab) { PTAB = d.ptab; return render(); }
   if (d.pgroup) return punDo(d.pgroup, [...PSEL]);
   if (d.health !== undefined) return healthDetail();
+  if (d.pearnmin && !busy) return punEarnSet({ min: +d.pearnmin }, `earn time off: ${d.pearnmin} min per session`);
+  if (d.pearncap && !busy) return punEarnSet({ cap: +d.pearncap }, `earn time off: at most ${d.pearncap}%`);
   if (d.prh && !busy) { const R = CFG.punRand?.[P.n] || {}; return R.on ? (confirm(`New secret times within ${PRAND_H.find(x => x[0] === +d.prh)[1]} for your waiting punishments?`) && (await change(C => { punAct(C, { act: 'random', by: P.n, on: false }); punAct(C, { act: 'random', by: P.n, on: true, hours: +d.prh }); }, 'random activation window ' + d.prh + ' h'), render())) : (PRAND_SEL = +d.prh, render()); }
   if (d.pinfo !== undefined) return modal(`<div class="kicker">ⓘ Colours</div>${[['g', 'Active (counting down now)'], ['y', 'Waiting for activation'], ['r', 'Completed'], ['w', 'Cancelled / ended early']].map(([c, l]) => `<div class="pinfo"><i class="s-${c}"></i>${l}</div>`).join('')}<div class="hint">Only one parent's punishment runs at a time. Its minutes pause during sleep time. Only the parent who gave it can activate, cancel or end it.</div><button class="pbtn wide" data-mclose>OK</button>`);
   if (d.rc) { RCOINS = +d.rc; return render(); }
@@ -1434,6 +1449,7 @@ document.addEventListener('click', async e => {
     return; }
 });
 document.addEventListener('change', e => {
+  if (e.target.dataset?.pearn !== undefined && !busy) return punEarnSet({ on: e.target.checked }, `earn time off ${e.target.checked ? 'on' : 'off'}`);
   if (e.target.dataset?.prand !== undefined && !busy) { const on = e.target.checked, h = PRAND_SEL || CFG.punRand?.[P.n]?.hours || 24;
     if (on && !confirm(`Random activation: your waiting punishments start by themselves at a secret time within ${PRAND_H.find(x => x[0] === h)?.[1] || h + ' h'}. Switch it on?`)) { e.target.checked = false; return; }
     punRandSet(on, h); return; }

@@ -222,6 +222,7 @@ function treasury(requests = [], opt = {}) {
   const pending = [];
   for (const q of requests) {
     if (q.ask) continue;                           // ⏰ asking for phone time (coins it cost: from CFG.askOk below)
+    if (q.earn) continue;                          // ⚡ earning time off a punishment (no coins)
     if (q.rw) continue;                            // 🏆 his answer to a reward from the remote (the coins count above, only when he took it)
     if (q.chore) {                                 // 📋 a task he says is done: coins once Mom or Dad approve
       const d = CFG.choreOk?.[q.id];
@@ -625,6 +626,22 @@ function punSched(C = CFG, now = Date.now()) {              // {run: {owner, ids
   for (const p of list) { const from = Math.max(p.due, t); if (from > now) break; const end = awakeEnd(from, p.min * 60000, night);
     if (end > now) { out.run = { owner: p.owner, ids: [p.id], from, rand: true }; break; } out.done.push({ id: p.id, from, end }); t = end; }
   return out;
+}
+/* ⚡ earn time off: CFG.punEarn = {Dad: {on, min, cap}} (cap = % of the punishment that can be earned off at most).
+   A good extra session during his punishment asks for `min` minutes off; Mom or Dad approve → the running punishment gets shorter (p.min, original in p.min0). */
+const PUN_EARN_DEF = { on: false, min: 10, cap: 50, need: 90 };
+function punEarnCfg(owner, C = CFG) { return { ...PUN_EARN_DEF, ...(C.punEarn?.[owner] || {}) }; }
+function punEarnRoom(p, C = CFG) {                         // minutes that can still be earned off this punishment
+  const E = punEarnCfg(p.owner, C), base = p.min0 || p.min, cut = base - p.min;
+  return Math.max(0, Math.min(Math.floor(base * E.cap / 100) - cut, p.min - 1));
+}
+function punEarnApply(C, q, ok, by, now = Date.now()) {     // the remote answers an earn request q (inside change())
+  punTidy(C, now); const reqId = q.id;
+  const p = (C.puns || []).find(x => x.id === q?.earn);
+  let min = 0;
+  if (ok && p && p.st === 'run') { min = Math.min(q.min || 0, punEarnRoom(p, C)); if (min > 0) { p.min0 = p.min0 || p.min; p.min -= min; } }
+  C.earnOk = { ...(C.earnOk || {}), [reqId]: { ok: ok && min > 0, min, at: now, by } };
+  return min;
 }
 function punRandDue(C, hours, now = Date.now()) {          // a secret random moment in the next `hours`, not in sleep time
   const night = { ...CFG_DEFAULT.control.night, ...(C.control?.night || {}) }, span = Math.max(1, hours) * 3600000 - 600000;
