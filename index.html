@@ -424,6 +424,7 @@ div#snow{position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.5;
 .rw-pop .rw-coins{font-size:30px;font-weight:800;color:var(--gold,#f5c451);margin:4px 0 8px}
 
 /* ⏱ live punishment clock (index + parent) */
+.dlg.rules h3{margin:14px 0 4px;font-size:16px}.dlg.rules ul{margin:0;padding-left:20px;line-height:1.55}
 .pclk{position:relative;width:100%;max-width:380px;margin:0 auto 12px;aspect-ratio:830/865}
 .pclk>img,.pclk>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .pclk-t{font:900 30px system-ui,-apple-system,"Segoe UI",sans-serif;fill:#0b2c4d;paint-order:stroke;stroke:#e9f8ff;stroke-width:5px;letter-spacing:.5px}
@@ -970,7 +971,7 @@ async function renderHome() {
   $('#v-home').innerHTML = `
     <div class="h-top"><div class="who"><button class="avatar ${(await avatarURL()) ? '' : 'empty'}" data-action="avatar" aria-label="Change avatar">${await avatarHTML()}</button><div><div class="kicker">${greeting()}</div><h1>${esc(CFG.name)}</h1></div></div><div class="h-right"><button class="bag" data-action="bank" aria-label="My treasury"><img src="img/bag_gold.png" alt=""><b class="${treasury(REQ).balance < 0 ? 'neg-num' : 'gold-num'}">${fmtCoins(treasury(REQ).balance)}</b></button><div class="streak">🔥 ${streakDays()} day${streakDays() === 1 ? '' : 's'}</div></div></div>
     <div class="lights">${'<i></i>'.repeat(14)}</div>
-    ${pclkShow() ? '<div data-pclock></div>' : ''}${punEarnCard()}${(M => M && !M.over ? `<div class="ev-banner"><span>${M.icon}</span><div><b>${esc(M.name)} mode</b><small>until ${new Date(M.to + 'T12:00').toLocaleDateString([], { day: 'numeric', month: 'short' })}${M.shift ? ` · bedtime ${M.shift} min later` : ''}${M.excuse ? ' · no sessions needed' : ''}</small></div></div>` : '')(profileNow())}
+    ${pclkShow() ? '<div data-pclock></div>' : ''}${punEarnCard()}${phoneCard()}${(M => M && !M.over ? `<div class="ev-banner"><span>${M.icon}</span><div><b>${esc(M.name)} mode</b><small>until ${new Date(M.to + 'T12:00').toLocaleDateString([], { day: 'numeric', month: 'short' })}${M.shift ? ` · bedtime ${M.shift} min later` : ''}${M.excuse ? ' · no sessions needed' : ''}</small></div></div>` : '')(profileNow())}
     ${spotCard()}${taskCards()}
     ${activeEvents().map(e => `<div class="ev-banner"><span>${esc(e.icon || '🎉')}</span><div><b>${esc(e.name)}</b><small>${e.mult > 1 ? `coins ×${e.mult} · ` : ''}until ${new Date(e.to + 'T12:00').toLocaleDateString([], { day: 'numeric', month: 'short' })}</small></div></div>`).join('')}
     <div class="r169" style="margin-bottom:12px">${await mediaOrPh('home')}</div>
@@ -2070,6 +2071,26 @@ async function punEarnAsk(s, rec) {
   notify('punish', `⚡ ${CFG.name || 'He'} earned time off?`, `Extra session ${s.correct}/${s.cards} during ${n.owner}'s punishment. Asks for ${min} min off. Decide in the remote.`, ['zap']);
   return min;
 }
+// 📱 My phone: is it locked, why, what opens it · 📜 My rules: every rule in plain words
+function phoneCard() {
+  const c = ctlCfg(), why = ctlWhy(), pn = punNow();
+  if (pn || (c.mode === 'off' && !c.night?.on && !why)) return '';     // the clock already says it all during a punishment
+  const free = Date.now() < (c.freeUntil || 0);
+  return `<button class="panel" style="display:block;width:100%;text-align:left" data-action="rules"><div class="row"><div class="ico">${why ? (why === 'Sleep time' ? '🌙' : '🔒') : '📱'}</div>
+    <div class="tx"><b>${why ? esc(why) : free ? `Free time until ${hhmm(c.freeUntil)}` : 'My phone is open'}</b>${esc(why ? ctlHint(why) : c.mode === 'study' ? 'English first: each session opens the phone for that part of the day.' : 'Tap to see my rules.')}</div><span class="pill">📜 Rules</span></div></button>`;
+}
+function openRules() {
+  const c = ctlCfg(), D = sleepDays(c.night), M = profileNow(), E = c.earn, A = CFG.ask || {}, li = a => a.filter(Boolean).map(x => `<li>${x}</li>`).join('');
+  const pe = ['Dad', 'Mom'].map(o => ({ o, e: punEarnCfg(o) })).filter(x => x.e.on);
+  openScrim(`<div class="dlg rules" style="max-width:460px;text-align:left"><div class="kicker">📜 My rules</div><h2 style="margin-top:6px">How it works</h2>
+    ${M && !M.over ? `<p>${M.icon} <b>${esc(M.name)} mode</b> until ${new Date(M.to + 'T12:00').toLocaleDateString([], { day: 'numeric', month: 'short' })}.</p>` : ''}
+    <h3>📚 English</h3><ul>${li([`${CFG.slots.length} session${CFG.slots.length === 1 ? '' : 's'} a day: ${CFG.slots.map(x => `${x.from}–${x.to}`).join(', ')}`, `A session is ${CFG.minutes} min and counts with ${CFG.minCorrect}+ correct answers.`, 'Quitting early does not count.', CFG.exam?.on && 'Every week: the Black Run exam.'])}</ul>
+    <h3>📱 My phone</h3><ul>${li([c.mode === 'study' && 'English first: when a session is due, the phone waits until it is done.', c.mode === 'lock' && 'The phone is locked by Mom or Dad.', E.on && `Game time: ${E.rate} min for every minute of English${E.cap ? `, at most ${fmtDur(E.cap)} a day` : ''}.`, A.on !== false && `You can ask Mom or Dad for ${(A.mins || [15, 30, 60]).join(' / ')} min of phone time.`, 'Calls and the alarm always work.'])}</ul>
+    ${c.night?.on ? `<h3>🌙 Sleep time</h3><ul>${DOW_ORDER.map(i => `<li>${DOW[i]}: ${D[i].on ? `${D[i].from} → ${D[i].to}` : 'none'}</li>`).join('')}</ul>` : ''}
+    <h3>⛔ Punishments</h3><ul>${li(['Mom or Dad can give a punishment: the phone is locked until the clock runs out. It can not be stopped.', 'Sleep time pauses the clock.', ...pe.map(x => `⚡ ${x.o}'s punishment: an extra session with ${x.e.need}%+ correct can earn ${x.e.min} min off (${x.o} decides).`)])}</ul>
+    ${(CFG.penalties || []).length ? `<h3>⚠️ Fines</h3><ul>${CFG.penalties.map(p => `<li>${esc(p.title)}: −${fullCoins(p.amount)} coins</li>`).join('')}</ul>` : ''}
+    <button class="primary" data-r="x" style="margin-top:12px">OK</button></div>`).addEventListener('click', e => { if (e.target.closest('[data-r="x"]')) e.currentTarget.close(); });
+}
 function punEarnCard() {
   const n = punNow(); if (!n) return '';
   const E = punEarnCfg(n.owner), room = punEarnRoom(n.cur), wait = REQ.find(q => q.earn && !CFG.earnOk?.[q.id]);
@@ -2208,6 +2229,7 @@ document.addEventListener('click', async e => {
     case 'start': return startSession(el.dataset.mode);
     case 'avatar': return openAvatarPicker();
     case 'bank': return openBank();
+    case 'rules': return openRules();
     case 'stories': return openStories();
     case 'speak': return openSpeak();
     case 'ask': return openAsk();

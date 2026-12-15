@@ -878,6 +878,17 @@ const ctlDefault = p => ['dialer', 'contacts', 'messaging', 'mms', 'camera', 'de
 // 🎮 earned game time: English minutes today × rate (+ a daily base), up to the cap; used = minutes in apps that follow the rules (Guard counts them)
 const englishMinutes = (d = ymd()) => LOG.filter(x => x.day === d && x.ok && !x.quit && x.kind !== 'exam' && x.kind !== 'spot').reduce((a, x) => a + Math.min(x.kind === 'story' ? 8 : x.kind === 'speak' ? 3 : 60, Math.round((x.end - x.start) / 60000)), 0);
 function earnState(used) { const e = ctlCfg().earn, english = englishMinutes(), earned = Math.min(e.cap, Math.round(e.base + english * e.rate)); return { english, earned, used: used ?? null, left: used == null ? null : Math.max(0, earned - used) }; }
+// ❓ what opens the phone again (same words as Shredder Guard's lock window: Control.hint)
+function ctlHint(why) {
+  if (!why) return '';
+  if (why === 'Sleep time') return 'It opens by itself in the morning. Calls and the alarm still work.';
+  if (/punishment/.test(why)) return 'It ends by itself when the clock runs out.';
+  if (why === 'English first') return 'Do your English session in Word Shredder: the phone opens as soon as it counts.';
+  if (why === 'No game time left') return 'Every English session that counts earns more game time.';
+  if (/ until /.test(why)) return 'It opens by itself at that time. Only Mom or Dad can open it sooner.';
+  if (/locked/.test(why)) return 'Only Mom or Dad can open it.';
+  return '';
+}
 function ctlWhy(now = clock(), used = null) {
   const c = ctlCfg(), pn = punNow();
   if (pn) return `${pn.owner}'s punishment: ${pn.cur.name} · ${fmtDur(pn.left / 60000)} left`;   // ⛔ beats free time and every unlock
