@@ -284,7 +284,7 @@ function ghClient(get) {                                  // get() -> {owner, to
     async text(p) { const m = await this.meta(p); return m ? { text: b64.text(m.content || ''), sha: m.sha } : null; },
     async commits(p) {                                     // upload history of a file, with GitHub's own clock (newest first)
       const r = await fetch(`${(get().api || 'https://api.github.com').replace(/\/$/, '')}/repos/${get().owner}/${DATA_REPO}/commits?path=${encodeURIComponent(p)}&per_page=100`, { cache: 'no-store', headers: { Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + get().token } });
-      if (!r.ok) throw new Error('GitHub ' + r.status); return (await r.json()).map(c => ({ sha: c.sha, at: Date.parse(c.commit.committer.date) }));
+      if (!r.ok) throw new Error('GitHub ' + r.status); return (await r.json()).map(c => ({ sha: c.sha, at: Date.parse(c.commit.committer.date), msg: c.commit.message || '' }));
     },
     async textAt(p, ref) { const r = await call(`${p}?ref=${ref}`); if (!r.ok) return null; const m = await r.json(); return b64.text(m.content || ''); },
     async blob(p) { const r = await call(p, {}, 'application/vnd.github.raw'); if (!r.ok) throw new Error('GitHub ' + r.status); return r.blob(); },

@@ -697,6 +697,7 @@ body.parent #wrap{max-width:560px}
 .pbtn:active,.pmini:active,.pc:active,.ptype:active,.pnav:active{transform:scale(.97)}.prow2:active{transform:scale(.99)}
 .pbtn:focus-visible,.pmini:focus-visible,.pc:focus-visible,.pnav:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
 .pbtn:disabled,.pc:disabled{opacity:.45}
+.phist{margin:4px 0 10px;padding-left:20px;line-height:1.7}.phist small{opacity:.65}
 .pnav{display:flex;align-items:center;gap:12px;width:100%;min-height:62px;padding:10px 12px;margin-top:8px;border-radius:16px;background:var(--surface2);border:1.5px solid var(--line);text-align:left;color:var(--text)}
 .pnav>i{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-style:normal;font-size:20px;background:rgba(255,255,255,.07)}
 .pnav>span{flex:1;min-width:0}.pnav b{display:block;font-size:15.5px;font-weight:800}.pnav small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -912,6 +913,7 @@ function vPopsCard() {      // ⚙️ his phone's settings on the main screen: o
   const M = profileNow();
   return `<div class="panel ppops"><div class="kicker">⚙️ His phone's settings</div>
     ${navBtn('mode', M ? M.icon : '🏫', M ? `${M.name} mode` : 'Normal days', M ? (M.over ? `Ended ${fmtDay(M.to)} · tap to go back to normal` : `until ${fmtDay(M.to)}${M.shift ? ` · sleep ${M.shift} min later` : ''}${M.excuse ? ' · no sessions needed' : ''}`) : 'Holiday, sick or travel: a few taps', !!M?.over)}
+    ${navBtn('hist', '🕓', 'Change history', 'Who changed what, and when · undo a change')}
     ${navBtn('sleep', '🌙', 'Sleep time', !n.on ? 'Off' : D.on ? `Tonight ${D.from} → ${D.to}${n.all !== false ? ' · whole phone sleeps' : ''}` : 'No sleep time tonight')}
     ${navBtn('pops', '🪟', 'Pop-ups on his phone', POP_DRAFT ? 'Changed · not saved yet' : `${on} of ${POP_KINDS.length} on · how long they stay, how he closes them`, !!POP_DRAFT)}</div>`;
 }
@@ -921,6 +923,42 @@ function vPopsWin() {
     ${vPops(POP_DRAFT || CFG.pop || {}, true)}
     ${POP_DRAFT ? '<button class="pbtn gold" data-act="popsave">Save pop-ups</button><button class="pbtn" data-act="popcancel">Cancel</button>' : ''}
     <div class="hint">Needs Shredder Guard 3.1 (it updates itself).</div></div></div>`;
+}
+/* 🕓 change history: every save of the rules is a commit of rules.json in the data repo ("what (who)"). Tap one → what it changed → ↩ Undo.
+   Undo puts the changed parts back as they were before it (a new signed change). Punishments and remote keys can not be undone. */
+let HIST = null;
+const HIST_NO = new Set(['v', 'keys', 'puns', 'punRun', 'punRand']);
+const HIST_L = { control: '📱 Phone control (lock, sleep time, apps)', pop: '🪟 Pop-ups', msgs: '💬 Messages', puns: '⛔ Punishments', punRun: '⛔ Running punishment', punRand: '🎲 Random activation', punEarn: '⚡ Earn time off', earnOk: '⚡ Time-off answers',
+  bank: '🪙 Coins given / taken', chores: '📋 Tasks', choreOk: '📋 Task answers', askOk: '⏰ Phone-time answers', wd: '💸 Withdrawals', coinOk: '🎁 Coins approved', coinNo: '🎁 Coins declined', penOk: '⚠️ Fines applied', penNo: '⚠️ Fines forgiven',
+  speakOk: '🎤 Speaking answers', excused: '🤒 Excused days', profile: '🗓 Mode', slots: '🕑 Session times', rewards: '🏆 Rewards', penalties: '⚠️ Fine rules', notify: '🔔 Alerts', shop: '🛒 Shop', events: '🎉 Events', tasks: '📌 Assignments' };
+async function histLoad() {
+  HIST = { list: null }; render();
+  try { HIST.list = (await gh.commits('rules.json')).slice(0, 40); } catch (e) { HIST.err = e.message; }
+  if (WIN === 'hist') render();
+}
+const histCfg = async sha => { try { const t = await gh.textAt('rules.json', sha); return t ? JSON.parse(JSON.parse(t).text) : null; } catch { return null; } };
+const histDiff = (a, b) => [...new Set([...Object.keys(a || {}), ...Object.keys(b || {})])].filter(k => k !== 'v' && JSON.stringify(a?.[k]) !== JSON.stringify(b?.[k]));
+function vHistWin() {
+  const top = `<div class="pwin-top"><button class="pmini" data-win="">‹ Back</button><b>🕓 Change history</b><span></span></div>`;
+  const L = HIST?.list;
+  return `<div class="pwin">${top}<div class="panel"><div class="hint">Every change to his rules, newest first. Tap one to see what it changed and undo it.</div>
+    ${HIST?.err ? `<p class="hint">Could not load: ${esc(HIST.err)}</p>` : !L ? '<p class="hint">Loading…</p>' : L.map((c, i) => `<button class="pnav" data-hist="${i}"><i>${/\(Mom\)/.test(c.msg) ? '👩' : /\(Dad\)/.test(c.msg) ? '👨' : '🖥'}</i><span><b>${esc(c.msg.split('\n')[0].slice(0, 90))}</b><small>${new Date(c.at).toLocaleString([], { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} · ${ago(c.at)}</small></span><em>›</em></button>`).join('')}</div></div>`;
+}
+async function histDetail(i) {
+  const c = HIST.list[i], prev = HIST.list[i + 1]; if (!c) return;
+  const m = modal(`<div class="kicker">🕓 ${new Date(c.at).toLocaleString()}</div><h2>${esc(c.msg.split('\n')[0])}</h2><p class="hint">Loading what it changed…</p>`);
+  const [after, before] = await Promise.all([histCfg(c.sha), prev ? histCfg(prev.sha) : null]);
+  const box = m.querySelector('.pmodal-box'); if (!box) return;
+  if (!after || !prev || !before) { box.innerHTML += `<p class="hint">${!prev ? 'This is the oldest change in the list: nothing to compare with.' : 'Could not read this change.'}</p><button class="pbtn wide" data-mclose>Close</button>`; box.querySelector('.hint').remove(); return; }
+  const keys = histDiff(before, after), can = keys.filter(k => !HIST_NO.has(k)), no = keys.filter(k => HIST_NO.has(k) && k !== 'keys');
+  const later = can.filter(k => JSON.stringify(CFG[k]) !== JSON.stringify(after[k]));
+  box.innerHTML = `<div class="kicker">🕓 ${new Date(c.at).toLocaleString([], { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</div><h2>${esc(c.msg.split('\n')[0])}</h2>
+    <p><b>It changed:</b></p><ul class="phist">${keys.map(k => `<li>${esc(HIST_L[k] || k)}${HIST_NO.has(k) ? ' <small>(can not be undone)</small>' : later.includes(k) ? ' <small>(changed again later)</small>' : ''}</li>`).join('') || '<li>nothing (only the version number)</li>'}</ul>
+    ${can.length ? `<p class="hint">↩ Undo puts ${can.length === 1 ? 'this part' : 'these parts'} back as before this change.${later.length ? ' <b>Some were changed again later: those later changes are undone too.</b>' : ''}${no.length ? ' Punishments stay as they are: a punishment is never undone.' : ''}</p>` : `<p class="hint">${no.length ? 'Punishments can not be undone.' : 'Nothing to undo.'}</p>`}
+    <div class="pgrid g2"><button class="pbtn" data-mclose>Close</button>${can.length ? '<button class="pbtn gold" data-hundo>↩ Undo</button>' : ''}</div>`;
+  box.querySelector('[data-hundo]')?.addEventListener('click', async () => { m.close();
+    const ok = await change(C => { for (const k of can) { if (k in before) C[k] = structuredClone(before[k]); else delete C[k]; } }, `undo: ${c.msg.split('\n')[0].slice(0, 60)}`);
+    if (ok) histLoad(); });
 }
 let MODE_SEL = null;
 const fmtDay = d => new Date(d + 'T12:00').toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' });
@@ -1026,7 +1064,7 @@ function render() {
   $('#who').textContent = P ? `${P.n}'s remote` : 'Parent remote';
   $('#busy').textContent = busy; $('#busy').classList.toggle('hidden', !busy);
   const n = P ? waiting().length : 0; $('#badge').textContent = n || ''; $('#badge').classList.toggle('hidden', !n);
-  if (P && WIN) { paint(WIN === 'puns' ? vPunWin() : WIN === 'chat' ? vChatWin() : WIN === 'pops' ? vPopsWin() : WIN === 'sleep' ? vSleepWin() : WIN === 'mode' ? vModeWin() : vUsageWin()); return; }
+  if (P && WIN) { paint(WIN === 'puns' ? vPunWin() : WIN === 'chat' ? vChatWin() : WIN === 'pops' ? vPopsWin() : WIN === 'sleep' ? vSleepWin() : WIN === 'mode' ? vModeWin() : WIN === 'hist' ? vHistWin() : vUsageWin()); return; }
   paint(!P ? vLink() : `${vVibe()}${vHealth()}${vWaiting()}${vPhoneCtl()}${vPunish()}${vReward()}${vPopsCard()}${vToday()}${vWeek()}${vUsageCard()}
     <div class="foot">Parent remote ${PARENT_VERSION} · ${esc(P.n)} · <button class="linkbtn" data-act="refresh">Refresh</button> · <button class="linkbtn" data-act="unlink">Unlink this phone</button></div>`);
   pclkTick();
@@ -1430,6 +1468,7 @@ async function openWin(w, fromHistory = false) {
   if (w === 'puns') { ARCH.puns = (await archiveRead('log/punish-archive.json')).list; if (WIN === 'puns') render(); }      // fresh every time: another remote may have moved some there
   if (w === 'chat') { ARCH.msgs = (await archiveRead('log/messages-archive.json')).list; if (WIN === 'chat') render(); }
   if (w === 'usage' && !UDATA) loadUsageHistory();
+  if (w === 'hist') histLoad();
 }
 
 /* ---------- events ---------- */
@@ -1453,6 +1492,7 @@ document.addEventListener('click', async e => {
   if (d.ptab) { PTAB = d.ptab; return render(); }
   if (d.pgroup) return punDo(d.pgroup, [...PSEL]);
   if (d.health !== undefined) return healthDetail();
+  if (d.hist !== undefined) return histDetail(+d.hist);
   if (d.prof) { MODE_SEL = { id: d.prof, ...PROFILES[d.prof], to: addDays(ymd(), PROFILES[d.prof].days - 1) }; return render(); }
   if (d.mshift !== undefined) { MODE_SEL = { ...(MODE_SEL || { id: 'holiday', ...PROFILES.holiday, to: addDays(ymd(), 6) }), shift: +d.mshift, to: $('#m-to')?.value || addDays(ymd(), 6), excuse: !!$('#m-ex')?.checked }; return render(); }
   if (d.act === 'modeon' && !busy) { const id = MODE_SEL?.id || 'holiday', to = $('#m-to')?.value || ymd(), excuse = !!$('#m-ex')?.checked, shift = MODE_SEL?.shift ?? PROFILES[id].shift, by = P.n;
