@@ -718,6 +718,11 @@ body.parent #wrap{max-width:560px}
 .pbtn.gold.dirty{animation:pPulse 1.6s ease-in-out infinite}.pbtn.gold.dirty::after{content:' ●'}
 @keyframes pPulse{50%{box-shadow:0 0 0 7px rgba(233,168,90,.22)}}
 @media (prefers-reduced-motion:reduce){#main.nav-in,#main.nav-back,.pmodal,.pmodal-box,.pbtn.gold.dirty{animation:none!important}}
+.phealth{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 12px;padding:10px 14px;border-radius:14px;background:rgba(82,183,136,.1);border:1px solid rgba(82,183,136,.35);color:#bff0d6;font-weight:700;font-size:14px;text-align:left}
+.phealth i{width:9px;height:9px;border-radius:50%;background:#52b788;box-shadow:0 0 0 0 rgba(82,183,136,.6);animation:pBeat 2.4s infinite}.phealth span{flex:1}.phealth small{color:var(--muted);font-weight:500}
+@keyframes pBeat{70%{box-shadow:0 0 0 8px rgba(82,183,136,0)}}
+.phealth-card{border-color:var(--gold);cursor:pointer}.phealth-card.bad{border-color:#ff6b5b;background:rgba(255,107,91,.12)}
+.phrow{display:flex;gap:10px;align-items:flex-start;margin:8px 0}.phrow>span{font-size:22px;line-height:1.1}.phrow b{display:block}.phrow small{display:block;color:var(--muted);font-size:12.5px;line-height:1.35}
 </style>
 </head>
 <body class="parent">
@@ -746,8 +751,9 @@ body.parent #wrap{max-width:560px}
    Simple buttons only: his day, lock / unlock his phone, free time, tasks with coins, phone usage.
    All the settings stay in Dad's desk on the PC. Changes are signed with Dad's key (it came with the link).
    ========================================================= */
-const PARENT_VERSION = '2.5';
+const PARENT_VERSION = '2.6';
 let P = JSON.parse(localStorage.getItem('ws-parent') || 'null');      // {o: owner, t: token, a?: api, k: this remote's own key {priv, pub}, id, m: Dad's master public key, keys: trusted remotes, n: 'Mom' | 'Dad'}
+let GVER = null;                  // guard/version.json: the newest Guard the build sent to his phone
 let CFG = structuredClone(CFG_DEFAULT), LOG = [], STATE = null, GUARD = null, USAGE = null, busy = '', loadedAt = 0, uDay = '';
 const gh = ghClient(() => ({ owner: P?.o, token: P?.t, api: P?.a }));
 const clock = () => new Date(Date.now() + (STATE ? (new Date().getTimezoneOffset() - STATE.tz) * 60000 : 0));
@@ -794,7 +800,7 @@ async function loadAll() {
     for (const m of [...new Set(months)]) { const t = await gh.text(`log/sessions-${m}.json`).catch(() => null); if (t) try { LOG.push(...JSON.parse(t.text)); } catch {} }
     LOG.sort((a, b) => a.start - b.start);
     const rd = async p => { const t = await gh.text(p).catch(() => null); try { return t ? JSON.parse(t.text) : null; } catch { return null; } };
-    [STATE, GUARD, USAGE] = await Promise.all([rd('log/state.json'), rd('log/guard.json'), rd('log/usage.json')]);
+    [STATE, GUARD, USAGE, GVER] = await Promise.all([rd('log/state.json'), rd('log/guard.json'), rd('log/usage.json'), rd('guard/version.json')]);
     if (!ANIMS) try { const r = await fetch('content/words.json', { cache: 'no-cache' }); SITE = (await r.json()).media || {}; setTimeout(warmRemote, 400); ANIMS = Object.fromEntries(Object.entries(SITE.anims || {}).map(([n, p]) => [n, new URL(p, location.href).href])); } catch { ANIMS = {}; }
     busy = '';
   } catch (e) { busy = ''; toast(e.message, 8000); }
@@ -1001,7 +1007,7 @@ function render() {
   $('#busy').textContent = busy; $('#busy').classList.toggle('hidden', !busy);
   const n = P ? waiting().length : 0; $('#badge').textContent = n || ''; $('#badge').classList.toggle('hidden', !n);
   if (P && WIN) { paint(WIN === 'puns' ? vPunWin() : WIN === 'chat' ? vChatWin() : WIN === 'pops' ? vPopsWin() : WIN === 'sleep' ? vSleepWin() : vUsageWin()); return; }
-  paint(!P ? vLink() : `${vVibe()}${vWaiting()}${vPhoneCtl()}${vPunish()}${vReward()}${vPopsCard()}${vToday()}${vWeek()}${vUsageCard()}
+  paint(!P ? vLink() : `${vVibe()}${vHealth()}${vWaiting()}${vPhoneCtl()}${vPunish()}${vReward()}${vPopsCard()}${vToday()}${vWeek()}${vUsageCard()}
     <div class="foot">Parent remote ${PARENT_VERSION} · ${esc(P.n)} · <button class="linkbtn" data-act="refresh">Refresh</button> · <button class="linkbtn" data-act="unlink">Unlink this phone</button></div>`);
   pclkTick();
 }
@@ -1093,6 +1099,35 @@ function modal(html) {
 }
 
 /* ---------- 🎬 top: the parent's vibe screen, then what his phone is doing ---------- */
+/* 🛡️ is Guard on his phone alive and fully working? One calm line when all is well, a red card with what to do when not */
+function guardProblems() {
+  if (!GUARD) return [['🛡️', 'No report from Shredder Guard yet', 'Install Guard on his phone (Dad\'s desk → 📱 Phone).']];
+  const age = (Date.now() - (GUARD.at || 0)) / 60000, P2 = [];
+  if (age > 40) P2.push(['📵', `Silent for ${fmtDur(age)}`, 'His phone is off, has no internet, or Guard was stopped. Until it reports, the rules may not be enforced.']);
+  else {
+    if (GUARD.overlay === false) P2.push(['🪟', 'Can\'t show its windows', 'On his phone: Settings → Apps → Shredder Guard → Display over other apps → On.']);
+    if (GUARD.usage === false) P2.push(['👁️', 'Can\'t see which app is open', 'On his phone: Settings → Usage access → Shredder Guard → On. Paused apps and usage reports need it.']);
+    if (GUARD.owner === false) P2.push(['📱', 'Not the phone\'s owner', 'Phone control (pausing apps, sleep time) doesn\'t work. Set it up again from Dad\'s desk → 📱 Phone.']);
+  }
+  if (GVER?.name && GUARD.v && GVER.name !== GUARD.v && age <= 40) P2.push(['🔄', `Update ${esc(GVER.name)} waiting (has ${esc(GUARD.v)})`, `Guard installs it by itself within an hour.${GUARD.updNote ? ' Note: ' + esc(GUARD.updNote) : ''}`]);
+  return P2;
+}
+function vHealth() {
+  const P2 = guardProblems(), bad = P2.some(p => p[0] !== '🔄'), al = notifyCfg();
+  if (!P2.length) return `<button class="phealth ok" data-health><i></i><span>🛡️ Guard ${esc(GUARD.v || '')} · all working</span><small>${ago(GUARD.at)}</small></button>`;
+  return `<div class="panel phealth-card ${bad ? 'bad' : ''}" data-health><div class="kicker">🛡️ Shredder Guard ${bad ? 'needs you' : ''}</div>
+    ${P2.map(([i, t, h]) => `<div class="phrow"><span>${i}</span><div><b>${t}</b><small>${h}</small></div></div>`).join('')}
+    <div class="hint">${al.on && al.topic ? '🔔 You also get these as alerts on your phone (ntfy), every 30 min.' : '🔔 Want these as alerts on your phone? Dad\'s desk → 🔔 Alerts on your phone.'}</div></div>`;
+}
+function healthDetail() {
+  const g = GUARD || {}, row = (l, v) => `<span>${l}</span><b>${v}</b>`, yn = v => v === false ? '❌ off' : v ? '✅ on' : '–';
+  modal(`<div class="kicker">🛡️ Shredder Guard on his phone</div><h2>${guardProblems().length ? 'Needs a look' : 'All working'}</h2>
+    <div class="pdl">${row('Version', esc(g.v || '–') + (GVER?.name && GVER.name !== g.v ? ` → ${esc(GVER.name)} coming` : ''))}${row('Last report', g.at ? `${hhmm(g.at)} · ${ago(g.at)}` : '–')}
+      ${row('Display over apps', yn(g.overlay))}${row('Usage access', yn(g.usage))}${row('Phone owner', yn(g.owner))}${row('Battery', g.battery != null ? esc(String(g.battery)) + (typeof g.battery === 'number' ? '%' : '') : '–')}
+      ${row('Phone now', g.locked ? '🔒 ' + esc(g.why || 'locked') : '🔓 free')}${g.updNote ? row('Update', esc(g.updNote)) : ''}</div>
+    <div class="hint">Guard reports every few minutes. Problems also come as 🔔 alerts every 30 min (when alerts are on in Dad's desk).</div>
+    <button class="pbtn wide" data-mclose>Close</button>`);
+}
 function vVibe() { const u = siteURL(SITE[meKey() + '_vibe']); return u ? `<div class="pvibe">${vid(u, 'pv16')}</div>` : ''; }
 function statusKey() {
   const pn = punNow(); if (pn) return ownerKey(pn.owner) + '_pun_on';
@@ -1379,12 +1414,14 @@ document.addEventListener('click', async e => {
   const ud = e.target.closest('[data-uday]'); if (ud && ud.dataset.uday) { UDAY = ud.dataset.uday; USEC = 'day'; uOpen = ''; render(); return scrollTo(0, 0); }
   const ut = e.target.closest('[data-utip]'); if (ut) return toast(ut.dataset.utip, 2500);
   const ua2 = e.target.closest('[data-uapp2]'); if (ua2 && !e.target.closest('button')) { UAPP = UAPP === ua2.dataset.uapp2 ? '' : ua2.dataset.uapp2; return render(); }
+  if (e.target.closest('.phealth-card')) return healthDetail();
   const row = e.target.closest('[data-pid]'); if (row && !e.target.closest('input')) return punDetail(row.dataset.pid);
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   if (d.pstep) { setP(PMIN + +d.pstep); return; }
   if (d.ptype) { const t = punType(d.ptype); if (t) punConfirm(t); return; }
   if (d.ptab) { PTAB = d.ptab; return render(); }
   if (d.pgroup) return punDo(d.pgroup, [...PSEL]);
+  if (d.health !== undefined) return healthDetail();
   if (d.prh && !busy) { const R = CFG.punRand?.[P.n] || {}; return R.on ? (confirm(`New secret times within ${PRAND_H.find(x => x[0] === +d.prh)[1]} for your waiting punishments?`) && (await change(C => { punAct(C, { act: 'random', by: P.n, on: false }); punAct(C, { act: 'random', by: P.n, on: true, hours: +d.prh }); }, 'random activation window ' + d.prh + ' h'), render())) : (PRAND_SEL = +d.prh, render()); }
   if (d.pinfo !== undefined) return modal(`<div class="kicker">ⓘ Colours</div>${[['g', 'Active (counting down now)'], ['y', 'Waiting for activation'], ['r', 'Completed'], ['w', 'Cancelled / ended early']].map(([c, l]) => `<div class="pinfo"><i class="s-${c}"></i>${l}</div>`).join('')}<div class="hint">Only one parent's punishment runs at a time. Its minutes pause during sleep time. Only the parent who gave it can activate, cancel or end it.</div><button class="pbtn wide" data-mclose>OK</button>`);
   if (d.rc) { RCOINS = +d.rc; return render(); }

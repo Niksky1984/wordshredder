@@ -1695,7 +1695,7 @@ function vNotify() {
     ${url ? `<div class="hint">Or open on your phone: <b>${esc(url)}</b> → Subscribe</div>` : ''}
     ${n.on ? `${NOTE_EV.map(([k, l]) => `<div class="set-row"><span>${l}</span><label class="sw"><input type="checkbox" data-ntev="${k}" ${n.ev[k] !== false ? 'checked' : ''}><i></i></label></div>`).join('')}
     <button class="btn gold" data-act="nttest" style="margin-top:10px" ${n.topic ? '' : 'disabled'}>Send a test alert</button>
-    <details style="margin-top:10px"><summary class="hint">🛡️ "Guard silent" alerts: one file for your private repo</summary><div class="hint" style="margin:6px 0">GitHub → <b>${DATA_REPO}</b> → Add file → Create new file → name <b>.github/workflows/guard-watchdog.yml</b> → paste → Commit. It checks every hour.</div><textarea readonly rows="8" id="wd-yml">${esc(WATCHDOG_YML)}</textarea><button class="btn" data-act="wdcopy" style="margin-top:6px">Copy</button></details>` : ''}
+    <div class="hint" style="margin-top:10px">🛡️ <b>Guard alerts are automatic</b> (every 30 min, from the shredder-guard repo): Guard silent, "Display over other apps" or "Usage access" off, not the phone's owner, an update not installed — and "✅ fine again" when it's fixed. If you once added <b>.github/workflows/guard-watchdog.yml</b> to ${DATA_REPO}, delete it (or you get double alerts).</div>` : ''}
     <div class="hint" style="margin-top:6px">Press Save after changes.</div></div>`;
 }
 document.addEventListener('change', e => {
