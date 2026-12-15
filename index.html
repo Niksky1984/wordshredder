@@ -1102,38 +1102,77 @@ function awakeMs(a, b, night = ctlCfg().night) {           // ms between a and b
     const next = Math.min(b, x - (d.getSeconds() * 1000 + d.getMilliseconds()) + 60000); if (!asleep) ms += next - x; x = next; }
   return ms;
 }
-function punNow(now = Date.now(), C = CFG) {                // {owner, cur, left, total, done: [ids finished so far]} or null
-  const r = C.punRun; if (!r || !r.ids?.length) return null;
+/* 🎲 random activation (a parent switches it on): his waiting punishments get a secret time (p.due) and start by themselves then,
+   one after another, after a running one, never two at once. The same in Shredder Guard (Pun.java): keep them equal. */
+function awakeEnd(from, ms, night) {                        // when ms of awake time (not sleep time) after from have passed
+  if (!night?.on) return from + ms;
+  let x = from, left = ms;
+  for (let i = 0; i < 400000 && left > 0; i++) { const d = new Date(x), next = x - (d.getSeconds() * 1000 + d.getMilliseconds()) + 60000;
+    if (!asleepAt(night, x)) { if (next - x >= left) return x + left; left -= next - x; } x = next; }
+  return x;
+}
+function punSched(C = CFG, now = Date.now()) {              // {run: {owner, ids, from, rand} | null, done: [{id, from, end}]}
+  const out = { run: null, done: [] }, list = (C.puns || []).filter(p => p.st === 'wait' && p.due && p.due <= now).sort((a, b) => a.due - b.due || (a.id < b.id ? -1 : 1));
+  if (!list.length) return out;
+  const night = { ...CFG_DEFAULT.control.night, ...(C.control?.night || {}) }, r = C.punRun;
+  let t = 0; if (r?.ids?.length) t = awakeEnd(r.from, r.ids.reduce((a, id) => a + ((C.puns || []).find(p => p.id === id)?.min || 0) * 60000, 0), night);
+  for (const p of list) { const from = Math.max(p.due, t); if (from > now) break; const end = awakeEnd(from, p.min * 60000, night);
+    if (end > now) { out.run = { owner: p.owner, ids: [p.id], from, rand: true }; break; } out.done.push({ id: p.id, from, end }); t = end; }
+  return out;
+}
+function punRandDue(C, hours, now = Date.now()) {          // a secret random moment in the next `hours`, not in sleep time
+  const night = { ...CFG_DEFAULT.control.night, ...(C.control?.night || {}) }, span = Math.max(1, hours) * 3600000 - 600000;
+  let t = 0; for (let i = 0; i < 80; i++) { t = now + 600000 + Math.floor(Math.random() * span); if (!asleepAt(night, t)) break; }
+  return Math.floor(t / 60000) * 60000;
+}
+function punNow(now = Date.now(), C = CFG) {                // {owner, cur, left, total, done: [ids finished so far], rand} or null
+  return punRunNow(C.punRun, now, C) || punRunNow(punSched(C, now).run, now, C);
+}
+function punRunNow(r, now, C) {
+  if (!r || !r.ids?.length) return null;
   const items = r.ids.map(id => (C.puns || []).find(p => p.id === id)).filter(Boolean), total = items.reduce((a, p) => a + p.min * 60000, 0);
   const night = { ...CFG_DEFAULT.control.night, ...(C.control?.night || {}) }, el = awakeMs(r.from, now, night);
   if (el >= total) return null;
   let acc = 0, cur = null; const done = [];
   for (const p of items) { if (el < acc + p.min * 60000) { cur = p; break; } acc += p.min * 60000; done.push(p.id); }
-  return { owner: r.owner, cur, left: total - el, curLeft: acc + cur.min * 60000 - el, total, done, items };
+  return { owner: r.owner, cur, left: total - el, curLeft: acc + cur.min * 60000 - el, total, done, items, rand: !!r.rand };
 }
-function punState(p, now = Date.now(), C = CFG) {          // active | queued | wait | done | cancel
+function punState(p, now = Date.now(), C = CFG) {          // active | queued | wait | sched (🎲 secret time) | done | cancel
+  if (p.st === 'wait' && p.due) { const s = punSched(C, now); return s.run?.ids[0] === p.id ? 'active' : s.done.some(d => d.id === p.id) ? 'done' : 'sched'; }
   if (p.st !== 'run') return p.st; const n = punNow(now, C); if (!n) return 'done';
   return n.cur.id === p.id ? 'active' : n.done.includes(p.id) ? 'done' : 'queued';
 }
 function punTidy(C, now = Date.now()) {                     // a finished run: its punishments become "done"
-  const r = C.punRun; if (!r || punNow(now, C)) return;
-  const night = { ...CFG_DEFAULT.control.night, ...(C.control?.night || {}) };
-  let acc = 0; for (const id of r.ids) { const p = (C.puns || []).find(x => x.id === id); if (!p) continue; acc += p.min * 60000;
-    let end = r.from; while (awakeMs(r.from, end, night) < acc && end < now) end += 60000; p.st = 'done'; p.end = Math.min(end, now); }
-  C.punRun = null;
+  const r = C.punRun, night = { ...CFG_DEFAULT.control.night, ...(C.control?.night || {}) };
+  if (r && !punRunNow(r, now, C)) {
+    let acc = 0, end = r.from; for (const id of r.ids) { const p = (C.puns || []).find(x => x.id === id); if (!p) continue; acc += p.min * 60000;
+      end = Math.min(awakeEnd(r.from, acc, night), now); p.st = 'done'; p.end = end; }
+    (C.puns || []).forEach(p => { if (p.st === 'wait' && p.due && p.due < end) p.due = end; });   // 🎲 secret times that fell inside it come after it
+    C.punRun = null;
+  }
+  const s = punSched(C, now), find = id => (C.puns || []).find(x => x.id === id);   // 🎲 random ones that ran become done / the running one a normal run
+  s.done.forEach(d => { const p = find(d.id); if (p) Object.assign(p, { st: 'done', act: d.from, end: d.end, rand: true }); delete p?.due; });
+  if (s.run && !C.punRun) { const p = find(s.run.ids[0]); Object.assign(p, { st: 'run', act: s.run.from, rand: true }); delete p.due; C.punRun = { owner: p.owner, ids: [p.id], from: s.run.from, rand: true }; }
 }
 function punAct(C, a) {     // a: {act: add | activate | cancel | terminate, by, ids, type, name, min, override, why}; throws a message when not allowed
   const now = Date.now(); C.puns = C.puns || []; punTidy(C, now);
   const mine = p => p.owner === a.by || a.override, find = id => C.puns.find(p => p.id === id);
-  if (a.act === 'add') { const p = { id: 'p-' + uid().slice(0, 8), type: a.type, name: a.name, owner: a.by, min: Math.max(1, Math.round(a.min)), at: now, st: 'wait' }; C.puns.push(p); return [p]; }
+  if (a.act === 'add') { const p = { id: 'p-' + uid().slice(0, 8), type: a.type, name: a.name, owner: a.by, min: Math.max(1, Math.round(a.min)), at: now, st: 'wait' };
+    const R = C.punRand?.[a.by]; if (R?.on) p.due = punRandDue(C, R.hours, now); C.puns.push(p); return [p]; }
+  if (a.act === 'random') {       // 🎲 {on, hours}: his waiting punishments start by themselves at secret random times (or not any more)
+    C.punRand = { ...(C.punRand || {}), [a.by]: { on: !!a.on, hours: Math.max(1, a.hours || 24), at: now } };
+    const w = C.puns.filter(p => p.owner === a.by && p.st === 'wait');
+    w.forEach(p => { if (a.on) { if (!p.due) p.due = punRandDue(C, a.hours, now); } else delete p.due; }); return w;
+  }
   const sel = (a.ids || []).map(find).filter(Boolean);
   if (!sel.length) throw new Error('Choose a punishment first.');
   if (sel.some(p => !mine(p))) throw new Error(`Only ${sel.find(p => !mine(p)).owner} can change ${sel.find(p => !mine(p)).owner === 'Mom' ? 'her' : 'his'} punishment.`);
-  if (a.act === 'cancel') { const w = sel.filter(p => p.st === 'wait'); if (!w.length) throw new Error('Only waiting punishments can be cancelled. Use Terminate for a running one.'); w.forEach(p => { p.st = 'cancel'; p.end = now; p.endBy = a.by + (a.override ? ' (desk override)' : ''); if (a.why) p.why = a.why; }); return w; }
+  const waiting = p => p.st === 'wait' && !p.due || punState(p, now, C) === 'sched';
+  if (a.act === 'cancel') { const w = sel.filter(waiting); if (!w.length) throw new Error('Only waiting punishments can be cancelled. A running punishment can not be stopped.'); w.forEach(p => { p.st = 'cancel'; p.end = now; p.endBy = a.by + (a.override ? ' (desk override)' : ''); if (a.why) p.why = a.why; }); return w; }
   if (a.act === 'activate') {
-    const w = sel.filter(p => p.st === 'wait'); if (!w.length) throw new Error('These punishments are not waiting any more.');
+    const w = sel.filter(waiting); if (!w.length) throw new Error('These punishments are not waiting any more.');
     const n = punNow(now, C); if (n) throw new Error(`${n.owner}'s punishment is running (${fmtDur(n.left / 60000)} left). You can activate yours after it ends.`);
-    w.forEach(p => { p.st = 'run'; p.act = now; }); C.punRun = { owner: a.by, ids: w.map(p => p.id), from: now }; return w;
+    w.forEach(p => { p.st = 'run'; p.act = now; delete p.due; }); C.punRun = { owner: a.by, ids: w.map(p => p.id), from: now }; return w;
   }
   if (a.act === 'terminate') {
     const n = punNow(now, C); const r = sel.filter(p => p.st === 'run' && (!n || !n.done.includes(p.id))); if (!r.length) throw new Error('None of these is running.');
@@ -2117,7 +2156,7 @@ const speakToday = () => { const d = Math.floor(new Date(ymd() + 'T12:00').getTi
    Words/media: content/words.json (published from Studio)
    Storage: IndexedDB · Rules (schedule, rewards): CFG
    ========================================================= */
-const APP_VERSION = '2.4';   // 0.1 app + Studio · 0.2 online link, signed rules, admin page · 0.3 avatar, real snow · 0.4 irregular verbs
+const APP_VERSION = '2.5';   // 0.1 app + Studio · 0.2 online link, signed rules, admin page · 0.3 avatar, real snow · 0.4 irregular verbs
 const DAY = 86400000;
 const REVIEW_DAYS = [2, 5, 12, 30, 60, 120];
 const ACTIVE_CAP = 12;                                   // items in rotation at a time

@@ -25,7 +25,7 @@ Son's English-word app (Christmas / ski theme, strict anti-cheat) + Dad's and Mo
 - Logs / rewards from the son's phone are in the same data repo (`log/`, `rewards/`) — read only the newest files.
 
 ## Shared code (duplicated in index + admin + parent — change ALL copies)
-`popCfg POP_KINDS POP_DEF` (also mirrored in Shredder Guard `Pop.java`), ⏱ punishment clock `PCLK PCLK_G pclk*` + its CSS (index + parent only; Guard's copy is `PunClock.java`, same geometry), `verifyRules ghClient rewardState treasury punNow punState punAct penaltyEvents sendMsg phoneAct ctlWhy sleepDays awakeMs dayStatus streakDays perfectRuns askState dealState taskState choreState spotStatus badgeCtx weatherCycle makeSnow mediaLocal render(names differ)`. Pop-up editor UI (`vPops popInput popSummary`) is in admin + parent only.
+`popCfg POP_KINDS POP_DEF` (also mirrored in Shredder Guard `Pop.java`), ⏱ punishment clock `PCLK PCLK_G pclk*` + its CSS (index + parent only; Guard's copy is `PunClock.java`, same geometry), `verifyRules ghClient rewardState treasury punNow punRunNow punSched punRandDue awakeEnd (🎲 random activation, mirrored in Guard `Pun.java`) punState punTidy punAct penaltyEvents sendMsg phoneAct ctlWhy sleepDays awakeMs dayStatus streakDays perfectRuns askState dealState taskState choreState spotStatus badgeCtx weatherCycle makeSnow mediaLocal render(names differ)`. Pop-up editor UI (`vPops popInput popSummary`) is in admin + parent only.
 
 ## Related
 - Shredder Guard (Android, `Niksky1984/shredder-guard`): reads the same rules; its pop-ups follow `CFG.pop` (see its CLAUDE.md). Any new rules field the phone must obey needs a Guard change too.
