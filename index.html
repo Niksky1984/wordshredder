@@ -970,7 +970,7 @@ async function renderHome() {
   $('#v-home').innerHTML = `
     <div class="h-top"><div class="who"><button class="avatar ${(await avatarURL()) ? '' : 'empty'}" data-action="avatar" aria-label="Change avatar">${await avatarHTML()}</button><div><div class="kicker">${greeting()}</div><h1>${esc(CFG.name)}</h1></div></div><div class="h-right"><button class="bag" data-action="bank" aria-label="My treasury"><img src="img/bag_gold.png" alt=""><b class="${treasury(REQ).balance < 0 ? 'neg-num' : 'gold-num'}">${fmtCoins(treasury(REQ).balance)}</b></button><div class="streak">🔥 ${streakDays()} day${streakDays() === 1 ? '' : 's'}</div></div></div>
     <div class="lights">${'<i></i>'.repeat(14)}</div>
-    ${pclkShow() ? '<div data-pclock></div>' : ''}${punEarnCard()}
+    ${pclkShow() ? '<div data-pclock></div>' : ''}${punEarnCard()}${(M => M && !M.over ? `<div class="ev-banner"><span>${M.icon}</span><div><b>${esc(M.name)} mode</b><small>until ${new Date(M.to + 'T12:00').toLocaleDateString([], { day: 'numeric', month: 'short' })}${M.shift ? ` · bedtime ${M.shift} min later` : ''}${M.excuse ? ' · no sessions needed' : ''}</small></div></div>` : '')(profileNow())}
     ${spotCard()}${taskCards()}
     ${activeEvents().map(e => `<div class="ev-banner"><span>${esc(e.icon || '🎉')}</span><div><b>${esc(e.name)}</b><small>${e.mult > 1 ? `coins ×${e.mult} · ` : ''}until ${new Date(e.to + 'T12:00').toLocaleDateString([], { day: 'numeric', month: 'short' })}</small></div></div>`).join('')}
     <div class="r169" style="margin-bottom:12px">${await mediaOrPh('home')}</div>

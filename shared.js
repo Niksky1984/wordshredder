@@ -595,6 +595,26 @@ const vsrc = u => `data-u="${esc(u)}" src="${esc(MBLOB[u] || u)}"`;
 /* 🌙 weekly sleep time: night.days[0..6] (0 = Sunday) = {on, from, to}. A night belongs to the evening's day: Friday's row = Friday 23:15 → Saturday 06:00.
    Without days every day uses night.from / night.to (older settings). */
 const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], DOW_ORDER = [1, 2, 3, 4, 5, 6, 0];
+/* 🗓 modes: Holiday / Sick / Travel for some days. Starting one WRITES the rules (sleep time shifted, days excused) and remembers what it changed;
+   "Back to normal" puts them back. Nothing reads the mode itself, so Shredder Guard needs nothing new. CFG.profile = {id, from, to, shift, excuse, by, at, saved: {night}, added: [days]} */
+const PROFILES = { holiday: { icon: '🎄', name: 'Holiday', shift: 60, excuse: false, days: 7 }, sick: { icon: '🤒', name: 'Sick', shift: 0, excuse: true, days: 1 }, travel: { icon: '✈️', name: 'Travel', shift: 0, excuse: true, days: 3 } };
+const hmAdd = (t, n) => { const m = ((hm(t) + n) % 1440 + 1440) % 1440; return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; };
+function profileOff(C) {
+  const P0 = C.profile; if (!P0) return;
+  C.control = C.control || {}; if (P0.saved?.night) C.control.night = P0.saved.night; else delete C.control.night;
+  (P0.added || []).forEach(d => { if (C.excused && d >= ymd()) delete C.excused[d]; });   // days already gone stay excused
+  C.profile = null;
+}
+function profileOn(C, o) {        // o: {id, to (YYYY-MM-DD, last day), shift (min later), excuse, by}
+  profileOff(C);
+  const night = C.control?.night ? structuredClone(C.control.night) : null, from = ymd(), added = [], shift = Math.round(o.shift || 0);
+  if (shift && night) { night.from = hmAdd(night.from || '23:10', shift); night.to = hmAdd(night.to || '06:10', shift);
+    if (night.days) night.days = night.days.map(r => r ? { ...r, ...(r.from ? { from: hmAdd(r.from, shift) } : {}), ...(r.to ? { to: hmAdd(r.to, shift) } : {}) } : r); }
+  if (o.excuse) { C.excused = C.excused || {}; for (let d = from; d <= o.to && added.length < 62; d = addDays(d, 1)) if (!C.excused[d]) { C.excused[d] = `${PROFILES[o.id]?.name || 'Mode'} (${o.by})`; added.push(d); } }
+  C.profile = { id: o.id, from, to: o.to, shift, excuse: !!o.excuse, by: o.by, at: Date.now(), saved: { night: C.control?.night ? structuredClone(C.control.night) : null }, added };
+  if (shift && night) { C.control = C.control || {}; C.control.night = night; }
+}
+const profileNow = (C = CFG) => C?.profile ? { ...PROFILES[C.profile.id], ...C.profile, over: ymd() > C.profile.to } : null;
 function sleepDays(night) { return DOW.map((_, i) => { const r = night?.days?.[i]; return { on: r ? r.on !== false : true, from: r?.from || night?.from || '23:10', to: r?.to || night?.to || '06:10' }; }); }
 function asleepAt(night, ms) {
   if (!night?.on) return false;

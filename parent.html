@@ -909,7 +909,9 @@ let POP_DRAFT = null;                     // pop-up settings being changed here,
 function vPopsCard() {      // ⚙️ his phone's settings on the main screen: one row each, they open in their own window
   const on = POP_KINDS.filter(K => popCfg(K.k, { pop: POP_DRAFT || CFG.pop || {} }).on).length;
   const n = ctlCfg().night, D = sleepDays(n)[new Date().getDay()];
+  const M = profileNow();
   return `<div class="panel ppops"><div class="kicker">⚙️ His phone's settings</div>
+    ${navBtn('mode', M ? M.icon : '🏫', M ? `${M.name} mode` : 'Normal days', M ? (M.over ? `Ended ${fmtDay(M.to)} · tap to go back to normal` : `until ${fmtDay(M.to)}${M.shift ? ` · sleep ${M.shift} min later` : ''}${M.excuse ? ' · no sessions needed' : ''}`) : 'Holiday, sick or travel: a few taps', !!M?.over)}
     ${navBtn('sleep', '🌙', 'Sleep time', !n.on ? 'Off' : D.on ? `Tonight ${D.from} → ${D.to}${n.all !== false ? ' · whole phone sleeps' : ''}` : 'No sleep time tonight')}
     ${navBtn('pops', '🪟', 'Pop-ups on his phone', POP_DRAFT ? 'Changed · not saved yet' : `${on} of ${POP_KINDS.length} on · how long they stay, how he closes them`, !!POP_DRAFT)}</div>`;
 }
@@ -919,6 +921,22 @@ function vPopsWin() {
     ${vPops(POP_DRAFT || CFG.pop || {}, true)}
     ${POP_DRAFT ? '<button class="pbtn gold" data-act="popsave">Save pop-ups</button><button class="pbtn" data-act="popcancel">Cancel</button>' : ''}
     <div class="hint">Needs Shredder Guard 3.1 (it updates itself).</div></div></div>`;
+}
+let MODE_SEL = null;
+const fmtDay = d => new Date(d + 'T12:00').toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' });
+function vModeWin() {
+  const M = profileNow(), id = MODE_SEL?.id || 'holiday', D = { ...PROFILES[id], to: addDays(ymd(), PROFILES[id].days - 1), ...(MODE_SEL || {}) };
+  const top = `<div class="pwin-top"><button class="pmini" data-win="">‹ Back</button><b>🗓 Mode</b><span></span></div>`;
+  const cur = M ? `<div class="panel pmode on"><div class="kicker">${M.over ? 'Ended' : 'Now'}</div><h2>${M.icon} ${esc(M.name)} mode</h2>
+    <p class="hint">From ${fmtDay(M.from)} until ${fmtDay(M.to)} · started by ${esc(M.by || '?')}.${M.shift ? ` Sleep time ${M.shift} min later.` : ''}${M.excuse ? ` No sessions needed (${M.added?.length || 0} day${M.added?.length === 1 ? '' : 's'} excused).` : ''}</p>
+    <button class="pbtn gold wide" data-act="modeoff">🏫 Back to normal</button><div class="hint">Puts back the sleep time from before ${M.excuse ? 'and un-excuses the days it excused that are still to come' : ''}. If you changed sleep time while the mode was on, that change is replaced.</div></div>` : '';
+  return `<div class="pwin">${top}${cur}<div class="panel pmode"><div class="kicker">${M ? 'Switch to another mode' : 'Start a mode'}</div>
+    <div class="pcoins">${Object.entries(PROFILES).map(([k, x]) => `<button class="pc ${k === id ? 'on' : ''}" data-prof="${k}">${x.icon} ${x.name}</button>`).join('')}</div>
+    <label class="prow"><span>Last day<small>${fmtDay(D.to)}</small></span><input type="date" id="m-to" value="${D.to}" min="${ymd()}"></label>
+    <div class="pcoins"><span class="hint">Sleep time</span>${[0, 30, 60, 90].map(v => `<button class="pc ${v === D.shift ? 'on' : ''}" data-mshift="${v}">${v ? '+' + v + ' min' : 'as usual'}</button>`).join('')}</div>
+    <label class="prow"><span>No sessions needed<small>the days are excused: no penalties, streak safe</small></span><input type="checkbox" id="m-ex" ${D.excuse ? 'checked' : ''}></label>
+    <button class="pbtn gold wide" data-act="modeon">${D.icon} Start ${esc(D.name)} mode</button>
+    <div class="hint">On the last day's evening nothing switches back by itself: you get a reminder here to tap "Back to normal".</div></div></div>`;
 }
 function vSleepWin() {
   const n = ctlCfg().night;
@@ -1008,7 +1026,7 @@ function render() {
   $('#who').textContent = P ? `${P.n}'s remote` : 'Parent remote';
   $('#busy').textContent = busy; $('#busy').classList.toggle('hidden', !busy);
   const n = P ? waiting().length : 0; $('#badge').textContent = n || ''; $('#badge').classList.toggle('hidden', !n);
-  if (P && WIN) { paint(WIN === 'puns' ? vPunWin() : WIN === 'chat' ? vChatWin() : WIN === 'pops' ? vPopsWin() : WIN === 'sleep' ? vSleepWin() : vUsageWin()); return; }
+  if (P && WIN) { paint(WIN === 'puns' ? vPunWin() : WIN === 'chat' ? vChatWin() : WIN === 'pops' ? vPopsWin() : WIN === 'sleep' ? vSleepWin() : WIN === 'mode' ? vModeWin() : vUsageWin()); return; }
   paint(!P ? vLink() : `${vVibe()}${vHealth()}${vWaiting()}${vPhoneCtl()}${vPunish()}${vReward()}${vPopsCard()}${vToday()}${vWeek()}${vUsageCard()}
     <div class="foot">Parent remote ${PARENT_VERSION} · ${esc(P.n)} · <button class="linkbtn" data-act="refresh">Refresh</button> · <button class="linkbtn" data-act="unlink">Unlink this phone</button></div>`);
   pclkTick();
@@ -1435,6 +1453,12 @@ document.addEventListener('click', async e => {
   if (d.ptab) { PTAB = d.ptab; return render(); }
   if (d.pgroup) return punDo(d.pgroup, [...PSEL]);
   if (d.health !== undefined) return healthDetail();
+  if (d.prof) { MODE_SEL = { id: d.prof, ...PROFILES[d.prof], to: addDays(ymd(), PROFILES[d.prof].days - 1) }; return render(); }
+  if (d.mshift !== undefined) { MODE_SEL = { ...(MODE_SEL || { id: 'holiday', ...PROFILES.holiday, to: addDays(ymd(), 6) }), shift: +d.mshift, to: $('#m-to')?.value || addDays(ymd(), 6), excuse: !!$('#m-ex')?.checked }; return render(); }
+  if (d.act === 'modeon' && !busy) { const id = MODE_SEL?.id || 'holiday', to = $('#m-to')?.value || ymd(), excuse = !!$('#m-ex')?.checked, shift = MODE_SEL?.shift ?? PROFILES[id].shift, by = P.n;
+    if (to < ymd()) return toast('The last day can not be in the past.');
+    await change(C => profileOn(C, { id, to, shift, excuse, by }), `${PROFILES[id].name} mode until ${to}`); MODE_SEL = null; return render(); }
+  if (d.act === 'modeoff' && !busy) { await change(C => profileOff(C), 'back to normal'); return render(); }
   if (d.pearnmin && !busy) return punEarnSet({ min: +d.pearnmin }, `earn time off: ${d.pearnmin} min per session`);
   if (d.pearncap && !busy) return punEarnSet({ cap: +d.pearncap }, `earn time off: at most ${d.pearncap}%`);
   if (d.prh && !busy) { const R = CFG.punRand?.[P.n] || {}; return R.on ? (confirm(`New secret times within ${PRAND_H.find(x => x[0] === +d.prh)[1]} for your waiting punishments?`) && (await change(C => { punAct(C, { act: 'random', by: P.n, on: false }); punAct(C, { act: 'random', by: P.n, on: true, hours: +d.prh }); }, 'random activation window ' + d.prh + ' h'), render())) : (PRAND_SEL = +d.prh, render()); }
