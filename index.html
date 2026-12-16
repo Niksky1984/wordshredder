@@ -758,7 +758,7 @@ const gState = () => ({ unit: gCur(), total: G_UNITS.length, seen: Object.keys(G
    Words/media: content/words.json (published from Studio)
    Storage: IndexedDB · Rules (schedule, rewards): CFG
    ========================================================= */
-const APP_VERSION = '2.6';   // 0.1 app + Studio · 0.2 online link, signed rules, admin page · 0.3 avatar, real snow · 0.4 irregular verbs
+const APP_VERSION = '2.7';   // 0.1 app + Studio · 0.2 online link, signed rules, admin page · 0.3 avatar, real snow · 0.4 irregular verbs
 const REVIEW_DAYS = [2, 5, 12, 30, 60, 120];
 const ACTIVE_CAP = 12;                                   // items in rotation at a time
 const MEDIA_KEYS = ['home', 'done', 'ok', 'bad', 'alert', 'border', 'mom_reward', 'dad_reward', 'clock', 'mom_pun_off', 'dad_pun_off'];   // ⏱ punishment clock frame + 🔓 Mom's / Dad's "punishment: unlocked"   // 🏆 Mom's / Dad's 1:1 reward clip   // … · 🖼️ border: Dad's screen frame over the 9:16 clips        // home scene · session-finished video · correct / wrong reaction
@@ -2082,7 +2082,10 @@ function phoneCard() {
   return `<button class="panel" style="display:block;width:100%;text-align:left" data-action="rules"><div class="row"><div class="ico">${why ? (why === 'Sleep time' ? '🌙' : '🔒') : '📱'}</div>
     <div class="tx"><b>${why ? esc(why) : free ? `Free time until ${hhmm(c.freeUntil)}` : 'My phone is open'}</b>${esc(why ? ctlHint(why) : c.mode === 'study' ? 'English first: each session opens the phone for that part of the day.' : 'Tap to see my rules.')}</div><span class="pill">📜 Rules</span></div></button>`;
 }
-function openRules() {
+let RULE_PT = null;                               // ⛔ punishment names from the site (for 💲 prices), loaded once
+async function openRules() {
+  if (!RULE_PT) try { RULE_PT = ((await (await fetch('content/words.json', { cache: 'no-cache' })).json()).media?.punish || []).filter(t => t && t.name); } catch { RULE_PT = []; }
+  const PP = punPriceCfg(), priced = RULE_PT.map(t => ({ ...t, p: punPriceOf(t.id) }));
   const c = ctlCfg(), D = sleepDays(c.night), M = profileNow(), E = c.earn, A = CFG.ask || {}, li = a => a.filter(Boolean).map(x => `<li>${x}</li>`).join('');
   const pe = ['Dad', 'Mom'].map(o => ({ o, e: punEarnCfg(o) })).filter(x => x.e.on);
   openScrim(`<div class="dlg rules" style="max-width:460px;text-align:left"><div class="kicker">📜 My rules</div><h2 style="margin-top:6px">How it works</h2>
@@ -2090,7 +2093,7 @@ function openRules() {
     <h3>📚 English</h3><ul>${li([`${CFG.slots.length} session${CFG.slots.length === 1 ? '' : 's'} a day: ${CFG.slots.map(x => `${x.from}–${x.to}`).join(', ')}`, `A session is ${CFG.minutes} min and counts with ${CFG.minCorrect}+ correct answers.`, 'Quitting early does not count.', CFG.exam?.on && 'Every week: the Black Run exam.'])}</ul>
     <h3>📱 My phone</h3><ul>${li([c.mode === 'study' && 'English first: when a session is due, the phone waits until it is done.', c.mode === 'lock' && 'The phone is locked by Mom or Dad.', E.on && `Game time: ${E.rate} min for every minute of English${E.cap ? `, at most ${fmtDur(E.cap)} a day` : ''}.`, A.on !== false && `You can ask Mom or Dad for ${(A.mins || [15, 30, 60]).join(' / ')} min of phone time.`, 'Calls and the alarm always work.'])}</ul>
     ${c.night?.on ? `<h3>🌙 Sleep time</h3><ul>${DOW_ORDER.map(i => `<li>${DOW[i]}: ${D[i].on ? `${D[i].from} → ${D[i].to}` : 'none'}</li>`).join('')}</ul>` : ''}
-    <h3>⛔ Punishments</h3><ul>${li(['Mom or Dad can give a punishment: the phone is locked until the clock runs out. It can not be stopped.', 'Sleep time pauses the clock.', ...pe.map(x => `⚡ ${x.o}'s punishment: an extra session with ${x.e.need}%+ correct can earn ${x.e.min} min off (${x.o} decides).`)])}</ul>
+    <h3>⛔ Punishments</h3><ul>${li(['Mom or Dad can give a punishment: the phone is locked until the clock runs out. It can not be stopped.', 'Sleep time pauses the clock.', `💲 Every punishment is at least ${fmtDur(PP.min)}.`, ...priced.map(t => `💲 ${esc(t.name)} (${esc(t.owner || 'Dad')}): at least ${fmtDur(t.p)}`), ...pe.map(x => `⚡ ${x.o}'s punishment: an extra session with ${x.e.need}%+ correct can earn ${x.e.min} min off (${x.o} decides).`)])}</ul>
     ${(CFG.penalties || []).length ? `<h3>⚠️ Fines</h3><ul>${CFG.penalties.map(p => `<li>${esc(p.title)}: −${fullCoins(p.amount)} coins</li>`).join('')}</ul>` : ''}
     <button class="primary" data-r="x" style="margin-top:12px">OK</button></div>`).addEventListener('click', e => { if (e.target.closest('[data-r="x"]')) e.currentTarget.close(); });
 }

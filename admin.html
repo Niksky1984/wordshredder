@@ -699,7 +699,7 @@ document.addEventListener('click', e => {
    Reads his log from the private data repo; writes the signed rules.
    The signing key lives only in this browser (back it up in Setup).
    ========================================================= */
-const ADMIN_VERSION = '0.4';
+const ADMIN_VERSION = '0.5';
 let A = JSON.parse(localStorage.getItem('ws-admin') || 'null');     // {owner, token, api?}
 let KEY = JSON.parse(localStorage.getItem('ws-key') || 'null');     // {priv: JWK, pub: JWK}
 let CFG = structuredClone(CFG_DEFAULT), LOG = [], STATE = null, rulesSha, foreignRules = false;
@@ -1084,7 +1084,7 @@ let ANIMS = null, ANIMS_ERR = '';                               // name -> URL o
 const siteBase = () => /^https?:$/.test(location.protocol) ? new URL('./', location.href).href : `https://${(A?.owner || '').toLowerCase()}.github.io/wordshredder/`;
 async function loadAnims() {
   try { const base = siteBase(), r = await fetch(base + 'content/words.json', { cache: 'no-store' }); if (!r.ok) { ANIMS_ERR = base; if (tab === 'rewards') render(); return; } ANIMS_ERR = '';
-    const m = (await r.json()).media || {}; ANIMS = Object.fromEntries(Object.entries(m.anims || {}).map(([n, p]) => [n, base + p])); autoAnims(); if (tab === 'rewards' || tab === 'phone') render(); } catch { ANIMS_ERR = siteBase(); if (tab === 'rewards') render(); }
+    const m = (await r.json()).media || {}; PTYPES = (m.punish || []).filter(t => t && t.name); ANIMS = Object.fromEntries(Object.entries(m.anims || {}).map(([n, p]) => [n, base + p])); autoAnims(); if (tab === 'rewards' || tab === 'phone') render(); } catch { ANIMS_ERR = siteBase(); if (tab === 'rewards') render(); }
 }
 /* An animation in the Studio set is put on a reward / penalty by itself when its name matches:
    the same title ("Perfect week" ↔ perfect_week.gif), or a word of the rule ("streak", "exam", "teeth"…),
@@ -1509,6 +1509,20 @@ function vGuard() {
 /* ---------- 📱 Phone control (Shredder Guard as Device Owner) ---------- */
 let GAPPS = null;                                // log/guard-apps.json: the apps on his phone
 const setCtl = patch => { CFG.control = { ...ctlCfg(), ...patch }; };
+let PTYPES = [];                                 // ⛔ punishment types from Studio (words.json media.punish)
+function vPunPrice() {                           // 💲 the price list: only this desk changes it (the remotes keep it as it is)
+  const P = punPriceCfg(), row = t => `<div class="hist"><span><b>${esc(t.name)}</b> · ${esc(t.owner || 'Dad')}</span><span><input type="number" min="${P.min}" max="720" step="5" data-pprice="${esc(t.id)}" value="${punPriceOf(t.id)}" style="width:80px"> min</span></div>`;
+  return `<div class="panel"><div class="kicker">💲 Punishment prices · the house rule</div>
+    <div class="hist"><span><b>Never less than</b><br><span class="hint">for every punishment, Mom's and Dad's</span></span><span><input type="number" min="5" max="240" step="5" data-pprice="*" value="${P.min}" style="width:80px"> min</span></div>
+    ${PTYPES.map(row).join('') || '<div class="hint">No punishment types yet (Studio → Media & levels → ⛔ Punishments, then Publish).</div>'}
+    <div class="hint" style="margin-top:6px">A remote gives at least the price (longer is allowed, shorter never), and earned time off never takes a punishment under its price. Only this desk can change the list: the remotes can't. ${esc(CFG.name || 'He')} sees the prices in 📜 My rules. Save to send it.</div></div>`;
+}
+document.addEventListener('change', e => {
+  const k = e.target.dataset?.pprice; if (k === undefined) return;
+  const P = punPriceCfg(), v = Math.max(5, Math.min(720, Math.round((+e.target.value || 0) / 5) * 5));
+  if (k === '*') P.min = v; else if (v <= P.min) delete P.types[k]; else P.types[k] = v;
+  CFG.punPrice = P; touch();
+});
 function vPunDesk() {
   const list = (CFG.puns || []).slice().sort((a, b) => (b.act || b.at) - (a.act || a.at)).slice(0, 25), pn = punNow(), L = { active: '🟢 active', queued: '🟡 next in the row', wait: '🟡 waiting', sched: '🎲 starts by itself (secret time)', done: '🔴 completed', cancel: '⚪ cancelled' };
   return `<div class="panel"><div class="kicker">⛔ Punishments · Mom and Dad give them in their remotes</div>
@@ -1551,7 +1565,7 @@ function vPhone() {
       ${!g ? '<div class="hint">Shredder Guard has not reported yet.</div>' : owner ? `<div class="hint">His phone: ${g.locked ? `<b style="color:var(--bad)">🔒 locked · ${esc(g.why || '')}</b>` : '<b style="color:#6fe3a5">🔓 free</b>'} · reported ${Math.max(0, Math.round((Date.now() - g.at) / 60000))} min ago. Your changes reach it within about 2 minutes.</div>`
         : '<div class="hint">Guard runs, but it is not the phone\'s <b>Device Owner</b> yet, so it can\'t pause apps or stop resets. Do the one-time PC setup (Shredder Guard README, part 5). Until then these settings wait here.</div>'}
       <div class="hint" style="margin-top:6px">By these rules, now: ${why ? `<b>🔒 ${esc(why)}</b>` : free ? `<b>🎁 free time until ${t(c.freeUntil)}</b>` : '<b>🔓 free</b>'}</div></div>
-    ${vPunDesk()}
+    ${vPunPrice()}${vPunDesk()}
     ${vAskMsg()}
     <div class="panel"><div class="kicker">When apps that follow the rules are paused</div>
       <div class="times" style="flex-wrap:wrap;margin-top:6px">${seg('mode', 'off', '🔓 Free')}${seg('mode', 'study', '📘 Until English is done')}${seg('mode', 'lock', '🔒 Locked now')}</div>

@@ -656,10 +656,15 @@ function punSched(C = CFG, now = Date.now()) {              // {run: {owner, ids
 /* ⚡ earn time off: CFG.punEarn = {Dad: {on, min, cap}} (cap = % of the punishment that can be earned off at most).
    A good extra session during his punishment asks for `min` minutes off; Mom or Dad approve → the running punishment gets shorter (p.min, original in p.min0). */
 const PUN_EARN_DEF = { on: false, min: 10, cap: 50, need: 90 };
+/* 💲 punishment prices: CFG.punPrice = {min, types: {typeId: minutes}} set ONLY on Dad's desk (the remotes keep the desk's copy when they save).
+   A punishment is never shorter than its price (and never under `min`, 15 by default): not when given, not after earning time off. */
+const PUN_PRICE_MIN = 15;
+const punPriceCfg = (C = CFG) => ({ min: Math.max(1, C?.punPrice?.min ?? PUN_PRICE_MIN), types: { ...(C?.punPrice?.types || {}) } });
+const punPriceOf = (type, C = CFG) => { const P = punPriceCfg(C); return Math.max(P.min, Math.round(+P.types[type] || 0)); };
 function punEarnCfg(owner, C = CFG) { return { ...PUN_EARN_DEF, ...(C.punEarn?.[owner] || {}) }; }
 function punEarnRoom(p, C = CFG) {                         // minutes that can still be earned off this punishment
   const E = punEarnCfg(p.owner, C), base = p.min0 || p.min, cut = base - p.min;
-  return Math.max(0, Math.min(Math.floor(base * E.cap / 100) - cut, p.min - 1));
+  return Math.max(0, Math.min(Math.floor(base * E.cap / 100) - cut, p.min - punPriceOf(p.type, C)));   // never below its price
 }
 function punEarnApply(C, q, ok, by, now = Date.now()) {     // the remote answers an earn request q (inside change())
   punTidy(C, now); const reqId = q.id;
@@ -706,7 +711,7 @@ function punTidy(C, now = Date.now()) {                     // a finished run: i
 function punAct(C, a) {     // a: {act: add | activate | cancel | terminate, by, ids, type, name, min, override, why}; throws a message when not allowed
   const now = Date.now(); C.puns = C.puns || []; punTidy(C, now);
   const mine = p => p.owner === a.by || a.override, find = id => C.puns.find(p => p.id === id);
-  if (a.act === 'add') { const p = { id: 'p-' + uid().slice(0, 8), type: a.type, name: a.name, owner: a.by, min: Math.max(1, Math.round(a.min)), at: now, st: 'wait' };
+  if (a.act === 'add') { const p = { id: 'p-' + uid().slice(0, 8), type: a.type, name: a.name, owner: a.by, min: Math.max(punPriceOf(a.type, C), Math.round(a.min) || 0), at: now, st: 'wait' };   // 💲 never under its price
     const R = C.punRand?.[a.by]; if (R?.on) p.due = punRandDue(C, R.hours, now); C.puns.push(p); return [p]; }
   if (a.act === 'random') {       // 🎲 {on, hours}: his waiting punishments start by themselves at secret random times (or not any more)
     C.punRand = { ...(C.punRand || {}), [a.by]: { on: !!a.on, hours: Math.max(1, a.hours || 24), at: now } };

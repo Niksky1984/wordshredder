@@ -35,6 +35,7 @@ Son's English-word app (Christmas / ski theme, strict anti-cheat) + Dad's and Mo
 
 ## Added in 2.6 (where to find it)
 - ⚡ earn time off: `punEarnCfg/punEarnRoom/punEarnApply` (shared), `punEarnAsk/punEarnCard` (index), `vPunEarn` + Waiting `k:'earn'` (parent). 🗓 modes: `PROFILES/profileOn/profileOff/profileNow` (shared), `vModeWin` (parent). 🕓 history/undo: `vHistWin/histDetail` (parent, `HIST_NO` = never undone). 📊 `weekReport/vReportWin` (parent). 🧠 `memoryRate` (shared), sessions log `rv`. 📱 `phoneCard/openRules` (index). 🤖 `aiFill` (editor, Claude API, key in localStorage `ws-claude-key`).
+- 💲 (2.7) punishment prices `CFG.punPrice {min, types}`: `punPriceCfg/punPriceOf` (shared; `punAct add` and `punEarnRoom` enforce it), `vPunPrice` (admin, desk only), the remote's `change()` always keeps the server's `punPrice`.
 
 ## Related
 - Shredder Guard (Android, `Niksky1984/shredder-guard`): reads the same rules; its pop-ups follow `CFG.pop` (see its CLAUDE.md). Any new rules field the phone must obey needs a Guard change too.
