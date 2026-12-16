@@ -212,6 +212,7 @@ function treasury(requests = [], opt = {}) {
     }
   }
   for (const t of CFG.tasks || []) { const st = taskState(t); if (st.status === 'done' && t.coins > 0) hist.push({ kind: 'task', amount: Math.round(t.coins * multAt(st.doneAt)), title: `📌 ${t.title}`, label: `assignment done · ${st.total} words`, at: st.doneAt }); }
+  for (const x of LOG) if (x.kind === 'odd' && x.coins > 0) hist.push({ kind: 'odd', amount: Math.round(x.coins), title: '🧩 Odd one out', label: `${x.right}/${x.n} right`, at: x.end, id: x.id });
   const penAwait = [];
   for (const p of CFG.penalties || []) {
     const amt = Math.max(0, Math.round(p.amount || 0)); if (!amt || p.rule?.type === 'manual') continue;
@@ -887,7 +888,7 @@ function popCfg(k, C = CFG) {
 }
 const ctlDefault = p => ['dialer', 'contacts', 'messaging', 'mms', 'camera', 'deskclock', 'clock', '.maps', 'com.whatsapp', 'com.android.chrome', 'org.chromium.webapk', 'calculator', 'com.android.settings', 'com.wordshredder'].some(a => p.includes(a)) ? 'always' : 'rules';
 // 🎮 earned game time: English minutes today × rate (+ a daily base), up to the cap; used = minutes in apps that follow the rules (Guard counts them)
-const englishMinutes = (d = ymd()) => LOG.filter(x => x.day === d && x.ok && !x.quit && x.kind !== 'exam' && x.kind !== 'spot').reduce((a, x) => a + Math.min(x.kind === 'story' ? 8 : x.kind === 'speak' ? 3 : 60, Math.round((x.end - x.start) / 60000)), 0);
+const englishMinutes = (d = ymd()) => LOG.filter(x => x.day === d && x.ok && !x.quit && x.kind !== 'exam' && x.kind !== 'spot' && x.kind !== 'odd').reduce((a, x) => a + Math.min(x.kind === 'story' ? 8 : x.kind === 'speak' ? 3 : 60, Math.round((x.end - x.start) / 60000)), 0);
 function earnState(used) { const e = ctlCfg().earn, english = englishMinutes(), earned = Math.min(e.cap, Math.round(e.base + english * e.rate)); return { english, earned, used: used ?? null, left: used == null ? null : Math.max(0, earned - used) }; }
 // ❓ what opens the phone again (same words as Shredder Guard's lock window: Control.hint)
 function ctlHint(why) {

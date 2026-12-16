@@ -9,5 +9,5 @@ for (const f of ["index.html","admin.html","parent.html","editor.html"]) {
     try{execSync(`node --check ${t}`,{stdio:"pipe"})}catch(e){bad++;console.log("FAIL",f,"script",i,String(e.stderr).split("\n").slice(0,4).join("\n"))}});
   console.log("ok",f,m.length,"scripts");
 }
-try{execSync("node --check shared.js",{stdio:"pipe"});console.log("ok shared.js")}catch(e){bad++;console.log("FAIL shared.js",String(e.stderr).split("\n").slice(0,4).join("\n"))}
+for (const f of ["shared.js","odd.js"]) try{execSync("node --check "+f,{stdio:"pipe"});console.log("ok "+f)}catch(e){bad++;console.log("FAIL "+f,String(e.stderr).split("\n").slice(0,4).join("\n"))}
 process.exit(bad?1:0);'

@@ -48,6 +48,14 @@ Then **Publish to site** (Studio) or **Save & send to his phone** (admin page).
 
 100 verbs built into Studio, in learning order (10 sets of 10). Verbs have **their own button** (home screen and Verbs tab), their own blue practice window and their own score. Verb practice never fills a word session and does not count for word levels; word sessions contain no verbs. Admin page → Rules: *Verb practice length* (default 5 min) and *Irregular verbs in rotation* (default 6). Rewards can use the rule *Every N irregular verbs learned*. First meeting: pick the right forms out of 6. After that: type **both** the past simple and the past participle; one wrong form = miss. Both learnt/learned, burnt/burned, was/were and got/gotten are accepted. His **Verbs** tab shows the sets and his progress.
 
+## New in 2.8 · 🧩 Odd one out (logic training)
+
+- **🧩 Odd one out** on Dobrynia's home screen: 10 puzzles a run, "which one does not belong?", in four kinds: 🔷 shapes, 🔢 numbers, 🔤 English words, 🅰️ letters.
+- **20 levels per kind**, each adapting on its own: a right answer moves him up half a level, a wrong one down a level. Easy levels are "one is a different colour"; high levels hide the rule (digit sums, Fibonacci, mirror-symmetric letters, dots vs sides…) among distracting features.
+- From level 6 a right tap is followed by **"Why? Choose the rule"**, so guessing doesn't pay. Each puzzle has a timer; leaving the app counts as a miss.
+- **Coins:** level × 2 per right answer, at most 200 a day (Dad's desk → 🧩 Odd one out: on/off, coins per level, daily cap, start level). It doesn't count as English time.
+- Parents see his levels and last 7 days under Today on the remote and in 📊 the weekly report.
+
 ## New in 2.7 · 💲 Punishment prices
 
 - **The house rule for punishments** (Dad's desk → 📱 Phone → 💲 Punishment prices): a minimum for every punishment (15 min unless you change it) and a price per punishment type. A remote gives at least the price: longer is allowed, shorter never. Earned time off never takes a punishment under its price.

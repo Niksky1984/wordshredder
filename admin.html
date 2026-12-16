@@ -699,7 +699,7 @@ document.addEventListener('click', e => {
    Reads his log from the private data repo; writes the signed rules.
    The signing key lives only in this browser (back it up in Setup).
    ========================================================= */
-const ADMIN_VERSION = '0.5';
+const ADMIN_VERSION = '0.6';
 let A = JSON.parse(localStorage.getItem('ws-admin') || 'null');     // {owner, token, api?}
 let KEY = JSON.parse(localStorage.getItem('ws-key') || 'null');     // {priv: JWK, pub: JWK}
 let CFG = structuredClone(CFG_DEFAULT), LOG = [], STATE = null, rulesSha, foreignRules = false;
@@ -882,7 +882,7 @@ function vRules() {
       <div class="hint" style="margin-top:8px">He chooses his slope on his home screen once it opens. New words come from his slope; learned words keep coming back for review. Coins: every reward pays this % of the coins you wrote on it, by the slope he was on in that session. 100% = exactly the written amount, 50% = half, 150% = one and a half. Levels go by "Learned items per level" below: with 10, level 5 needs 40 learned words and level 15 needs 140 (of the 200).</div>
       ${(() => { const n = (STATE?.items || []).filter(i => !i.verb).length, need = 14 * (CFG.perLevel || 10); return n && need > n ? `<div class="hint" style="margin-top:6px;color:var(--gold2)">⚠️ Level 15 needs ${need} learned words, but he has only ${n}. Set "Learned items per level" to ${Math.max(1, Math.floor(n / 14))} or less.</div>` : ''; })()}</div>
     ${vAlertRules()}
-    ${vGramRules()}
+    ${vGramRules()}${vOddRules()}
     <div class="panel"><div class="kicker">What counts</div>
       <div class="set-row"><span>His name<div class="hint">Shown on the home screen</div></span><input type="text" data-str="name" value="${esc(CFG.name)}"></div>
       ${num('minutes', 'Session length (minutes)', 'The timer he has to finish', 3, 45)}
@@ -1417,6 +1417,23 @@ function vGrammar() {
     <div class="g-map">${GRAMMAR.map(tp => `<span title="${esc(tp.title)}">${tp.icon} ${tp.units.map(x => { const ix = gUnitIx(x.id); return `<i class="${ix < cu ? 'done' : ix === cu ? 'now' : ''}" title="${esc(x.title)}${g.st?.[x.id]?.acc != null ? ' · ' + g.st[x.id].acc + '%' : ''}"></i>`; }).join('')}</span>`).join('')}</div>
     ${miss.length ? `<div class="hint" style="margin-top:8px"><b>He gets these wrong most:</b> ${miss.map(esc).join(' · ')}</div>` : ''}`}</div>`;
 }
+/* 🧩 Odd one out (his app: odd.js): CFG.odd = {on, coins (per level point of each right answer), cap (coins a day), start (first level)} */
+const oddDeskCfg = () => ({ on: true, coins: 2, cap: 200, start: 3, ...(CFG.odd || {}) });
+function vOddRules() {
+  const O = oddDeskCfg(), last = LOG.filter(x => x.kind === 'odd').pop(), wk = LOG.filter(x => x.kind === 'odd' && x.start > Date.now() - 7 * DAY), n = wk.reduce((a, x) => a + x.n, 0), r = wk.reduce((a, x) => a + x.right, 0);
+  const lv = k => last?.lv?.[k] ? Math.max(1, Math.min(20, Math.floor(last.lv[k]))) : '–';
+  return `<div class="panel"><div class="kicker">🧩 Odd one out · logic training</div>
+    <div class="hint">Shapes, numbers, English words and letters: he finds the one that does not belong. Each kind has its own level 1–20 that follows him (from level 6 he must also pick the reason).${last ? ` Now: 🔷 ${lv('shape')} · 🔢 ${lv('num')} · 🔤 ${lv('word')} · 🅰️ ${lv('letter')} · last 7 days ${r}/${n} right.` : ' Not played yet.'}</div>
+    <div class="set-row"><span>Odd one out on</span><label class="sw"><input type="checkbox" data-odd="on" ${O.on ? 'checked' : ''}><i></i></label></div>
+    ${O.on ? `<div class="set-row"><span>Coins per right answer × level<div class="hint">Level 8, right = 8 × this. 0 = no coins.</div></span><input type="number" min="0" max="20" data-odd="coins" value="${O.coins}"></div>
+    <div class="set-row"><span>Most coins a day from puzzles</span><input type="number" min="0" max="5000" step="50" data-odd="cap" value="${O.cap}"></div>
+    <div class="set-row"><span>First level<div class="hint">Only before he plays. 3 ≈ easy for a 13-year-old; the app finds his real level after a few runs.</div></span><input type="number" min="1" max="20" data-odd="start" value="${O.start}"></div>` : ''}</div>`;
+}
+document.addEventListener('change', e => {
+  const k = e.target.dataset?.odd; if (!k) return;
+  CFG.odd = { ...oddDeskCfg(), [k]: k === 'on' ? e.target.checked : Math.max(0, Math.round(+e.target.value || 0)) };
+  touch();
+});
 function vGramRules() {
   const P = gramCfg();
   return `<div class="panel"><div class="kicker">📘 Grammar · B1 course in every session</div>

@@ -396,6 +396,20 @@ div#snow{position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.5;
 .chores .ch-row small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}.chores .ch-row.ok{opacity:.6}.ch-done{height:38px;padding:0 14px;font-weight:800}
 .earn .row{display:flex;gap:12px;align-items:center}.earn .ico{font-size:30px}.earn .tx b{display:block;font-size:18px}.earn .bar i{background:linear-gradient(90deg,#6fe3a5,#e9a85a)}
 /* 📖 stories */
+.oddbtn .vb-ico{background:rgba(190,140,255,.18)}
+.dlg.odd{text-align:center;padding-top:12px}.odd-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px}.odd-top .pill{cursor:pointer}
+.odd-bar{height:5px;border-radius:3px;background:rgba(255,255,255,.1);margin:8px 0 10px;overflow:hidden}.odd-bar i{display:block;height:100%;background:linear-gradient(90deg,#c08cff,#6fd3ff);transition:width 1s linear}
+.odd-q{margin:4px 0 10px;font-weight:700}
+.odd-grid{display:grid;gap:10px;grid-template-columns:repeat(2,1fr)}.odd-grid.n5,.odd-grid.n6{grid-template-columns:repeat(3,1fr)}
+.odd-it{min-height:92px;border-radius:16px;border:2px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:inherit;display:grid;place-items:center;padding:6px;cursor:pointer;transition:transform .1s,border-color .2s,background .2s}
+.odd-it:active{transform:scale(.96)}.odd-it.sel{border-color:#c08cff}.odd-it.good{border-color:#3ddc84;background:rgba(61,220,132,.16)}.odd-it.bad{border-color:#ff6b6b;background:rgba(255,107,107,.16)}
+.odd-t{font-size:30px;letter-spacing:1px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.odd-t.sm{font-size:21px;letter-spacing:0}
+.odd-grid.k-word{grid-template-columns:repeat(2,1fr)}.odd-grid.k-word .odd-it{min-height:70px}
+.odd-svg{width:100%;max-width:96px;height:auto}
+.odd-why{display:block;width:100%;margin:8px 0;padding:12px;border-radius:14px;border:1.5px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:inherit;font:inherit;text-align:left;cursor:pointer}
+.odd-why.good{border-color:#3ddc84}.odd-why.bad{border-color:#ff6b6b}
+.odd-fb{margin:12px 0;padding:12px;border-radius:14px;text-align:left;line-height:1.45}.odd-fb.ok{background:rgba(61,220,132,.12)}.odd-fb.no{background:rgba(255,107,107,.12)}
+.odd-lv{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}.odd-lv>div{background:rgba(255,255,255,.06);border-radius:12px;padding:8px 4px}.odd-lv b{display:block;font-size:24px}.odd-lv small{opacity:.75;font-size:11px}
 .storybtn .vb-ico{background:rgba(111,227,165,.15)}
 .st-list{max-width:460px;width:min(92vw,460px);max-height:86vh;overflow:auto;text-align:left}
 .st-item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px;border-radius:14px;margin-top:6px;background:rgba(255,255,255,.05);border:1px solid var(--line)}
@@ -470,6 +484,7 @@ div#snow{position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.5;
 <div id="toast"></div>
 <input type="file" id="f-avatar" accept="image/*" hidden>
 <script src="shared.js"></script>
+<script src="odd.js"></script>
 <script>
 'use strict';
 /* ---------- rewards ---------- */
@@ -758,7 +773,7 @@ const gState = () => ({ unit: gCur(), total: G_UNITS.length, seen: Object.keys(G
    Words/media: content/words.json (published from Studio)
    Storage: IndexedDB · Rules (schedule, rewards): CFG
    ========================================================= */
-const APP_VERSION = '2.7';   // 0.1 app + Studio · 0.2 online link, signed rules, admin page · 0.3 avatar, real snow · 0.4 irregular verbs
+const APP_VERSION = '2.8';   // 0.1 app + Studio · 0.2 online link, signed rules, admin page · 0.3 avatar, real snow · 0.4 irregular verbs
 const REVIEW_DAYS = [2, 5, 12, 30, 60, 120];
 const ACTIVE_CAP = 12;                                   // items in rotation at a time
 const MEDIA_KEYS = ['home', 'done', 'ok', 'bad', 'alert', 'border', 'mom_reward', 'dad_reward', 'clock', 'mom_pun_off', 'dad_pun_off'];   // ⏱ punishment clock frame + 🔓 Mom's / Dad's "punishment: unlocked"   // 🏆 Mom's / Dad's 1:1 reward clip   // … · 🖼️ border: Dad's screen frame over the 9:16 clips        // home scene · session-finished video · correct / wrong reaction
@@ -985,6 +1000,7 @@ async function renderHome() {
     <button class="primary" data-action="start" ${wordList().length ? '' : 'disabled'}>${label}</button>
     <div class="hint" style="text-align:center;margin-top:10px">${wordList().length ? `${CFG.minutes} min · counts with ${CFG.minCorrect}+ correct answers` : 'Dad adds the words in Studio. Open the app with internet to load them.'}</div>
     ${vs.length ? verbButton(vs, VL) : ''}
+    ${oddButton()}
     ${storyButton()}
     ${askButton()}
     ${speakButton()}
@@ -2237,6 +2253,7 @@ document.addEventListener('click', async e => {
     case 'bank': return openBank();
     case 'rules': return openRules();
     case 'stories': return openStories();
+    case 'odd': return openOdd();
     case 'speak': return openSpeak();
     case 'ask': return openAsk();
     case 'opt': return chooseOpt(el.dataset.i);

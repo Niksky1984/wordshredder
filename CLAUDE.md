@@ -35,6 +35,7 @@ Son's English-word app (Christmas / ski theme, strict anti-cheat) + Dad's and Mo
 
 ## Added in 2.6 (where to find it)
 - ⚡ earn time off: `punEarnCfg/punEarnRoom/punEarnApply` (shared), `punEarnAsk/punEarnCard` (index), `vPunEarn` + Waiting `k:'earn'` (parent). 🗓 modes: `PROFILES/profileOn/profileOff/profileNow` (shared), `vModeWin` (parent). 🕓 history/undo: `vHistWin/histDetail` (parent, `HIST_NO` = never undone). 📊 `weekReport/vReportWin` (parent). 🧠 `memoryRate` (shared), sessions log `rv`. 📱 `phoneCard/openRules` (index). 🤖 `aiFill` (editor, Claude API, key in localStorage `ws-claude-key`).
+- 🧩 (2.8) Odd one out: `odd.js` (loaded by index ONLY, after shared.js; `tools/check.sh` checks it). Generators `ODD_NUM/ODD_LET/ODD_SH/ODD_WORDS`, `oddBuild` (fairness + wrong reasons), `openOdd`. Levels in kv `odd`; runs in LOG with `kind:'odd'` (excluded from `englishMinutes`, coins in `treasury`). Settings `CFG.odd {on,coins,cap,start}` (`vOddRules`, admin). Remote: `oddLine` (vToday), `weekReport.odd`.
 - 💲 (2.7) punishment prices `CFG.punPrice {min, types}`: `punPriceCfg/punPriceOf` (shared; `punAct add` and `punEarnRoom` enforce it), `vPunPrice` (admin, desk only), the remote's `change()` always keeps the server's `punPrice`.
 
 ## Related
