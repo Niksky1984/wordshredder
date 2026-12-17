@@ -754,7 +754,7 @@ body.parent #wrap{max-width:560px}
    Simple buttons only: his day, lock / unlock his phone, free time, tasks with coins, phone usage.
    All the settings stay in Dad's desk on the PC. Changes are signed with Dad's key (it came with the link).
    ========================================================= */
-const PARENT_VERSION = '2.9';
+const PARENT_VERSION = '3.0';
 let P = JSON.parse(localStorage.getItem('ws-parent') || 'null');      // {o: owner, t: token, a?: api, k: this remote's own key {priv, pub}, id, m: Dad's master public key, keys: trusted remotes, n: 'Mom' | 'Dad'}
 let GVER = null;                  // guard/version.json: the newest Guard the build sent to his phone
 let CFG = structuredClone(CFG_DEFAULT), LOG = [], STATE = null, GUARD = null, USAGE = null, busy = '', loadedAt = 0, uDay = '';
@@ -766,6 +766,8 @@ let ANIMS = null;
 function setT(m) { TMIN = Math.min(720, Math.max(1, Math.round(m))); try { localStorage.setItem('ws-tmin', TMIN); } catch {}
   const r = $('#t-min'); if (r) r.value = TMIN; const l = $('#t-lbl'); if (l) l.textContent = `${fmtDur(TMIN)} · until ${hhmm(Date.now() + TMIN * 60000)}`; document.querySelectorAll('.t-dur').forEach(x => x.textContent = fmtDur(TMIN)); }
 document.addEventListener('input', e => { if (e.target.id === 't-min') setT(+e.target.value); });
+document.addEventListener('input', e => { if (/^ml-/.test(e.target.id)) mailDraftKeep(); });   // 📬 a letter being written survives a refresh
+document.addEventListener('change', e => { if (e.target.id === 'ml-urgent') mailDraftKeep(); });
 document.addEventListener('change', e => { if (e.target.classList?.contains('sd-on')) e.target.closest('.sday')?.classList.toggle('off', !e.target.checked); if (e.target.id === 'm-tell') try { localStorage.setItem('ws-tell', e.target.checked ? '1' : '0'); } catch {} });   // 🎞️ the Studio animation set: name -> URL (for messages to him)
 const ago = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'just now' : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} d ago`; };
 const hmin = m => fmtDur(m);
@@ -815,7 +817,9 @@ async function change(fn, msg) {
   try {
     for (let i = 0; i < 4; i++) {
       const { f, cfg } = await readRules();
-      CFG = { ...structuredClone(CFG_DEFAULT), ...(cfg || {}) }; const keys = CFG.keys, price = CFG.punPrice; await archiveOld(CFG); fn(CFG); CFG.keys = keys; if (price === undefined) delete CFG.punPrice; else CFG.punPrice = price;   // 💲 prices: only Dad's desk changes them CFG.v = Math.max(CFG.v || 0, Date.now());
+      CFG = { ...structuredClone(CFG_DEFAULT), ...(cfg || {}) }; const keys = CFG.keys, desk = { punPrice: CFG.punPrice, pen: CFG.pen, busy: CFG.busy }; await archiveOld(CFG); fn(CFG); CFG.keys = keys;
+      for (const [k, x] of Object.entries(desk)) if (x === undefined) delete CFG[k]; else CFG[k] = x;   // 💲 prices, ⛔ penalties, 🏫 busy week: only Dad's desk changes them
+      CFG.v = Math.max(CFG.v || 0, Date.now());
       const text = JSON.stringify(CFG), k = await crypto.subtle.importKey('jwk', P.k.priv, SIG, false, ['sign']);
       const sig = b64.enc(await crypto.subtle.sign(SIGH, k, new TextEncoder().encode(text)));
       try { await gh.put('rules.json', b64.utf8(JSON.stringify({ text, sig, ...(P.id ? { kid: P.id } : {}) })), `${msg} (${P.n})`, f?.sha || null, true); busy = ''; toast('Sent ✓ His phone gets it in about 2 minutes.', 3500); render(); return true; }
@@ -878,6 +882,44 @@ function oddLine() {
   const wk = all.filter(x => x.end > Date.now() - 7 * 864e5), n = wk.reduce((a, x) => a + (x.n || 0), 0), r = wk.reduce((a, x) => a + (x.right || 0), 0);
   return `<div class="hint" style="margin-top:6px">🧩 <b>Odd one out</b> · levels ${ODD_K.map(([k, i]) => `${i} ${oddLv(last, k)}`).join(' · ')}${n ? ` · last 7 days <b>${r}/${n}</b> right` : ''}</div>`;
 }
+/* ⛔ today's automatic penalties (the 🤖 robot gives them for yesterday's missed sessions) */
+function penLine() {
+  const P = penCfg(); if (!P.on) return '';
+  const t = penToday(), st = dayStatus(), miss = st.filter(s => s === 'missed').length, open = st.filter(s => s === 'open' || s === 'later').length;
+  const row = p => `${PEN_TIERS.find(x => x.k === p.tier)?.icon || '⛔'} ${p.min} min ${(s => s === 'sched' ? `at ${hm24(p.due)} 🤫` : s === 'active' ? 'now' : s === 'done' ? '✓ done' : s === 'cancel' ? 'cancelled' : s)(punState(p))}`;
+  return `<div class="hint" style="margin-top:6px">⛔ <b>Penalties</b> · ${t.length ? `today ${t.map(row).join(' · ')}` : 'none today'}${miss ? ` · <b>${Math.min(miss, P.max)} for tomorrow</b> so far` : open ? ` · tomorrow: ${open} session${open === 1 ? '' : 's'} still to do` : ''}</div>`;
+}
+/* 📬 letters to him (CFG.mail): a delivery pops up on his phone; he reads them in his 📬 Mailbox */
+function mailTemplate() {
+  const P = penCfg(), T = PEN_TIERS.map(t => P.tiers[t.k]).filter(t => t.w > 0);
+  return { title: 'New rule: penalties for missed sessions', urgent: true, text: `${CFG.name || 'Son'}, this is important. Read it carefully.
+
+From ${P.from && P.from > ymd() ? fmtDay(P.from) : 'today'}, every English session counts. For each session you miss, you get one penalty the next day (at most ${P.max} a day).
+
+${T.map(t => `${t.icon} ${t.name}: ${t.min} min ban`).join('\n')}
+The app chooses which one. Nobody knows which.
+
+A penalty starts by surprise, only in your free time: never in school, training or tutor time, never at night.
+Nobody can cancel it: not Mom, not you.
+
+Do all your sessions and there are no penalties. It is that simple.
+
+— ${P.owner}` };
+}
+let MAIL_DRAFT = null;
+function vMailWin() {
+  const L = (CFG.mail || []).slice().reverse(), R = STATE?.mailRead || {}, D = MAIL_DRAFT || { title: '', text: '', urgent: false };
+  return `<div class="pwin"><div class="pwin-top"><button class="pmini" data-win="">‹ Back</button><b>📬 Mailbox</b><span></span></div>
+    <div class="panel"><div class="kicker">✉️ New letter to ${esc(CFG.name || 'him')}</div>
+      <input id="ml-title" class="pin" maxlength="120" placeholder="Title, e.g. News from Dad" value="${esc(D.title)}" style="width:100%;margin-bottom:6px">
+      <textarea id="ml-text" class="pin" rows="9" maxlength="4000" placeholder="Your news, updates, rules…" style="width:100%">${esc(D.text)}</textarea>
+      <label style="display:flex;gap:8px;align-items:center;margin:8px 0"><input type="checkbox" id="ml-urgent" ${D.urgent ? 'checked' : ''}> ❗ <b>Urgent and important</b> <span class="hint">he must open it before anything else</span></label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="pbtn" data-act="mailsend">📦 Send the letter</button>${penCfg().on ? '<button class="pmini" data-act="mailtpl">📝 Penalty rule letter</button>' : ''}</div>
+      <div class="hint" style="margin-top:6px">His phone shows a 📦 delivery pop-up (Studio → 📬 Mailbox video), then he reads it in Word Shredder → 📬 Mailbox. You see here when he read it.</div></div>
+    <div class="panel"><div class="kicker">Sent letters</div>
+      ${L.map(m => `<div class="hist" style="align-items:flex-start"><span>${m.urgent ? '❗ ' : ''}<b>${esc(m.title)}</b><br><span class="hint">${esc(m.by)} · ${fmtDay(ymd(new Date(m.at)))} ${hm24(m.at)}</span><div class="hint" style="white-space:pre-wrap;margin-top:4px">${esc(m.text.length > 160 ? m.text.slice(0, 160) + '…' : m.text)}</div></span><span class="hint">${R[m.id] ? `✅ read ${ago(R[m.id])}` : '📭 not read yet'}</span></div>`).join('') || '<div class="hint">No letters yet.</div>'}</div></div>`;
+}
+const mailDraftKeep = () => { if ($('#ml-title')) MAIL_DRAFT = { title: $('#ml-title').value, text: $('#ml-text').value, urgent: $('#ml-urgent').checked }; };
 /* 📊 weekly report: one week (this one, last one, …) in detail, with a text to share */
 let REP_W = 1;
 function weekReport(off) {
@@ -930,7 +972,7 @@ function vToday() {
   return `<div class="panel"><div class="kicker">Today · ${STATE ? `his phone ${ago(STATE.updated)}` : 'no data yet'}</div>
     <div class="pchips">${st.map(chip).join('') || '<span class="hint">No sessions set</span>'}</div>
     <div class="pstats"><div><b>🔥 ${streakDays()}</b><span>perfect days</span></div><div><b class="gold-num">${T ? fmtCoins(T.balance) : '–'}</b><span>coins</span></div>
-      <div><b>📚 ${STATE?.learned ?? '–'}</b><span>words learned</span></div><div><b>📘 ${g ? Math.min(g.unit + 1, g.total) + '/' + g.total : '–'}</b><span>grammar unit</span></div></div>${(R => R.n ? `<div class="hint" style="margin-top:8px">🧠 <b>Memory</b> · last 30 days: he still knew <b>${R.pct}%</b> of ${R.n} learned word${R.n === 1 ? '' : 's'} asked again${R.on ? ` · words learned 30+ days ago: <b>${R.opct}%</b> of ${R.on}` : ''}.</div>` : '')(memoryRate())}${oddLine()}</div>`;
+      <div><b>📚 ${STATE?.learned ?? '–'}</b><span>words learned</span></div><div><b>📘 ${g ? Math.min(g.unit + 1, g.total) + '/' + g.total : '–'}</b><span>grammar unit</span></div></div>${(R => R.n ? `<div class="hint" style="margin-top:8px">🧠 <b>Memory</b> · last 30 days: he still knew <b>${R.pct}%</b> of ${R.n} learned word${R.n === 1 ? '' : 's'} asked again${R.on ? ` · words learned 30+ days ago: <b>${R.opct}%</b> of ${R.on}` : ''}.</div>` : '')(memoryRate())}${oddLine()}${penLine()}</div>`;
 }
 let TMIN = 30; try { TMIN = Math.min(720, Math.max(1, +localStorage.getItem('ws-tmin') || 30)); } catch {}
 const hm24 = t => { const d = new Date(t); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
@@ -970,6 +1012,7 @@ function vPopsCard() {      // ⚙️ his phone's settings on the main screen: o
   const M = profileNow();
   return `<div class="panel ppops"><div class="kicker">⚙️ His phone's settings</div>
     ${navBtn('mode', M ? M.icon : '🏫', M ? `${M.name} mode` : 'Normal days', M ? (M.over ? `Ended ${fmtDay(M.to)} · tap to go back to normal` : `until ${fmtDay(M.to)}${M.shift ? ` · sleep ${M.shift} min later` : ''}${M.excuse ? ' · no sessions needed' : ''}`) : 'Holiday, sick or travel: a few taps', !!M?.over)}
+    ${navBtn('mail', '📬', 'Mailbox · letters to him', (L => L.length ? `${L.length} sent · ${L.filter(m => !STATE?.mailRead?.[m.id]).length} not read yet` : 'News and updates · a 📦 delivery on his phone')(CFG.mail || []))}
     ${navBtn('hist', '🕓', 'Change history', 'Who changed what, and when · undo a change')}
     ${navBtn('sleep', '🌙', 'Sleep time', !n.on ? 'Off' : D.on ? `Tonight ${D.from} → ${D.to}${n.all !== false ? ' · whole phone sleeps' : ''}` : 'No sleep time tonight')}
     ${navBtn('pops', '🪟', 'Pop-ups on his phone', POP_DRAFT ? 'Changed · not saved yet' : `${on} of ${POP_KINDS.length} on · how long they stay, how he closes them`, !!POP_DRAFT)}</div>`;
@@ -984,7 +1027,7 @@ function vPopsWin() {
 /* 🕓 change history: every save of the rules is a commit of rules.json in the data repo ("what (who)"). Tap one → what it changed → ↩ Undo.
    Undo puts the changed parts back as they were before it (a new signed change). Punishments and remote keys can not be undone. */
 let HIST = null;
-const HIST_NO = new Set(['v', 'keys', 'puns', 'punRun', 'punRand', 'punPrice']);
+const HIST_NO = new Set(['v', 'keys', 'puns', 'punRun', 'punRand', 'punPrice', 'pen', 'busy', 'penDone', 'mail']);
 const HIST_L = { control: '📱 Phone control (lock, sleep time, apps)', pop: '🪟 Pop-ups', msgs: '💬 Messages', puns: '⛔ Punishments', punRun: '⛔ Running punishment', punRand: '🎲 Random activation', punEarn: '⚡ Earn time off', earnOk: '⚡ Time-off answers',
   bank: '🪙 Coins given / taken', chores: '📋 Tasks', choreOk: '📋 Task answers', askOk: '⏰ Phone-time answers', wd: '💸 Withdrawals', coinOk: '🎁 Coins approved', coinNo: '🎁 Coins declined', penOk: '⚠️ Fines applied', penNo: '⚠️ Fines forgiven',
   speakOk: '🎤 Speaking answers', excused: '🤒 Excused days', profile: '🗓 Mode', slots: '🕑 Session times', rewards: '🏆 Rewards', penalties: '⚠️ Fine rules', notify: '🔔 Alerts', shop: '🛒 Shop', events: '🎉 Events', tasks: '📌 Assignments' };
@@ -1121,7 +1164,7 @@ function render() {
   $('#who').textContent = P ? `${P.n}'s remote` : 'Parent remote';
   $('#busy').textContent = busy; $('#busy').classList.toggle('hidden', !busy);
   const n = P ? waiting().length : 0; $('#badge').textContent = n || ''; $('#badge').classList.toggle('hidden', !n);
-  if (P && WIN) { paint(WIN === 'puns' ? vPunWin() : WIN === 'chat' ? vChatWin() : WIN === 'pops' ? vPopsWin() : WIN === 'sleep' ? vSleepWin() : WIN === 'mode' ? vModeWin() : WIN === 'hist' ? vHistWin() : WIN === 'report' ? vReportWin() : vUsageWin()); return; }
+  if (P && WIN) { paint(WIN === 'puns' ? vPunWin() : WIN === 'chat' ? vChatWin() : WIN === 'pops' ? vPopsWin() : WIN === 'sleep' ? vSleepWin() : WIN === 'mode' ? vModeWin() : WIN === 'hist' ? vHistWin() : WIN === 'report' ? vReportWin() : WIN === 'mail' ? vMailWin() : vUsageWin()); return; }
   paint(!P ? vLink() : `${vVibe()}${vHealth()}${vWaiting()}${vPhoneCtl()}${vPunish()}${vReward()}${vPopsCard()}${vToday()}${vWeek()}${vUsageCard()}
     <div class="foot">Parent remote ${PARENT_VERSION} · ${esc(P.n)} · <button class="linkbtn" data-act="refresh">Refresh</button> · <button class="linkbtn" data-act="unlink">Unlink this phone</button></div>`);
   pclkTick();
@@ -1552,6 +1595,10 @@ document.addEventListener('click', async e => {
   if (d.health !== undefined) return healthDetail();
   if (d.hist !== undefined) return histDetail(+d.hist);
   if (d.repw !== undefined) { REP_W = Math.max(0, Math.min(12, +d.repw)); return render(); }
+  if (d.act === 'mailtpl') { MAIL_DRAFT = mailTemplate(); return render(); }
+  if (d.act === 'mailsend') { mailDraftKeep(); const D = MAIL_DRAFT; if (!D?.title.trim() || !D.text.trim()) return toast('Write a title and the letter first.');
+    if (!confirm(`Send “${D.title}” to ${CFG.name || 'him'}${D.urgent ? ' as URGENT' : ''}?`)) return;
+    if (await change(C => mailSend(C, { by: P.n, ...D }, siteURL(SITE.mailbox)), 'letter: ' + D.title)) { MAIL_DRAFT = null; render(); } return; }
   if (d.act === 'repshare') { const t = reportText(); try { if (navigator.share) await navigator.share({ text: t }); else { await navigator.clipboard.writeText(t); toast('Copied ✓ Paste it in a message.'); } } catch {} return; }
   if (d.prof) { MODE_SEL = { id: d.prof, ...PROFILES[d.prof], to: addDays(ymd(), PROFILES[d.prof].days - 1) }; return render(); }
   if (d.mshift !== undefined) { MODE_SEL = { ...(MODE_SEL || { id: 'holiday', ...PROFILES.holiday, to: addDays(ymd(), 6) }), shift: +d.mshift, to: $('#m-to')?.value || addDays(ymd(), 6), excuse: !!$('#m-ex')?.checked }; return render(); }

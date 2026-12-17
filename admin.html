@@ -699,7 +699,7 @@ document.addEventListener('click', e => {
    Reads his log from the private data repo; writes the signed rules.
    The signing key lives only in this browser (back it up in Setup).
    ========================================================= */
-const ADMIN_VERSION = '0.6';
+const ADMIN_VERSION = '0.7';
 let A = JSON.parse(localStorage.getItem('ws-admin') || 'null');     // {owner, token, api?}
 let KEY = JSON.parse(localStorage.getItem('ws-key') || 'null');     // {priv: JWK, pub: JWK}
 let CFG = structuredClone(CFG_DEFAULT), LOG = [], STATE = null, rulesSha, foreignRules = false;
@@ -1527,6 +1527,71 @@ function vGuard() {
 let GAPPS = null;                                // log/guard-apps.json: the apps on his phone
 const setCtl = patch => { CFG.control = { ...ctlCfg(), ...patch }; };
 let PTYPES = [];                                 // ⛔ punishment types from Studio (words.json media.punish)
+/* ⛔ penalties for missed sessions + 🏫 his busy week + 🤖 the robot key (only this desk changes them: the remotes keep the desk's copy) */
+let ROBOT_NEW = '';                              // the robot's private key, shown once after "Make the robot key"
+function vPenDesk() {
+  const P = penCfg(), on = P.on, rk = (CFG.keys || []).find(k => k.id === 'robot'), done = Object.entries(CFG.penDone || {}).slice(-5).reverse();
+  const tier = t => { const T = P.tiers[t.k]; return `<div class="hist"><span>${t.icon} <b>${t.name}</b><br><span class="hint">video = the Studio punishment type</span></span><span style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;align-items:center">
+    <input type="number" min="5" max="240" step="5" data-pen="t:${t.k}:min" value="${T.min}" style="width:66px"> min
+    <select data-pen="t:${t.k}:type"><option value="">no video type</option>${PTYPES.map(x => `<option value="${esc(x.id)}" ${x.id === T.type ? 'selected' : ''}>${esc(x.name)} · ${esc(x.owner || 'Dad')}</option>`).join('')}</select>
+    <select data-pen="t:${t.k}:w" title="how often">${[[0, 'never'], [1, 'normal'], [2, 'often'], [3, 'very often']].map(([v, n]) => `<option value="${v}" ${+T.w === v ? 'selected' : ''}>${n}</option>`).join('')}</select></span></div>`; };
+  let ex = ''; if (on) { try { const d = addDays(ymd(), 1); ex = penPlan(CFG, d, Math.min(2, P.max), Math.random, Date.now()).map(t => `${t.icon} ${t.min} min at <b>${new Date(t.due).toTimeString().slice(0, 5)}</b>${ymd(new Date(t.due)) !== d ? ' (day after)' : ''}`).join(' · '); } catch { ex = ''; } }
+  return `<div class="panel"><div class="kicker">⛔ Penalties for missed sessions · automatic</div>
+    <div class="set-row"><span>Penalties on<div class="hint">Each session he misses = one penalty the next day, at a secret time in his free time. Mom can't cancel them (they are yours).</div></span><label class="sw"><input type="checkbox" data-pen="on" ${on ? 'checked' : ''}><i></i></label></div>
+    ${on ? `<div class="set-row"><span>Counts from<div class="hint">Sessions missed on this day and later.</div></span><input type="date" data-pen="from" value="${esc(P.from)}"></div>
+    ${PEN_TIERS.map(tier).join('')}
+    <div class="set-row"><span>Only between<div class="hint">Never earlier or later, even on days without sleep time.</div></span><span><input type="time" data-pen="early" value="${esc(P.early)}"> – <input type="time" data-pen="late" value="${esc(P.late)}"></span></div>
+    <div class="set-row"><span>Most penalties a day</span><input type="number" min="1" max="6" data-pen="max" value="${P.max}"></div>
+    <div class="set-row"><span>At least … between two penalties</span><span><input type="number" min="0" max="240" step="5" data-pen="gap" value="${P.gap}" style="width:70px"> min</span></div>
+    <div class="set-row"><span>Tell him in the morning<div class="hint">A message on his phone: how many and how long, not when.</div></span><label class="sw"><input type="checkbox" data-pen="tell" ${P.tell ? 'checked' : ''}><i></i></label></div>
+    ${ex ? `<div class="hint" style="margin:8px 0">Example for tomorrow if he missed ${Math.min(2, P.max)} today: ${ex}</div>` : ''}
+    <div class="kicker" style="margin-top:12px">🤖 The robot</div>
+    ${rk ? `<div class="hint">🔑 Robot key made ${new Date(rk.at).toLocaleDateString()}. ${done.length ? 'Last days: ' + done.map(([d, x]) => `${d}: ${x.missed} missed → ${x.n} penalt${x.n === 1 ? 'y' : 'ies'}`).join(' · ') : 'It has not run yet (first run after midnight, his time).'}</div>`
+      : `<div class="hint" style="color:#ffb4a8">⚠ No robot key yet: nothing happens until you make one and paste it into GitHub (1 minute).</div>`}
+    <button class="btn" data-penact="robot" style="margin-top:8px">${rk ? 'Make a new robot key' : '🔑 Make the robot key'}</button>
+    ${ROBOT_NEW ? `<div class="hint" style="margin-top:8px"><b>Now:</b> open <a href="https://github.com/${esc(A?.owner || 'Niksky1984')}/shredder-guard/settings/secrets/actions/new" target="_blank" rel="noopener">GitHub → shredder-guard → Secrets → New</a>, Name: <b>ROBOT_KEY</b>, Secret: paste this, Add secret. Then this box is not needed any more.</div>
+      <textarea readonly id="robot-key" style="width:100%;height:70px;font-size:11px">${esc(ROBOT_NEW)}</textarea><button class="btn" data-penact="copy">Copy</button>` : ''}` : ''}
+    </div>${vBusyDesk()}`;
+}
+function vBusyDesk() {
+  const B = Array.from({ length: 7 }, (_, w) => busyDay(CFG, w));
+  const day = w => `<div class="hist" style="align-items:flex-start"><span><b>${DOW[w]}</b></span><span style="display:flex;flex-direction:column;gap:4px;align-items:flex-end">
+    ${B[w].map((b, i) => `<span><input type="time" data-busy="${w}:${i}:from" value="${esc(b.from)}"> – <input type="time" data-busy="${w}:${i}:to" value="${esc(b.to)}"> <input type="text" data-busy="${w}:${i}:what" value="${esc(b.what || '')}" placeholder="School" style="width:90px"> <button class="btn danger" data-busydel="${w}:${i}">✕</button></span>`).join('') || '<span class="hint">free all day</span>'}
+    <button class="btn" data-busyadd="${w}">+ add</button></span></div>`;
+  return `<div class="panel"><div class="kicker">🏫 His busy week · school, training, tutor</div>
+    <div class="hint" style="margin-bottom:6px">No penalty starts or runs in these hours, nor in sleep time. Everything else is free time.</div>
+    ${DOW_ORDER.map(day).join('')}
+    <button class="btn" data-busycopy="1" style="margin-top:6px">Copy Monday to Tue – Fri</button></div>`;
+}
+const busySet = fn => { const B = Array.from({ length: 7 }, (_, w) => (CFG.busy?.[w] || []).map(x => ({ ...x }))); fn(B); CFG.busy = B; touch(); };
+document.addEventListener('change', e => {
+  const k = e.target.dataset?.pen, bz = e.target.dataset?.busy;
+  if (bz) { const [w, i, f] = bz.split(':'); return busySet(B => { if (B[w][i]) B[w][i][f] = e.target.value.trim(); }); }
+  if (k === undefined) return;
+  const P = { ...PEN_DEF, ...(CFG.pen || {}) }; P.tiers = { ...(P.tiers || {}) };
+  if (k === 'on') { P.on = e.target.checked; if (P.on && !P.from) P.from = ymd(); }
+  else if (k === 'tell') P.tell = e.target.checked;
+  else if (k === 'from') P.from = e.target.value;
+  else if (k === 'early' || k === 'late') P[k] = e.target.value || PEN_DEF[k];
+  else if (k === 'max') P.max = Math.max(1, Math.min(6, Math.round(+e.target.value || 1)));
+  else if (k === 'gap') P.gap = Math.max(0, Math.min(240, Math.round(+e.target.value || 0)));
+  else if (k.startsWith('t:')) { const [, t, f] = k.split(':'); P.tiers[t] = { ...(P.tiers[t] || {}), [f]: f === 'type' ? e.target.value : Math.max(0, Math.min(240, Math.round(+e.target.value || 0))) }; }
+  CFG.pen = P; touch();
+});
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-penact],[data-busyadd],[data-busydel],[data-busycopy]'); if (!b) return;
+  if (b.dataset.busyadd !== undefined) return busySet(B => B[b.dataset.busyadd].push({ from: '08:00', to: '13:30', what: '' }));
+  if (b.dataset.busydel !== undefined) { const [w, i] = b.dataset.busydel.split(':'); return busySet(B => B[w].splice(+i, 1)); }
+  if (b.dataset.busycopy) return busySet(B => { for (const w of [2, 3, 4, 5]) B[w] = B[1].map(x => ({ ...x })); });
+  if (b.dataset.penact === 'copy') { const t = $('#robot-key'); t.select(); try { await navigator.clipboard.writeText(t.value); toast('Copied. Paste it into GitHub as ROBOT_KEY.'); } catch { document.execCommand('copy'); } return; }
+  if (b.dataset.penact === 'robot') {
+    if ((CFG.keys || []).some(k => k.id === 'robot') && !confirm('Make a new robot key? The old one stops working: you must paste the new one into GitHub.')) return;
+    const kp = await crypto.subtle.generateKey(SIG, true, ['sign', 'verify']), priv = await crypto.subtle.exportKey('jwk', kp.privateKey), pub = await crypto.subtle.exportKey('jwk', kp.publicKey);
+    CFG.keys = [...(CFG.keys || []).filter(k => k.id !== 'robot'), { id: 'robot', name: '🤖 Penalty robot', pub, at: Date.now() }];
+    await saveRules('robot key'); if (dirty) return toast('Not saved, so no robot key. Reload (F5) and try again.', 8000);
+    ROBOT_NEW = JSON.stringify({ id: 'robot', priv }); render();
+  }
+});
 function vPunPrice() {                           // 💲 the price list: only this desk changes it (the remotes keep it as it is)
   const P = punPriceCfg(), row = t => `<div class="hist"><span><b>${esc(t.name)}</b> · ${esc(t.owner || 'Dad')}</span><span><input type="number" min="${P.min}" max="720" step="5" data-pprice="${esc(t.id)}" value="${punPriceOf(t.id)}" style="width:80px"> min</span></div>`;
   return `<div class="panel"><div class="kicker">💲 Punishment prices · the house rule</div>
@@ -1582,7 +1647,7 @@ function vPhone() {
       ${!g ? '<div class="hint">Shredder Guard has not reported yet.</div>' : owner ? `<div class="hint">His phone: ${g.locked ? `<b style="color:var(--bad)">🔒 locked · ${esc(g.why || '')}</b>` : '<b style="color:#6fe3a5">🔓 free</b>'} · reported ${Math.max(0, Math.round((Date.now() - g.at) / 60000))} min ago. Your changes reach it within about 2 minutes.</div>`
         : '<div class="hint">Guard runs, but it is not the phone\'s <b>Device Owner</b> yet, so it can\'t pause apps or stop resets. Do the one-time PC setup (Shredder Guard README, part 5). Until then these settings wait here.</div>'}
       <div class="hint" style="margin-top:6px">By these rules, now: ${why ? `<b>🔒 ${esc(why)}</b>` : free ? `<b>🎁 free time until ${t(c.freeUntil)}</b>` : '<b>🔓 free</b>'}</div></div>
-    ${vPunPrice()}${vPunDesk()}
+    ${vPenDesk()}${vPunPrice()}${vPunDesk()}
     ${vAskMsg()}
     <div class="panel"><div class="kicker">When apps that follow the rules are paused</div>
       <div class="times" style="flex-wrap:wrap;margin-top:6px">${seg('mode', 'off', '🔓 Free')}${seg('mode', 'study', '📘 Until English is done')}${seg('mode', 'lock', '🔒 Locked now')}</div>

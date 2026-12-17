@@ -48,6 +48,14 @@ Then **Publish to site** (Studio) or **Save & send to his phone** (admin page).
 
 100 verbs built into Studio, in learning order (10 sets of 10). Verbs have **their own button** (home screen and Verbs tab), their own blue practice window and their own score. Verb practice never fills a word session and does not count for word levels; word sessions contain no verbs. Admin page → Rules: *Verb practice length* (default 5 min) and *Irregular verbs in rotation* (default 6). Rewards can use the rule *Every N irregular verbs learned*. First meeting: pick the right forms out of 6. After that: type **both** the past simple and the past participle; one wrong form = miss. Both learnt/learned, burnt/burned, was/were and got/gotten are accepted. His **Verbs** tab shows the sets and his progress.
 
+## New in 2.9 · ⛔ Penalties for missed sessions · 📬 Mailbox
+
+- **⛔ Automatic penalties** (Dad's desk → 📱 Phone → ⛔ Penalties): each session he misses = one penalty the next day (at most 3 a day). The app picks 🟢 Easy 10 min, 🟠 Middle 20 min or 🔴 Hard 30 min at random, each with its own video (a Studio punishment type), and starts it at a secret time in his **free time**.
+- **🏫 His busy week** (same place): school, training, tutor hours for each weekday. No penalty starts or runs then, nor in sleep time, nor outside 07:00–22:00.
+- The **🤖 robot** does it every night after midnight (Shredder Guard repo → Actions → Penalty robot) and signs with its own key: make it on the desk once and paste it into GitHub as the secret `ROBOT_KEY`. Penalties are Dad's: Mom can't cancel them. Mom and Dad get an alert, he gets a morning message ("2 penalties today: 10 + 30 min").
+- His app shows today's penalties and what today's missed sessions will cost tomorrow; 📜 My rules explains it. The remote shows them under Today, with their secret times.
+- **📬 Mailbox**: Mom and Dad write letters (remote → 📬 Mailbox), with ❗ urgent if needed. His phone shows a 📦 delivery pop-up with the 1:1 video from Studio → 📬 Mailbox delivery; urgent letters can't be put off. He reads them in his 📬 Mailbox; the remote shows when he read each one. "📝 Penalty rule letter" fills in a letter that explains the new rule.
+
 ## New in 2.8 · 🧩 Odd one out (logic training)
 
 - **🧩 Odd one out** on Dobrynia's home screen: 10 puzzles a run, "which one does not belong?", in four kinds: 🔷 shapes, 🔢 numbers, 🔤 English words, 🅰️ letters.

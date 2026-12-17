@@ -397,6 +397,16 @@ div#snow{position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.5;
 .earn .row{display:flex;gap:12px;align-items:center}.earn .ico{font-size:30px}.earn .tx b{display:block;font-size:18px}.earn .bar i{background:linear-gradient(90deg,#6fe3a5,#e9a85a)}
 /* 📖 stories */
 .oddbtn .vb-ico{background:rgba(190,140,255,.18)}
+.mailbtn .vb-ico{background:rgba(255,200,90,.18)}.mailbtn.new{border-color:rgba(255,200,90,.7);box-shadow:0 0 0 2px rgba(255,200,90,.25)}.mailbtn.urgent{border-color:#ff6b5b;box-shadow:0 0 0 2px rgba(255,107,91,.35);animation:mailpulse 1.6s ease-in-out infinite}
+@keyframes mailpulse{50%{box-shadow:0 0 0 6px rgba(255,107,91,.12)}}
+.mail-dlv{text-align:center;max-width:380px}.mail-sq{aspect-ratio:1/1;width:100%;border-radius:18px;overflow:hidden;background:#0c1a26;margin-bottom:12px;display:flex;align-items:center;justify-content:center}
+.mail-sq video,.mail-sq img{width:100%;height:100%;object-fit:cover}.mail-ph{font-size:120px;animation:mailbob 1.4s ease-in-out infinite}@keyframes mailbob{50%{transform:translateY(-10px) rotate(-4deg)}}
+.mail-urg{display:inline-block;background:#ff4b3a;color:#fff;font-weight:800;letter-spacing:.06em;font-size:12px;padding:4px 10px;border-radius:999px;margin:4px 0 8px}
+.mail-dlv.urgent{border:2px solid #ff6b5b}.mail-dlg{max-width:520px;width:100%;max-height:86vh;overflow:auto}.mail-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.mail-row{display:flex;gap:10px;align-items:center;width:100%;text-align:left;padding:12px;margin:6px 0;border-radius:14px;background:var(--surface2,rgba(255,255,255,.06));border:1px solid transparent;color:inherit}
+.mail-row span:first-child{font-size:24px}.mail-row b{display:block}.mail-row small{opacity:.7}.mail-row.new{border-color:rgba(255,200,90,.6)}.mail-row.new b{color:#ffd36a}.mail-row.urgent.new{border-color:#ff6b5b}
+.mail-t{margin:4px 0}.mail-body{text-align:left;white-space:pre-wrap;line-height:1.5;margin-top:12px;font-size:16px;overflow-wrap:anywhere}
+.pen-b.hot{border-color:#ff6b5b;background:rgba(255,75,58,.14)}.pen-b.ok{opacity:.85}
 .dlg.odd{text-align:center;padding-top:12px}.odd-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px}.odd-top .pill{cursor:pointer}
 .odd-bar{height:5px;border-radius:3px;background:rgba(255,255,255,.1);margin:8px 0 10px;overflow:hidden}.odd-bar i{display:block;height:100%;background:linear-gradient(90deg,#c08cff,#6fd3ff);transition:width 1s linear}
 .odd-q{margin:4px 0 10px;font-weight:700}
@@ -773,10 +783,10 @@ const gState = () => ({ unit: gCur(), total: G_UNITS.length, seen: Object.keys(G
    Words/media: content/words.json (published from Studio)
    Storage: IndexedDB · Rules (schedule, rewards): CFG
    ========================================================= */
-const APP_VERSION = '2.8';   // 0.1 app + Studio · 0.2 online link, signed rules, admin page · 0.3 avatar, real snow · 0.4 irregular verbs
+const APP_VERSION = '2.9';   // 0.1 app + Studio · 0.2 online link, signed rules, admin page · 0.3 avatar, real snow · 0.4 irregular verbs
 const REVIEW_DAYS = [2, 5, 12, 30, 60, 120];
 const ACTIVE_CAP = 12;                                   // items in rotation at a time
-const MEDIA_KEYS = ['home', 'done', 'ok', 'bad', 'alert', 'border', 'mom_reward', 'dad_reward', 'clock', 'mom_pun_off', 'dad_pun_off'];   // ⏱ punishment clock frame + 🔓 Mom's / Dad's "punishment: unlocked"   // 🏆 Mom's / Dad's 1:1 reward clip   // … · 🖼️ border: Dad's screen frame over the 9:16 clips        // home scene · session-finished video · correct / wrong reaction
+const MEDIA_KEYS = ['home', 'done', 'ok', 'bad', 'alert', 'border', 'mom_reward', 'dad_reward', 'clock', 'mom_pun_off', 'dad_pun_off', 'mailbox'];   // 📬 the 1:1 delivery box   // ⏱ punishment clock frame + 🔓 Mom's / Dad's "punishment: unlocked"   // 🏆 Mom's / Dad's 1:1 reward clip   // … · 🖼️ border: Dad's screen frame over the 9:16 clips        // home scene · session-finished video · correct / wrong reaction
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const clock = () => new Date();                          // the phone's own time
 
@@ -977,6 +987,61 @@ async function pclkLoad() { for (const k of ['clock', 'mom_pun_off', 'dad_pun_of
 PCLK.media = k => PCLK_U[k] || '';
 PCLK.redraw = () => { if (tab === 'home') renderHome(); };
 PCLK.mount = () => { if (tab === 'home' && !PCLK.busy) { PCLK.busy = true; renderHome().finally(() => { PCLK.busy = false; }); } };
+/* 📬 mailbox: letters from Mom / Dad (CFG.mail). A new letter arrives as a 📦 delivery pop-up (Studio → 📬 Mailbox, a 1:1 video);
+   urgent ones can't be put off. When he opens a letter, the time goes to log/state.json mailRead (the remotes show "read"). */
+let MAIL_READ = null; const MAIL_SHOWN = new Set();
+async function mailLoad() { if (!MAIL_READ) MAIL_READ = (await kvGet('mailRead')) || {}; return MAIL_READ; }
+const mailUnread = () => (CFG.mail || []).filter(m => !MAIL_READ?.[m.id]);
+function mailButton() {
+  const L = CFG.mail || []; if (!L.length) return '';
+  const U = mailUnread(), urg = U.some(m => m.urgent);
+  return `<button class="vbtn mailbtn ${U.length ? 'new' : ''} ${urg ? 'urgent' : ''}" data-action="mail"><span class="vb-ico">📬</span><span class="vb-tx"><b>Mailbox${U.length ? ` · ${U.length} new` : ''}</b><small>${U.length ? (urg ? '❗ An urgent letter: open it now' : 'A letter is waiting for you') : `${L.length} letter${L.length === 1 ? '' : 's'} from Mom and Dad`}</small></span></button>`;
+}
+async function mailBox() {                       // the 1:1 delivery video, or a 📦 when Dad has not added one
+  const b = await blobGet('media:mailbox'); if (!b) return '<div class="mail-ph">📦</div>';
+  const u = await imgURL('media:mailbox');
+  return /^video/.test(b.type) ? `<video src="${u}" autoplay muted loop playsinline></video>` : `<img src="${u}" alt="">`;
+}
+async function mailDelivery() {                  // once per new letter, when the home screen shows
+  await mailLoad(); const U = mailUnread().filter(m => !MAIL_SHOWN.has(m.id));
+  if (!U.length || sess || overlayOpen || tab !== 'home') return;
+  U.forEach(m => MAIL_SHOWN.add(m.id));
+  const urg = U.some(m => m.urgent), from = [...new Set(U.map(m => m.by))].join(' & ');
+  const sc = openScrim(`<div class="dlg mail-dlv ${urg ? 'urgent' : ''}"><div class="mail-sq">${await mailBox()}</div>
+    ${urg ? '<div class="mail-urg">❗ URGENT · IMPORTANT</div>' : ''}<h2>📦 A delivery for you!</h2><p>${U.length === 1 ? 'A letter' : U.length + ' letters'} from ${esc(from)}.</p>
+    <div class="btn-row">${urg ? '' : '<button class="ghost" data-r="0">Later</button>'}<button class="primary" style="height:48px" data-r="1">Open the box</button></div></div>`);
+  sc.addEventListener('click', e => { const b = e.target.closest('[data-r]'); if (!b) return; sc.close(); if (b.dataset.r === '1') openMail(U.find(m => m.urgent)?.id || U[U.length - 1].id); });   // no tap-outside: he chooses
+}
+async function openMail(id = '') {
+  await mailLoad();
+  const sc = openScrim('<div class="dlg mail-dlg"></div>'), box = sc.querySelector('.dlg');
+  const when = t => new Date(t).toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' }) + ' ' + new Date(t).toTimeString().slice(0, 5);
+  const show = async cur => {
+    const L = (CFG.mail || []).slice().reverse(), m = L.find(x => x.id === cur);
+    if (m) {
+      if (!MAIL_READ[m.id]) { MAIL_READ[m.id] = Date.now(); await kvSet('mailRead', MAIL_READ); syncData?.(); }
+      box.innerHTML = `<div class="mail-head"><button class="pill" data-m="">‹ Mailbox</button><button class="pill" data-m="x">✕</button></div>
+        ${m.urgent ? '<div class="mail-urg">❗ URGENT · IMPORTANT</div>' : ''}<h2 class="mail-t">${esc(m.title)}</h2><div class="hint">From ${esc(m.by)} · ${when(m.at)}</div>
+        <div class="mail-body">${esc(m.text)}</div><button class="primary" style="height:48px;margin-top:12px" data-m="">Got it</button>`;
+    } else {
+      box.innerHTML = `<div class="mail-head"><b>📬 Mailbox</b><button class="pill" data-m="x">✕</button></div>
+        ${L.map(x => `<button class="mail-row ${MAIL_READ[x.id] ? '' : 'new'} ${x.urgent ? 'urgent' : ''}" data-m="${esc(x.id)}"><span>${MAIL_READ[x.id] ? '✉️' : x.urgent ? '❗' : '📩'}</span><span><b>${esc(x.title)}</b><small>${esc(x.by)} · ${when(x.at)}</small></span></button>`).join('') || '<p class="hint">No letters yet.</p>'}`;
+    }
+  };
+  box.addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (!b) return; if (b.dataset.m === 'x') { sc.close(); if (tab === 'home') renderHome(); } else show(b.dataset.m); });
+  show(id);
+}
+/* ⛔ the automatic penalties: what he gets today for yesterday, and what today's missed sessions will cost tomorrow */
+function penCard() {
+  const P = penCfg(); if (!P.on || ymd() < (P.from || '')) return P.on ? `<div class="ev-banner pen-b"><span>⛔</span><div><b>New rule from ${esc(fmtDayS(P.from))}</b><small>Each missed session = a penalty the next day.</small></div></div>` : '';
+  const wait = penToday().filter(p => ['sched', 'wait', 'queued'].includes(punState(p))), st = dayStatus(), miss = Math.min(P.max, st.filter(s => s === 'missed').length), left = st.filter(s => s === 'open' || s === 'later').length;
+  const parts = [];
+  if (wait.length) parts.push(`<div class="ev-banner pen-b hot"><span>⛔</span><div><b>${wait.length} penalt${wait.length === 1 ? 'y' : 'ies'} today: ${wait.map(p => `${PEN_TIERS.find(t => t.k === p.tier)?.icon || ''} ${p.min} min`).join(' + ')}</b><small>For yesterday's missed sessions. ${wait.length === 1 ? 'It starts' : 'They start'} by surprise in your free time.</small></div></div>`);
+  if (miss) parts.push(`<div class="ev-banner pen-b"><span>⚠️</span><div><b>Missed today: ${miss} → ${miss} penalt${miss === 1 ? 'y' : 'ies'} tomorrow</b><small>${left ? `Do the other ${left} session${left === 1 ? '' : 's'}, or it gets worse.` : 'Tomorrow, at a surprise time.'}</small></div></div>`);
+  else if (left && !wait.length) parts.push(`<div class="ev-banner pen-b ok"><span>✅</span><div><b>No penalties so far</b><small>${left} session${left === 1 ? '' : 's'} to go today. Each one you miss = a penalty tomorrow.</small></div></div>`);
+  return parts.join('');
+}
+const fmtDayS = d => d ? new Date(d + 'T12:00').toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' }) : '';
 async function renderHome() {
   if (pclkShow()) await pclkLoad().catch(() => {});
   const L = levelInfo(), st = dayStatus(), doneN = st.filter(s => s === 'done').length, open = st.indexOf('open'), ex = extrasOn(ymd());
@@ -986,7 +1051,7 @@ async function renderHome() {
   $('#v-home').innerHTML = `
     <div class="h-top"><div class="who"><button class="avatar ${(await avatarURL()) ? '' : 'empty'}" data-action="avatar" aria-label="Change avatar">${await avatarHTML()}</button><div><div class="kicker">${greeting()}</div><h1>${esc(CFG.name)}</h1></div></div><div class="h-right"><button class="bag" data-action="bank" aria-label="My treasury"><img src="img/bag_gold.png" alt=""><b class="${treasury(REQ).balance < 0 ? 'neg-num' : 'gold-num'}">${fmtCoins(treasury(REQ).balance)}</b></button><div class="streak">🔥 ${streakDays()} day${streakDays() === 1 ? '' : 's'}</div></div></div>
     <div class="lights">${'<i></i>'.repeat(14)}</div>
-    ${pclkShow() ? '<div data-pclock></div>' : ''}${punEarnCard()}${phoneCard()}${(M => M && !M.over ? `<div class="ev-banner"><span>${M.icon}</span><div><b>${esc(M.name)} mode</b><small>until ${new Date(M.to + 'T12:00').toLocaleDateString([], { day: 'numeric', month: 'short' })}${M.shift ? ` · bedtime ${M.shift} min later` : ''}${M.excuse ? ' · no sessions needed' : ''}</small></div></div>` : '')(profileNow())}
+    ${pclkShow() ? '<div data-pclock></div>' : ''}${punEarnCard()}${penCard()}${phoneCard()}${(M => M && !M.over ? `<div class="ev-banner"><span>${M.icon}</span><div><b>${esc(M.name)} mode</b><small>until ${new Date(M.to + 'T12:00').toLocaleDateString([], { day: 'numeric', month: 'short' })}${M.shift ? ` · bedtime ${M.shift} min later` : ''}${M.excuse ? ' · no sessions needed' : ''}</small></div></div>` : '')(profileNow())}
     ${spotCard()}${taskCards()}
     ${activeEvents().map(e => `<div class="ev-banner"><span>${esc(e.icon || '🎉')}</span><div><b>${esc(e.name)}</b><small>${e.mult > 1 ? `coins ×${e.mult} · ` : ''}until ${new Date(e.to + 'T12:00').toLocaleDateString([], { day: 'numeric', month: 'short' })}</small></div></div>`).join('')}
     <div class="r169" style="margin-bottom:12px">${await mediaOrPh('home')}</div>
@@ -1000,6 +1065,7 @@ async function renderHome() {
     <button class="primary" data-action="start" ${wordList().length ? '' : 'disabled'}>${label}</button>
     <div class="hint" style="text-align:center;margin-top:10px">${wordList().length ? `${CFG.minutes} min · counts with ${CFG.minCorrect}+ correct answers` : 'Dad adds the words in Studio. Open the app with internet to load them.'}</div>
     ${vs.length ? verbButton(vs, VL) : ''}
+    ${mailButton()}
     ${oddButton()}
     ${storyButton()}
     ${askButton()}
@@ -1008,6 +1074,7 @@ async function renderHome() {
     ${gameButton()}
     ${fixButton()}`;
   pclkTick();
+  setTimeout(() => mailDelivery().catch(() => {}), 700);
 }
 
 const verbButton = (vs, VL) => `<button class="vbtn" data-action="start" data-mode="verbs"><span class="vb-ico">🔁</span><span class="vb-tx"><b>Irregular verbs</b><small>${CFG.verbMinutes || 5} min practice · its own score</small></span><span class="vb-sc"><b>${VL}</b>/${vs.length}</span><i style="width:${VL / vs.length * 100}%"></i></button>`;
@@ -2109,7 +2176,7 @@ async function openRules() {
     <h3>📚 English</h3><ul>${li([`${CFG.slots.length} session${CFG.slots.length === 1 ? '' : 's'} a day: ${CFG.slots.map(x => `${x.from}–${x.to}`).join(', ')}`, `A session is ${CFG.minutes} min and counts with ${CFG.minCorrect}+ correct answers.`, 'Quitting early does not count.', CFG.exam?.on && 'Every week: the Black Run exam.'])}</ul>
     <h3>📱 My phone</h3><ul>${li([c.mode === 'study' && 'English first: when a session is due, the phone waits until it is done.', c.mode === 'lock' && 'The phone is locked by Mom or Dad.', E.on && `Game time: ${E.rate} min for every minute of English${E.cap ? `, at most ${fmtDur(E.cap)} a day` : ''}.`, A.on !== false && `You can ask Mom or Dad for ${(A.mins || [15, 30, 60]).join(' / ')} min of phone time.`, 'Calls and the alarm always work.'])}</ul>
     ${c.night?.on ? `<h3>🌙 Sleep time</h3><ul>${DOW_ORDER.map(i => `<li>${DOW[i]}: ${D[i].on ? `${D[i].from} → ${D[i].to}` : 'none'}</li>`).join('')}</ul>` : ''}
-    <h3>⛔ Punishments</h3><ul>${li(['Mom or Dad can give a punishment: the phone is locked until the clock runs out. It can not be stopped.', 'Sleep time pauses the clock.', `💲 Every punishment is at least ${fmtDur(PP.min)}.`, ...priced.map(t => `💲 ${esc(t.name)} (${esc(t.owner || 'Dad')}): at least ${fmtDur(t.p)}`), ...pe.map(x => `⚡ ${x.o}'s punishment: an extra session with ${x.e.need}%+ correct can earn ${x.e.min} min off (${x.o} decides).`)])}</ul>
+    <h3>⛔ Punishments</h3><ul>${li(['Mom or Dad can give a punishment: the phone is locked until the clock runs out. It can not be stopped.', 'Sleep time pauses the clock.', ...(penCfg().on ? [`⛔ Each session you miss = a penalty the next day (at most ${penCfg().max}): ${PEN_TIERS.map(t => penCfg().tiers[t.k]).filter(t => t.w > 0).map(t => `${t.icon} ${t.min} min`).join(', ')}, chosen at random. It starts by surprise in your free time, never in school, training or tutor time. Nobody can cancel it.`] : []), `💲 Every punishment is at least ${fmtDur(PP.min)}.`, ...priced.map(t => `💲 ${esc(t.name)} (${esc(t.owner || 'Dad')}): at least ${fmtDur(t.p)}`), ...pe.map(x => `⚡ ${x.o}'s punishment: an extra session with ${x.e.need}%+ correct can earn ${x.e.min} min off (${x.o} decides).`)])}</ul>
     ${(CFG.penalties || []).length ? `<h3>⚠️ Fines</h3><ul>${CFG.penalties.map(p => `<li>${esc(p.title)}: −${fullCoins(p.amount)} coins</li>`).join('')}</ul>` : ''}
     <button class="primary" data-r="x" style="margin-top:12px">OK</button></div>`).addEventListener('click', e => { if (e.target.closest('[data-r="x"]')) e.currentTarget.close(); });
 }
@@ -2187,9 +2254,9 @@ async function pushLog() {
     LOG.forEach(x => { if (x.day.startsWith(m)) x.synced = true; });
     await kvSet('sessions', LOG); await kvSet('shas', shas);
   }
-  const state = { v: 1, updated: Date.now(), tz: new Date().getTimezoneOffset(), app: APP_VERSION, cfgV: CFG.v || 0, learned: learnedCount(), peak: peakLearned(), verbs: verbLearned(), vpeak: peakVerbs(), verbTotal: verbList().length,
+  const state = { v: 1, updated: Date.now(), tz: new Date().getTimezoneOffset(), mailRead: (await kvGet('mailRead')) || {}, app: APP_VERSION, cfgV: CFG.v || 0, learned: learnedCount(), peak: peakLearned(), verbs: verbLearned(), vpeak: peakVerbs(), verbTotal: verbList().length,
     items: words.map(w => ({ id: w.id, en: w.en, ...(isVerb(w) ? { verb: 1 } : { tier: tierOfWord(w) }), count: w.count || 0, learned: !!w.learned, seen: w.seen || 0, wrong: w.wrong || 0, lastSeen: w.lastSeen || 0, stage: w.stage || 0, nextReview: w.nextReview || 0, learnedAt: w.learnedAt || 0, lapses: w.lapses || 0, lastWrong: w.lastWrong || 0, wt: w.wt || {}, pace: w.pace || 1 })), events: EV.slice(-300), requests: REQ.filter((q, i) => q.deal || q.chore || q.rw || i >= REQ.length - 200), coins: treasury(REQ).balance, goal: GOAL, tier: myTier(), runs: RUNS.length, best: bestRun(), grammar: gState() };
-  const sig = JSON.stringify([JSON.stringify(state.requests), state.goal, state.learned, state.peak, state.verbs, state.vpeak, state.cfgV, state.items.map(i => [i.count, i.learned, i.seen, i.wrong, i.nextReview, i.lapses]), EV.length, JSON.stringify(G.st), G.unit]);
+  const sig = JSON.stringify([JSON.stringify(state.mailRead), JSON.stringify(state.requests), state.goal, state.learned, state.peak, state.verbs, state.vpeak, state.cfgV, state.items.map(i => [i.count, i.learned, i.seen, i.wrong, i.nextReview, i.lapses]), EV.length, JSON.stringify(G.st), G.unit]);
   if (months.length || sig !== await kvGet('stateSig')) { shas['log/state.json'] = await gh.put('log/state.json', b64.utf8(JSON.stringify(state)), 'state', shas['log/state.json'] || undefined); await kvSet('shas', shas); await kvSet('stateSig', sig); }
 }
 /* ---------- backup: a new or wiped phone gets his progress back from Dad's private repo ---------- */
@@ -2254,6 +2321,7 @@ document.addEventListener('click', async e => {
     case 'rules': return openRules();
     case 'stories': return openStories();
     case 'odd': return openOdd();
+    case 'mail': return openMail();
     case 'speak': return openSpeak();
     case 'ask': return openAsk();
     case 'opt': return chooseOpt(el.dataset.i);

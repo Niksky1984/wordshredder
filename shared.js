@@ -741,6 +741,65 @@ function punAct(C, a) {     // a: {act: add | activate | cancel | terminate, by,
   }
   throw new Error('Unknown action');
 }
+/* ⛔ penalties for missed sessions (CFG.pen, set ONLY on Dad's desk). Each session he missed on day D = one penalty on D + 1 (at most `max` a day).
+   The 🤖 robot (Shredder Guard repo → .github/workflows/robot.yml runs tools/robot.js every 30 min) adds them after midnight as Dad's punishments
+   with a secret start time (p.due) in his free time: not sleep time, not school / training / tutor (CFG.busy). Easy / Middle / Hard is chosen at random.
+   Shredder Guard needs nothing new: a punishment with p.due starts by itself (punSched ↔ Pun.java), with its type's video. */
+const PEN_TIERS = [{ k: 'easy', icon: '🟢', name: 'Easy', min: 10 }, { k: 'mid', icon: '🟠', name: 'Middle', min: 20 }, { k: 'hard', icon: '🔴', name: 'Hard', min: 30 }];
+const PEN_DEF = { on: false, from: '', max: 3, gap: 30, tell: true, owner: 'Dad', early: '07:00', late: '22:00', tiers: {} };   // early / late: never before / after, even without sleep time   // tiers: {easy: {min, type (Studio punishment id), w (chance)}}
+function penCfg(C = CFG) {
+  const p = { ...PEN_DEF, ...(C?.pen || {}) };
+  p.tiers = Object.fromEntries(PEN_TIERS.map(t => [t.k, { ...t, type: '', w: 1, ...(p.tiers?.[t.k] || {}) }]));
+  return p;
+}
+// 🏫 busy time each week: CFG.busy = [[{from, to, what}] × 7] (0 = Sunday): school, training, tutor. No penalty starts or runs then.
+const busyDay = (C, w) => (Array.isArray(C?.busy?.[w]) ? C.busy[w] : []).filter(b => b && b.from && b.to);
+const busyAt = (C, ms) => { const d = new Date(ms), m = d.getHours() * 60 + d.getMinutes();
+  return busyDay(C, d.getDay()).some(b => { const a = hm(b.from), e = hm(b.to); return a <= e ? m >= a && m < e : m >= a || m < e; }); };
+function penFree(C, day) {                                   // his free time on a day: [[fromMs, toMs]] (awake, not busy)
+  const night = { ...CFG_DEFAULT.control.night, ...(C.control?.night || {}) }, [y, mo, d] = day.split('-').map(Number), out = [], P = penCfg(C), e0 = hm(P.early || '00:00'), e1 = hm(P.late || '24:00');
+  for (let m = e0; m < Math.min(1440, e1); m++) { const t = new Date(y, mo - 1, d, 0, m).getTime(), free = !asleepAt(night, t) && !busyAt(C, t), last = out[out.length - 1];
+    if (!free) continue; if (last && last[1] === t) last[1] = t + 60000; else out.push([t, t + 60000]); }
+  return out;
+}
+function penTier(P, rnd) { const L = PEN_TIERS.map(t => P.tiers[t.k]).filter(t => t.w > 0 && t.min > 0), sum = L.reduce((a, t) => a + t.w, 0);
+  let x = rnd() * sum; for (const t of L) { if ((x -= t.w) < 0) return t; } return L[L.length - 1] || P.tiers.easy; }
+function penPlan(C, day, n, rnd = Math.random, now = Date.now()) {   // n penalties on `day`: [{k, icon, name, min, type, due}]
+  const P = penCfg(C), gap = Math.max(0, P.gap) * 60000, soon = Math.ceil(now / 60000) * 60000 + 10 * 60000;
+  const taken = (C.puns || []).filter(p => p.st === 'wait' && p.due).map(p => [p.due, p.due + p.min * 60000]);   // never close to another secret one
+  const free = [day, addDays(day, 1)].map(d => penFree(C, d).map(([a, b]) => [Math.max(a, soon), b]).filter(([a, b]) => b > a));
+  return Array.from({ length: n }, () => {
+    const T = penTier(P, rnd), ms = T.min * 60000; let due = null;
+    for (const F of free) {                                  // that day first; only if it has no room left, the day after
+      const ok = []; for (const [a, b] of F) for (let t = a; t + ms <= b; t += 60000) if (taken.every(([x, y]) => t + ms + gap <= x || t >= y + gap)) ok.push(t);
+      if (ok.length) { due = ok[Math.floor(rnd() * ok.length)]; break; }
+    }
+    if (due === null) due = (free[0][0] || free[1][0] || [soon])[0];   // no free time at all: as soon as he is awake
+    taken.push([due, due + ms]); return { ...T, due };
+  }).sort((a, b) => a.due - b.due);
+}
+const penMissed = d => dayStatus(d, new Date(`${addDays(d, 1)}T12:00`)).filter(s => s === 'missed').length;   // uses CFG / LOG
+function penApply(C, day, missed, o = {}) {                 // day = the day he missed them; adds the penalties for the next day. o: {now, rnd, types}
+  const now = o.now || Date.now(), P = penCfg(C), n = Math.max(0, Math.min(missed, P.max)), at = addDays(day, 1);
+  C.puns = C.puns || []; punTidy(C, now);
+  const name = t => { const s = (o.types || []).find(x => x.id === t.type); return s?.name || `${t.icon} ${t.name} penalty`; };
+  const add = penPlan(C, at, n, o.rnd || Math.random, now).map((t, i) => ({ id: `p-a${day.replace(/-/g, '')}${i}`, type: t.type || 'pen-' + t.k, name: name(t), owner: P.owner,
+    min: t.min, at: now, st: 'wait', due: t.due, auto: day, tier: t.k, note: `${missed} missed session${missed === 1 ? '' : 's'} on ${day}` }));
+  C.puns.push(...add);
+  C.penDone = Object.fromEntries([...Object.entries(C.penDone || {}), [day, { missed, n, at: now }]].sort().slice(-40));
+  if (add.length && P.tell) sendMsg(C, { kind: 'msg', by: P.owner, title: `⛔ ${add.length} penalt${add.length === 1 ? 'y' : 'ies'} today`,
+    text: `You missed ${missed} session${missed === 1 ? '' : 's'} yesterday. ${add.length === 1 ? 'It starts' : 'They start'} by surprise in your free time today: ${add.map(t => t.min + ' min').join(' + ')}.` });
+  return add;
+}
+const penToday = (C = CFG, d = ymd()) => (C.puns || []).filter(p => p.auto && p.auto === addDays(d, -1));   // today's penalties (for yesterday)
+/* 📬 mailbox: letters from Mom / Dad (CFG.mail, last 40): {id, at, by, title, text, urgent}. A new one pops up on his phone as a 📦 delivery
+   (Shredder Guard shows it as a message with the Studio "mailbox" video; Word Shredder opens the box). He reads them in 📬 Mailbox; read times → log/state.json mailRead. */
+function mailSend(C, m, url) {                              // m: {by, title, text, urgent}
+  const L = { id: 'l-' + uid().slice(0, 8), at: Date.now(), by: m.by, title: String(m.title || '').slice(0, 120), text: String(m.text || '').slice(0, 4000), urgent: !!m.urgent };
+  C.mail = [...(C.mail || []), L].slice(-40);
+  sendMsg(C, { kind: 'msg', by: m.by, title: `${L.urgent ? '❗ URGENT · ' : ''}📬 A letter from ${m.by}`, text: `“${L.title}” — open Word Shredder → 📬 Mailbox to read it.`, ...(url ? { url, anim: 'mailbox' } : {}), mail: L.id });
+  return L;
+}
 /* ⏱ live punishment clock (index + parent: keep both copies equal). A 60-minute kitchen timer on the frame picture (Studio → ⏱ Punishment clock, else img/punclock.webp):
    red = time left (all red while more than 60 min are left), the minute hand on the edge of the red, a ticking second hand, "PUNISHMENT TIME: h:mm:ss" on the sign.
    It stands still with "⏸ Sleep time" during sleep time. When it ends the ice cracks and Mom's / Dad's "punishment: unlocked" video plays.
