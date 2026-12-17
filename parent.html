@@ -1305,7 +1305,7 @@ function vStatusVideo() {
 
 /* ---------- ⛔ punishments ---------- */
 function vPunish() {
-  const mine = PUN_TYPES().filter(t => ownerKey(t.owner) === meKey()), pn = punNow(), wait = (CFG.puns || []).filter(p => p.owner === P.n && p.st === 'wait').length;
+  const mine = PUN_TYPES().filter(t => ownerKey(t.owner) === meKey() && !/^pen-/.test(t.id)), pn = punNow(), wait = (CFG.puns || []).filter(p => p.owner === P.n && p.st === 'wait').length;
   return `<div class="panel ppun"><div class="kicker">⛔ Punishment</div>
     ${pn ? `<div class="prun ${pn.owner === P.n ? 'mine' : ''}">⛔ ${esc(pn.owner)}'s punishment: <b>${esc(pn.cur.name)}</b> · ${fmtDur(pn.left / 60000)} left${pn.items.length > 1 ? ` · ${pn.items.length} in a row` : ''}${pn.owner === P.n ? '' : `<small>Only ${esc(pn.owner)} can end it.</small>`}</div>` : ''}
     <div class="psub">1 · How long</div>

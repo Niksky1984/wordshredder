@@ -1561,7 +1561,23 @@ function vBusyDesk() {
   return `<div class="panel"><div class="kicker">🏫 His busy week · school, training, tutor</div>
     <div class="hint" style="margin-bottom:6px">No penalty starts or runs in these hours, nor in sleep time. Everything else is free time.</div>
     ${DOW_ORDER.map(day).join('')}
-    <button class="btn" data-busycopy="1" style="margin-top:6px">Copy Monday to Tue – Fri</button></div>`;
+    <button class="btn" data-busycopy="1" style="margin-top:6px">Copy Monday to Tue – Fri</button>
+    <div class="kicker" style="margin-top:14px">📋 Paste his times</div>
+    <textarea id="busy-paste" rows="3" style="width:100%" placeholder="Mon–Fri: school 07:30–16:00&#10;Tue, Thu: training 17:00–18:30&#10;Sat: tutor 10:00–11:30"></textarea>
+    <button class="btn" data-busypaste="1" style="margin-top:6px">Add these times</button></div>`;
+}
+function busyParse(txt) {                       // "Mon–Fri: school 07:30–16:00" → [{w, from, to, what}]
+  const D = { sun: 0, mon: 1, tue: 2, wed: 3, thu: 4, fri: 5, sat: 6 }, out = [];
+  for (const line of String(txt).split(/\n|;/)) {
+    const m = line.match(/^\s*([a-z ,.\-–—&]+?)\s*:\s*(.+)$/i); if (!m) continue;
+    const days = new Set();
+    for (const part of m[1].toLowerCase().split(/,|&|\band\b/)) { const r = part.trim().split(/\s*[-–—]\s*/).map(x => D[x.slice(0, 3)]);
+      if (r.length === 1 && r[0] !== undefined) days.add(r[0]); else if (r.length === 2 && r[0] !== undefined && r[1] !== undefined) for (let i = r[0]; ; i = (i + 1) % 7) { days.add(i); if (i === r[1]) break; } }
+    const tm = [...m[2].matchAll(/(\d{1,2})[:.](\d{2})\s*[-–—]\s*(\d{1,2})[:.](\d{2})/g)], what = m[2].replace(/(\d{1,2})[:.](\d{2})\s*[-–—]\s*(\d{1,2})[:.](\d{2})/g, '').replace(/[,;]+/g, ' ').trim();
+    const pad = (h, mm) => `${String(+h).padStart(2, '0')}:${mm}`;
+    for (const w of days) for (const t of tm) out.push({ w, from: pad(t[1], t[2]), to: pad(t[3], t[4]), what: what ? what[0].toUpperCase() + what.slice(1) : '' });
+  }
+  return out;
 }
 const busySet = fn => { const B = Array.from({ length: 7 }, (_, w) => (CFG.busy?.[w] || []).map(x => ({ ...x }))); fn(B); CFG.busy = B; touch(); };
 document.addEventListener('change', e => {
@@ -1579,7 +1595,10 @@ document.addEventListener('change', e => {
   CFG.pen = P; touch();
 });
 document.addEventListener('click', async e => {
-  const b = e.target.closest('[data-penact],[data-busyadd],[data-busydel],[data-busycopy]'); if (!b) return;
+  const b = e.target.closest('[data-penact],[data-busyadd],[data-busydel],[data-busycopy],[data-busypaste]'); if (!b) return;
+  if (b.dataset.busypaste) { const L = busyParse($('#busy-paste').value); if (!L.length) return toast('Write it like: Mon–Fri: school 07:30–16:00', 5000);
+    busySet(B => L.forEach(x => { if (!B[x.w].some(y => y.from === x.from && y.to === x.to)) B[x.w].push({ from: x.from, to: x.to, what: x.what }); B[x.w].sort((a, c) => a.from < c.from ? -1 : 1); }));
+    return toast(`Added ${L.length} time${L.length === 1 ? '' : 's'}. Check them, then Save.`, 5000); }
   if (b.dataset.busyadd !== undefined) return busySet(B => B[b.dataset.busyadd].push({ from: '08:00', to: '13:30', what: '' }));
   if (b.dataset.busydel !== undefined) { const [w, i] = b.dataset.busydel.split(':'); return busySet(B => B[w].splice(+i, 1)); }
   if (b.dataset.busycopy) return busySet(B => { for (const w of [2, 3, 4, 5]) B[w] = B[1].map(x => ({ ...x })); });
@@ -1596,7 +1615,7 @@ function vPunPrice() {                           // 💲 the price list: only th
   const P = punPriceCfg(), row = t => `<div class="hist"><span><b>${esc(t.name)}</b> · ${esc(t.owner || 'Dad')}</span><span><input type="number" min="${P.min}" max="720" step="5" data-pprice="${esc(t.id)}" value="${punPriceOf(t.id)}" style="width:80px"> min</span></div>`;
   return `<div class="panel"><div class="kicker">💲 Punishment prices · the house rule</div>
     <div class="hist"><span><b>Never less than</b><br><span class="hint">for every punishment, Mom's and Dad's</span></span><span><input type="number" min="5" max="240" step="5" data-pprice="*" value="${P.min}" style="width:80px"> min</span></div>
-    ${PTYPES.map(row).join('') || '<div class="hint">No punishment types yet (Studio → Media & levels → ⛔ Punishments, then Publish).</div>'}
+    ${PTYPES.filter(t => !/^pen-/.test(t.id)).map(row).join('') || '<div class="hint">No punishment types yet (Studio → Media & levels → ⛔ Punishments, then Publish).</div>'}
     <div class="hint" style="margin-top:6px">A remote gives at least the price (longer is allowed, shorter never), and earned time off never takes a punishment under its price. Only this desk can change the list: the remotes can't. ${esc(CFG.name || 'He')} sees the prices in 📜 My rules. Save to send it.</div></div>`;
 }
 document.addEventListener('change', e => {

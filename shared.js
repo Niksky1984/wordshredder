@@ -749,7 +749,7 @@ const PEN_TIERS = [{ k: 'easy', icon: '🟢', name: 'Easy', min: 10 }, { k: 'mid
 const PEN_DEF = { on: false, from: '', max: 3, gap: 30, tell: true, owner: 'Dad', early: '07:00', late: '22:00', tiers: {} };   // early / late: never before / after, even without sleep time   // tiers: {easy: {min, type (Studio punishment id), w (chance)}}
 function penCfg(C = CFG) {
   const p = { ...PEN_DEF, ...(C?.pen || {}) };
-  p.tiers = Object.fromEntries(PEN_TIERS.map(t => [t.k, { ...t, type: '', w: 1, ...(p.tiers?.[t.k] || {}) }]));
+  p.tiers = Object.fromEntries(PEN_TIERS.map(t => [t.k, { ...t, type: 'pen-' + t.k, w: 1, ...(p.tiers?.[t.k] || {}) }]));   // Studio types pen-easy / pen-mid / pen-hard = the penalty videos
   return p;
 }
 // 🏫 busy time each week: CFG.busy = [[{from, to, what}] × 7] (0 = Sunday): school, training, tutor. No penalty starts or runs then.

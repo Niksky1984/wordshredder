@@ -2168,7 +2168,7 @@ function phoneCard() {
 let RULE_PT = null;                               // ⛔ punishment names from the site (for 💲 prices), loaded once
 async function openRules() {
   if (!RULE_PT) try { RULE_PT = ((await (await fetch('content/words.json', { cache: 'no-cache' })).json()).media?.punish || []).filter(t => t && t.name); } catch { RULE_PT = []; }
-  const PP = punPriceCfg(), priced = RULE_PT.map(t => ({ ...t, p: punPriceOf(t.id) }));
+  const PP = punPriceCfg(), priced = RULE_PT.filter(t => !/^pen-/.test(t.id)).map(t => ({ ...t, p: punPriceOf(t.id) }));
   const c = ctlCfg(), D = sleepDays(c.night), M = profileNow(), E = c.earn, A = CFG.ask || {}, li = a => a.filter(Boolean).map(x => `<li>${x}</li>`).join('');
   const pe = ['Dad', 'Mom'].map(o => ({ o, e: punEarnCfg(o) })).filter(x => x.e.on);
   openScrim(`<div class="dlg rules" style="max-width:460px;text-align:left"><div class="kicker">📜 My rules</div><h2 style="margin-top:6px">How it works</h2>
