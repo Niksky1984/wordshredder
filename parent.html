@@ -727,6 +727,8 @@ body.parent #wrap{max-width:560px}
 .phealth-card{border-color:var(--gold);cursor:pointer}.phealth-card.bad{border-color:#ff6b5b;background:rgba(255,107,91,.12)}
 .phrow{display:flex;gap:10px;align-items:flex-start;margin:8px 0}.phrow>span{font-size:22px;line-height:1.1}.phrow b{display:block}.phrow small{display:block;color:var(--muted);font-size:12.5px;line-height:1.35}
 .penvs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.penv{text-align:center}.penv-v{aspect-ratio:1/1;border-radius:14px;overflow:hidden;background:#0c1a26;display:flex;align-items:center;justify-content:center;font-size:34px;margin-bottom:4px}.penv-v video{width:100%;height:100%;object-fit:cover}.penv b{display:block;font-size:13px}.penv small{opacity:.7;font-size:12px}
+.mlq{margin:6px 0;padding:8px;border-radius:12px;background:rgba(255,255,255,.04)}.mlq>input{width:100%;margin-bottom:4px}.mlq-a{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px}.mlq-a input{min-width:0;font-size:13px}.mlq-a input.ok{border-color:rgba(90,210,130,.6)}
+.bo-add{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:8px 0}.bo-add #bo-what{grid-column:1/3}.bo-add select,.bo-add input{min-width:0}
 </style>
 </head>
 <body class="parent">
@@ -755,7 +757,7 @@ body.parent #wrap{max-width:560px}
    Simple buttons only: his day, lock / unlock his phone, free time, tasks with coins, phone usage.
    All the settings stay in Dad's desk on the PC. Changes are signed with Dad's key (it came with the link).
    ========================================================= */
-const PARENT_VERSION = '3.2';
+const PARENT_VERSION = '3.3';
 let P = JSON.parse(localStorage.getItem('ws-parent') || 'null');      // {o: owner, t: token, a?: api, k: this remote's own key {priv, pub}, id, m: Dad's master public key, keys: trusted remotes, n: 'Mom' | 'Dad'}
 let GVER = null;                  // guard/version.json: the newest Guard the build sent to his phone
 let CFG = structuredClone(CFG_DEFAULT), LOG = [], STATE = null, GUARD = null, USAGE = null, busy = '', loadedAt = 0, uDay = '';
@@ -767,8 +769,8 @@ let ANIMS = null;
 function setT(m) { TMIN = Math.min(720, Math.max(1, Math.round(m))); try { localStorage.setItem('ws-tmin', TMIN); } catch {}
   const r = $('#t-min'); if (r) r.value = TMIN; const l = $('#t-lbl'); if (l) l.textContent = `${fmtDur(TMIN)} · until ${hhmm(Date.now() + TMIN * 60000)}`; document.querySelectorAll('.t-dur').forEach(x => x.textContent = fmtDur(TMIN)); }
 document.addEventListener('input', e => { if (e.target.id === 't-min') setT(+e.target.value); });
-document.addEventListener('input', e => { if (/^ml-/.test(e.target.id)) mailDraftKeep(); });   // 📬 a letter being written survives a refresh
-document.addEventListener('change', e => { if (e.target.id === 'ml-urgent') mailDraftKeep(); });
+document.addEventListener('input', e => { if (/^ml-/.test(e.target.id) || e.target.dataset?.mq) mailDraftKeep(); });   // 📬 a letter being written survives a refresh
+document.addEventListener('change', e => { if (e.target.id === 'ml-urgent') { mailDraftKeep(); render(); } });
 document.addEventListener('change', e => { if (e.target.classList?.contains('sd-on')) e.target.closest('.sday')?.classList.toggle('off', !e.target.checked); if (e.target.id === 'm-tell') try { localStorage.setItem('ws-tell', e.target.checked ? '1' : '0'); } catch {} });   // 🎞️ the Studio animation set: name -> URL (for messages to him)
 const ago = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'just now' : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} d ago`; };
 const hmin = m => fmtDur(m);
@@ -902,25 +904,39 @@ The app chooses which one. Nobody knows which.
 
 A penalty starts by surprise, only in your free time: never in school, training or tutor time, never at night.
 Nobody can cancel it: not Mom, not you.
+${P.esc ? `
+Miss sessions 2 days in a row: Hard is more likely. 3 days in a row: only Hard.` : ''}${P.warn ? `
+${P.warn} minutes before a session closes, your phone warns you: last chance.` : ''}${P.bonus ? `
+A whole week without a missed session: +${P.bonus} coins.` : ''}
 
 Do all your sessions and there are no penalties. It is that simple.
 
-— ${P.owner}` };
+— ${P.owner}`, quiz: [
+    { q: `You miss 2 sessions today. How many penalties do you get tomorrow?`, a: [String(Math.min(2, P.max)), '0', String(Math.min(2, P.max) + 1)] },
+    { q: 'When can a penalty start?', a: ['Only in my free time', 'At night', 'During school'] },
+    { q: 'Who can cancel a penalty?', a: ['Nobody', 'Mom', 'Me, if I say sorry'] }] };
+}
+function vQuizEdit(Q) {         // 🧠 up to 3 questions for an urgent letter: the question, the right answer, two wrong ones
+  const row = (x, i) => `<div class="mlq"><input class="pin" data-mq="${i}:q" maxlength="200" placeholder="Question ${i + 1} (empty = none)" value="${esc(x?.q || '')}">
+    <div class="mlq-a"><input class="pin ok" data-mq="${i}:0" maxlength="80" placeholder="✅ right answer" value="${esc(x?.a?.[0] || '')}"><input class="pin" data-mq="${i}:1" maxlength="80" placeholder="❌ wrong" value="${esc(x?.a?.[1] || '')}"><input class="pin" data-mq="${i}:2" maxlength="80" placeholder="❌ wrong" value="${esc(x?.a?.[2] || '')}"></div></div>`;
+  return `<div class="kicker" style="margin-top:6px">🧠 Did he understand? <span class="hint" style="text-transform:none;letter-spacing:0">He answers these before ✅ Accept wakes up (optional)</span></div>${[0, 1, 2].map(i => row(Q[i], i)).join('')}`;
 }
 let MAIL_DRAFT = null;
 function vMailWin() {
-  const L = (CFG.mail || []).slice().reverse(), R = STATE?.mailRead || {}, D = MAIL_DRAFT || { title: '', text: '', urgent: false };
+  const L = (CFG.mail || []).slice().reverse(), R = STATE?.mailRead || {}, D = MAIL_DRAFT || { title: '', text: '', urgent: false, quiz: [] }, QE = STATE?.mailQuiz || {};
   return `<div class="pwin"><div class="pwin-top"><button class="pmini" data-win="">‹ Back</button><b>📬 Mailbox</b><span></span></div>
     <div class="panel"><div class="kicker">✉️ New letter to ${esc(CFG.name || 'him')}</div>
       <input id="ml-title" class="pin" maxlength="120" placeholder="Title, e.g. News from Dad" value="${esc(D.title)}" style="width:100%;margin-bottom:6px">
       <textarea id="ml-text" class="pin" rows="9" maxlength="4000" placeholder="Your news, updates, rules…" style="width:100%">${esc(D.text)}</textarea>
       <label style="display:flex;gap:8px;align-items:center;margin:8px 0"><input type="checkbox" id="ml-urgent" ${D.urgent ? 'checked' : ''}> ❗ <b>Urgent and important</b> <span class="hint">he must open it and tap “All read, understood and accepted” at the end</span></label>
+      ${D.urgent ? vQuizEdit(D.quiz || []) : ''}
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="pbtn" data-act="mailsend">📦 Send the letter</button>${penCfg().on ? '<button class="pmini" data-act="mailtpl">📝 Penalty rule letter</button>' : ''}</div>
       <div class="hint" style="margin-top:6px">His phone shows a 📦 delivery pop-up (Studio → 📬 Mailbox video), then he reads it in Word Shredder → 📬 Mailbox. You see here when he read it.</div></div>
     <div class="panel"><div class="kicker">Sent letters</div>
-      ${L.map(m => `<div class="hist" style="align-items:flex-start"><span>${m.urgent ? '❗ ' : ''}<b>${esc(m.title)}</b><br><span class="hint">${esc(m.by)} · ${fmtDay(ymd(new Date(m.at)))} ${hm24(m.at)}</span><div class="hint" style="white-space:pre-wrap;margin-top:4px">${esc(m.text.length > 160 ? m.text.slice(0, 160) + '…' : m.text)}</div></span><span class="hint">${m.urgent && STATE?.mailAck?.[m.id] ? `✅ accepted ${ago(STATE.mailAck[m.id])}` : R[m.id] ? `👀 read ${ago(R[m.id])}${m.urgent ? '<br>⏳ not accepted yet' : ''}` : '📭 not read yet'}</span></div>`).join('') || '<div class="hint">No letters yet.</div>'}</div></div>`;
+      ${L.map(m => `<div class="hist" style="align-items:flex-start"><span>${m.urgent ? '❗ ' : ''}<b>${esc(m.title)}</b><br><span class="hint">${esc(m.by)} · ${fmtDay(ymd(new Date(m.at)))} ${hm24(m.at)}</span><div class="hint" style="white-space:pre-wrap;margin-top:4px">${esc(m.text.length > 160 ? m.text.slice(0, 160) + '…' : m.text)}</div></span><span class="hint">${m.urgent && STATE?.mailAck?.[m.id] ? `✅ accepted ${ago(STATE.mailAck[m.id])}${m.quiz ? `<br>🧠 ${QE[m.id] ? `${QE[m.id]} wrong tr${QE[m.id] === 1 ? 'y' : 'ies'}` : 'all right first time'}` : ''}` : R[m.id] ? `👀 read ${ago(R[m.id])}${m.urgent ? '<br>⏳ not accepted yet' : ''}` : '📭 not read yet'}</span></div>`).join('') || '<div class="hint">No letters yet.</div>'}</div></div>`;
 }
-const mailDraftKeep = () => { if ($('#ml-title')) MAIL_DRAFT = { title: $('#ml-title').value, text: $('#ml-text').value, urgent: $('#ml-urgent').checked }; };
+const mailDraftKeep = () => { if (!$('#ml-title')) return; const quiz = [0, 1, 2].map(i => ({ q: $(`[data-mq="${i}:q"]`)?.value || '', a: [0, 1, 2].map(j => $(`[data-mq="${i}:${j}"]`)?.value || '') }));
+  MAIL_DRAFT = { title: $('#ml-title').value, text: $('#ml-text').value, urgent: $('#ml-urgent').checked, quiz: $('[data-mq]') ? quiz : (MAIL_DRAFT?.quiz || []) }; };
 /* 📊 weekly report: one week (this one, last one, …) in detail, with a text to share */
 let REP_W = 1;
 function weekReport(off) {
@@ -1383,9 +1399,20 @@ function vPunWin() {
       return `<div class="prow2 s-${PST[s][1]}" data-pid="${p.id}"><input type="checkbox" data-psel="${p.id}" ${own ? '' : 'disabled'} ${PSEL.has(p.id) ? 'checked' : ''}>
         <div class="pbar"><b>${p.auto ? (PEN_TIERS.find(t => t.k === p.tier)?.icon || '🎲') + ' ' : ''}${esc(p.name)}</b><small>${esc(p.owner)} · ${fmtDur(p.min)} · ${PST[s][0]}${p.auto && s === 'sched' ? ` · ${hhmm(p.due)} 🤫` : ''}${p.auto ? ` · for ${fmtDay(p.auto)}` : ''}</small></div><div class="pdate">${dt(p.auto && !p.act ? p.due : p.act || p.at)}</div></div>`; }).join('') || '<div class="hint">No punishments yet.</div>'}</div>`;
 }
+/* 📅 one-off busy times: no penalty is placed then (it moves; the number never changes). Max 6 h each, 3 a day. */
+const BUSY_MAX_H = 6, BUSY_MAX_N = 3;
+function vBusyOnce() {
+  const L = (CFG.busyOnce || []).filter(b => b.day >= ymd()).sort((a, b) => (a.day + a.from < b.day + b.from ? -1 : 1));
+  return `<div class="kicker" style="margin-top:12px">📅 Busy times · one-off</div>
+    ${L.map(b => `<div class="hist"><span><b>${fmtDay(b.day)} ${esc(b.from)}–${esc(b.to)}</b> ${esc(b.what || '')}<br><span class="hint">by ${esc(b.by || '?')}</span></span><button class="pmini" data-act="bodel" data-bo="${esc(b.id)}">✕</button></div>`).join('') || '<div class="hint">None. Add a doctor, a trip, an extra training: penalties move out of it.</div>'}
+    <div class="bo-add"><select id="bo-day">${[0, 1, 2, 3, 4, 5, 6].map(i => { const d = addDays(ymd(), i); return `<option value="${d}">${i === 0 ? 'Today' : i === 1 ? 'Tomorrow' : fmtDay(d)}</option>`; }).join('')}</select>
+      <input type="time" id="bo-from" value="17:00"><input type="time" id="bo-to" value="19:00"><input id="bo-what" class="pin" maxlength="40" placeholder="Doctor, trip…"><button class="pbtn" data-act="boadd">+ Add</button></div>
+    <div class="hint">At most ${BUSY_MAX_H} h each, ${BUSY_MAX_N} a day. The penalties still happen, only at another free time.</div>`;
+}
 function vPenRandTop() {      // 🎲 the automatic penalties for missed sessions: the three videos and the rule
   const P = penCfg(), v = t => { const T = punType(P.tiers[t.k].type); return `<div class="penv"><div class="penv-v">${T?.video ? `<video ${vsrc(siteURL(T.video))} autoplay muted loop playsinline></video>` : '⛔'}</div><b>${t.icon} ${t.name}</b><small>${P.tiers[t.k].min} min${P.tiers[t.k].w > 0 ? '' : ' · off'}</small></div>`; };
   return `<div class="panel"><div class="kicker">🎲 Random penalties · missed sessions</div><div class="penvs">${PEN_TIERS.map(v).join('')}</div>
+    ${vBusyOnce()}
     <div class="hint" style="margin-top:8px">${P.on ? `On since ${fmtDay(P.from || ymd())}. Each session he misses = one of these the next day (at most ${P.max}), picked at random, at a secret time in his free time. 🤫 = the time; he doesn't know it.` : 'Off. Dad switches them on in Dad\'s desk → 📱 Phone → ⛔ Penalties.'}</div></div>`;
 }
 function punDetail(id) {
@@ -1603,8 +1630,17 @@ document.addEventListener('click', async e => {
   if (d.health !== undefined) return healthDetail();
   if (d.hist !== undefined) return histDetail(+d.hist);
   if (d.repw !== undefined) { REP_W = Math.max(0, Math.min(12, +d.repw)); return render(); }
+  if (d.act === 'boadd') { const day = $('#bo-day').value, from = $('#bo-from').value, to = $('#bo-to').value, what = $('#bo-what').value.trim();
+    const len = hm(to) - hm(from); if (!from || !to || len <= 0) return toast('The end must be after the start.'); if (len > BUSY_MAX_H * 60) return toast(`At most ${BUSY_MAX_H} hours. For longer, Dad sets his busy week on the desk.`, 5000);
+    if ((CFG.busyOnce || []).filter(b => b.day === day).length >= BUSY_MAX_N) return toast(`At most ${BUSY_MAX_N} busy times a day.`);
+    let moved = [];
+    if (await change(C => { C.busyOnce = [...(C.busyOnce || []).filter(b => b.day >= addDays(ymd(), -7)), { id: 'bo-' + uid().slice(0, 6), day, from, to, what, by: P.n }]; moved = penReplan(C); }, `busy ${day} ${from}–${to}`))
+      toast(moved.length ? `Added ✓ ${moved.length} penalt${moved.length === 1 ? 'y' : 'ies'} moved: ${moved.map(m => `${hhmm(m.from)} → ${hhmm(m.to)}`).join(', ')}` : 'Added ✓ No penalty was in that time.', 5000);
+    return; }
+  if (d.act === 'bodel') { const id = d.bo; return change(C => { C.busyOnce = (C.busyOnce || []).filter(b => b.id !== id); }, 'busy time removed'); }
   if (d.act === 'mailtpl') { MAIL_DRAFT = mailTemplate(); return render(); }
   if (d.act === 'mailsend') { mailDraftKeep(); const D = MAIL_DRAFT; if (!D?.title.trim() || !D.text.trim()) return toast('Write a title and the letter first.');
+    if (D.urgent && (D.quiz || []).some(x => x.q.trim() && (!x.a[0].trim() || !x.a[1].trim()))) return toast('Each question needs the right answer and at least one wrong one (or leave the question empty).', 5000);
     if (!confirm(`Send “${D.title}” to ${CFG.name || 'him'}${D.urgent ? ' as URGENT' : ''}?`)) return;
     if (await change(C => mailSend(C, { by: P.n, ...D }, siteURL(SITE.mailbox)), 'letter: ' + D.title)) { MAIL_DRAFT = null; render(); } return; }
   if (d.act === 'repshare') { const t = reportText(); try { if (navigator.share) await navigator.share({ text: t }); else { await navigator.clipboard.writeText(t); toast('Copied ✓ Paste it in a message.'); } } catch {} return; }

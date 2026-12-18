@@ -701,7 +701,7 @@ document.addEventListener('click', e => {
    Reads his log from the private data repo; writes the signed rules.
    The signing key lives only in this browser (back it up in Setup).
    ========================================================= */
-const ADMIN_VERSION = '0.8';
+const ADMIN_VERSION = '0.9';
 /* 🆕 the version on top, and a warning when a newer desk is online (e.g. this one was opened from an old copy in a folder on the PC) */
 let NEWV = '';
 const verNum = v => String(v).split('.').map(Number).reduce((a, x) => a * 1000 + (x || 0), 0);
@@ -1554,6 +1554,9 @@ function vPenDesk() {
     <div class="set-row"><span>Only between<div class="hint">Never earlier or later, even on days without sleep time.</div></span><span><input type="time" data-pen="early" value="${esc(P.early)}"> – <input type="time" data-pen="late" value="${esc(P.late)}"></span></div>
     <div class="set-row"><span>Most penalties a day</span><input type="number" min="1" max="6" data-pen="max" value="${P.max}"></div>
     <div class="set-row"><span>At least … between two penalties</span><span><input type="number" min="0" max="240" step="5" data-pen="gap" value="${P.gap}" style="width:70px"> min</span></div>
+    <div class="set-row"><span>⏰ Last-chance warning<div class="hint">Minutes before a session closes: a pop-up on his phone if it is not done. 0 = off. Comes 10–${P.warn || 40} min before (the robot runs every 30 min).</div></span><span><input type="number" min="0" max="120" step="5" data-pen="warn" value="${P.warn}" style="width:70px"> min</span></div>
+    <div class="set-row"><span>📈 Harder when he repeats it<div class="hint">2 days in a row with a miss: Hard 3× as likely. 3+ days: always Hard. A day without a miss resets it.</div></span><label class="sw"><input type="checkbox" data-pen="esc" ${P.esc ? 'checked' : ''}><i></i></label></div>
+    <div class="set-row"><span>🌟 Clean-week bonus<div class="hint">Coins after 7 days in a row without a missed session. 0 = none.</div></span><input type="number" min="0" max="5000" step="50" data-pen="bonus" value="${P.bonus}" style="width:90px"></div>
     <div class="set-row"><span>Tell him in the morning<div class="hint">A message on his phone: how many and how long, not when.</div></span><label class="sw"><input type="checkbox" data-pen="tell" ${P.tell ? 'checked' : ''}><i></i></label></div>
     ${ex ? `<div class="hint" style="margin:8px 0">Example for tomorrow if he missed ${Math.min(2, P.max)} today: ${ex}</div>` : ''}
     <div class="kicker" style="margin-top:12px">🤖 The robot</div>
@@ -1598,6 +1601,9 @@ document.addEventListener('change', e => {
   const P = { ...PEN_DEF, ...(CFG.pen || {}) }; P.tiers = { ...(P.tiers || {}) };
   if (k === 'on') { P.on = e.target.checked; if (P.on && !P.from) P.from = ymd(); }
   else if (k === 'tell') P.tell = e.target.checked;
+  else if (k === 'esc') P.esc = e.target.checked;
+  else if (k === 'warn') P.warn = Math.max(0, Math.min(120, Math.round(+e.target.value || 0)));
+  else if (k === 'bonus') P.bonus = Math.max(0, Math.min(5000, Math.round(+e.target.value || 0)));
   else if (k === 'from') P.from = e.target.value;
   else if (k === 'early' || k === 'late') P[k] = e.target.value || PEN_DEF[k];
   else if (k === 'max') P.max = Math.max(1, Math.min(6, Math.round(+e.target.value || 1)));

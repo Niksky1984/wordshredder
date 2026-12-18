@@ -746,7 +746,7 @@ function punAct(C, a) {     // a: {act: add | activate | cancel | terminate, by,
    with a secret start time (p.due) in his free time: not sleep time, not school / training / tutor (CFG.busy). Easy / Middle / Hard is chosen at random.
    Shredder Guard needs nothing new: a punishment with p.due starts by itself (punSched ↔ Pun.java), with its type's video. */
 const PEN_TIERS = [{ k: 'easy', icon: '🟢', name: 'Easy', min: 10 }, { k: 'mid', icon: '🟠', name: 'Middle', min: 20 }, { k: 'hard', icon: '🔴', name: 'Hard', min: 30 }];
-const PEN_DEF = { on: false, from: '', max: 3, gap: 30, tell: true, owner: 'Dad', early: '07:00', late: '22:00', tiers: {} };   // early / late: never before / after, even without sleep time   // tiers: {easy: {min, type (Studio punishment id), w (chance)}}
+const PEN_DEF = { on: false, from: '', max: 3, gap: 30, tell: true, owner: 'Dad', early: '07:00', late: '22:00', warn: 40, esc: true, bonus: 0, tiers: {} };   // warn: ⏰ last-chance message N min before a session closes (0 = off) · esc: 📈 2 days in a row = Hard more likely, 3+ = always Hard · bonus: 🌟 coins for a clean week (0 = off)   // early / late: never before / after, even without sleep time   // tiers: {easy: {min, type (Studio punishment id), w (chance)}}
 function penCfg(C = CFG) {
   const p = { ...PEN_DEF, ...(C?.pen || {}) };
   p.tiers = Object.fromEntries(PEN_TIERS.map(t => [t.k, { ...t, type: 'pen-' + t.k, w: 1, ...(p.tiers?.[t.k] || {}) }]));   // Studio types pen-easy / pen-mid / pen-hard = the penalty videos
@@ -754,8 +754,9 @@ function penCfg(C = CFG) {
 }
 // 🏫 busy time each week: CFG.busy = [[{from, to, what}] × 7] (0 = Sunday): school, training, tutor. No penalty starts or runs then.
 const busyDay = (C, w) => (Array.isArray(C?.busy?.[w]) ? C.busy[w] : []).filter(b => b && b.from && b.to);
-const busyAt = (C, ms) => { const d = new Date(ms), m = d.getHours() * 60 + d.getMinutes();
-  return busyDay(C, d.getDay()).some(b => { const a = hm(b.from), e = hm(b.to); return a <= e ? m >= a && m < e : m >= a || m < e; }); };
+// 📅 one-off busy times (Mom / Dad in the remote): CFG.busyOnce = [{id, day, from, to, what, by}]. Only the penalties' times move, never their number.
+const busyAt = (C, ms) => { const d = new Date(ms), m = d.getHours() * 60 + d.getMinutes(), dy = ymd(d), inside = b => { const a = hm(b.from), e = hm(b.to); return a <= e ? m >= a && m < e : m >= a || m < e; };
+  return busyDay(C, d.getDay()).some(inside) || (C?.busyOnce || []).some(b => b && b.day === dy && b.from && b.to && inside(b)); };
 function penFree(C, day) {                                   // his free time on a day: [[fromMs, toMs]] (awake, not busy)
   const night = { ...CFG_DEFAULT.control.night, ...(C.control?.night || {}) }, [y, mo, d] = day.split('-').map(Number), out = [], P = penCfg(C), e0 = hm(P.early || '00:00');
   let e1 = hm(P.late || '00:00') || 1440; if (e1 <= e0) e1 = 1440;   // "until 00:00" = until midnight; a window that makes no sense = the whole day
@@ -763,14 +764,21 @@ function penFree(C, day) {                                   // his free time on
     if (!free) continue; if (last && last[1] === t) last[1] = t + 60000; else out.push([t, t + 60000]); }
   return out;
 }
-function penTier(P, rnd) { const L = PEN_TIERS.map(t => P.tiers[t.k]).filter(t => t.w > 0 && t.min > 0), sum = L.reduce((a, t) => a + t.w, 0);
+function penTier(P, rnd, streak = 1) {                       // 📈 streak = days in a row with a missed session: 2 = Hard 3× as likely, Easy half; 3+ = always Hard
+  if (P.esc && streak >= 3 && P.tiers.hard.min > 0) return P.tiers.hard;
+  const L = PEN_TIERS.map(t => ({ ...P.tiers[t.k], w: P.tiers[t.k].w * (P.esc && streak === 2 ? (t.k === 'hard' ? 3 : t.k === 'easy' ? .5 : 1) : 1) })).filter(t => t.w > 0 && t.min > 0), sum = L.reduce((a, t) => a + t.w, 0);
   let x = rnd() * sum; for (const t of L) { if ((x -= t.w) < 0) return t; } return L[L.length - 1] || P.tiers.easy; }
-function penPlan(C, day, n, rnd = Math.random, now = Date.now()) {   // n penalties on `day`: [{k, icon, name, min, type, due}]
+function penPlan(C, day, n, rnd = Math.random, now = Date.now(), streak = 1, skip = '') {   // n penalties on `day`: [{k, icon, name, min, type, due}]
+  const P = penCfg(C);
+  const taken = (C.puns || []).filter(p => p.st === 'wait' && p.due && p.id !== skip).map(p => [p.due, p.due + p.min * 60000]);   // never close to another secret one
+  return Array.from({ length: n }, () => { const T = penTier(P, rnd, streak), due = penPlace(C, day, T.min * 60000, taken, rnd, now); taken.push([due, due + T.min * 60000]); return { ...T, due }; })
+    .sort((a, b) => a.due - b.due);
+}
+function penPlace(C, day, ms, taken, rnd, now) {             // one secret start time for ms of penalty on `day` (or the day after), away from `taken`
   const P = penCfg(C), gap = Math.max(0, P.gap) * 60000, soon = Math.ceil(now / 60000) * 60000 + 10 * 60000;
-  const taken = (C.puns || []).filter(p => p.st === 'wait' && p.due).map(p => [p.due, p.due + p.min * 60000]);   // never close to another secret one
   const free = [day, addDays(day, 1)].map(d => penFree(C, d).map(([a, b]) => [Math.max(a, soon), b]).filter(([a, b]) => b > a));
-  return Array.from({ length: n }, () => {
-    const T = penTier(P, rnd), ms = T.min * 60000; let due = null;
+  {
+    let due = null;
     for (const F of free) {                                  // that day first; only if it has no room left, the day after
       const ok = []; for (const [a, b] of F) for (let t = a; t + ms <= b; t += 60000) if (taken.every(([x, y]) => t + ms + gap <= x || t >= y + gap)) ok.push(t);
       if (ok.length) { due = ok[Math.floor(rnd() * ok.length)]; break; }
@@ -778,27 +786,59 @@ function penPlan(C, day, n, rnd = Math.random, now = Date.now()) {   // n penalt
     if (due === null) { const aw = penFree({ ...C, busy: [], pen: { ...(C.pen || {}), early: '', late: '' } }, day).filter(([a, b]) => b > soon);   // no free time at all: any awake time that day, never at night
       due = aw.length ? Math.max(aw[0][0], soon) : (free[1][0] || [soon])[0];
       for (let i = 0; i < 20; i++) { const hit = taken.find(([x, y]) => !(due + ms + gap <= x || due >= y + gap)); if (!hit) break; due = hit[1] + gap; } }   // after the others, never on top of them
-    taken.push([due, due + ms]); return { ...T, due };
-  }).sort((a, b) => a.due - b.due);
+    return due;
+  }
+}
+const penFits = (C, p) => { const F = penFree(C, ymd(new Date(p.due))); return F.some(([a, b]) => p.due >= a && p.due + p.min * 60000 <= b); };
+function penReplan(C, now = Date.now(), rnd = Math.random) {   // 📅 a busy time was added later: secret penalties that now fall into it move (same day if possible)
+  const moved = [];
+  for (const p of (C.puns || []).filter(p => p.auto && p.st === 'wait' && p.due > now + 120000 && !penFits(C, p))) {
+    const taken = (C.puns || []).filter(q => q.st === 'wait' && q.due && q.id !== p.id).map(q => [q.due, q.due + q.min * 60000]);
+    const due = penPlace(C, ymd(new Date(p.due)), p.min * 60000, taken, rnd, now); if (due !== p.due) { moved.push({ id: p.id, from: p.due, to: due }); p.due = due; }
+  }
+  return moved;
+}
+function penStreak(C, day, missed) {                       // days in a row with a missed session, ending on `day`
+  if (!missed) return 0; let n = 1;
+  for (let d = addDays(day, -1); C.penDone?.[d]?.missed > 0 && n < 30; d = addDays(d, -1)) n++;
+  return n;
 }
 const penMissed = d => dayStatus(d, new Date(`${addDays(d, 1)}T12:00`)).filter(s => s === 'missed').length;   // uses CFG / LOG
 function penApply(C, day, missed, o = {}) {                 // day = the day he missed them; adds the penalties for the next day. o: {now, rnd, types}
   const now = o.now || Date.now(), P = penCfg(C), n = Math.max(0, Math.min(missed, P.max)), at = addDays(day, 1);
   C.puns = C.puns || []; punTidy(C, now);
   const name = t => { const s = (o.types || []).find(x => x.id === t.type); return s?.name || `${t.icon} ${t.name} penalty`; };
-  const add = penPlan(C, at, n, o.rnd || Math.random, now).map((t, i) => ({ id: `p-a${day.replace(/-/g, '')}${i}`, type: t.type || 'pen-' + t.k, name: name(t), owner: P.owner,
+  const streak = penStreak(C, day, missed);
+  const add = penPlan(C, at, n, o.rnd || Math.random, now, streak).map((t, i) => ({ id: `p-a${day.replace(/-/g, '')}${i}`, type: t.type || 'pen-' + t.k, name: name(t), owner: P.owner,
     min: t.min, at: now, st: 'wait', due: t.due, auto: day, tier: t.k, note: `${missed} missed session${missed === 1 ? '' : 's'} on ${day}` }));
   C.puns.push(...add);
-  C.penDone = Object.fromEntries([...Object.entries(C.penDone || {}), [day, { missed, n, at: now }]].sort().slice(-40));
+  C.penDone = Object.fromEntries([...Object.entries(C.penDone || {}), [day, { missed, n, at: now, ...(streak > 1 ? { streak } : {}) }]].sort().slice(-40));
   if (add.length && P.tell) sendMsg(C, { kind: 'msg', by: P.owner, title: `⛔ ${add.length} penalt${add.length === 1 ? 'y' : 'ies'} today`,
-    text: `You missed ${missed} session${missed === 1 ? '' : 's'} yesterday. ${add.length === 1 ? 'It starts' : 'They start'} by surprise in your free time today: ${add.map(t => t.min + ' min').join(' + ')}.` });
+    text: `You missed ${missed} session${missed === 1 ? '' : 's'} yesterday. ${add.length === 1 ? 'It starts' : 'They start'} by surprise in your free time today: ${add.map(t => t.min + ' min').join(' + ')}.${P.esc && streak >= 3 ? ` ${streak} days in a row: only Hard now.` : P.esc && streak === 2 ? ' 2 days in a row: Hard is more likely.' : ''}` });
+  // 🌟 a clean week: 7 days in a row without a missed session (since penalties started) → bonus coins, once per 7 days
+  if (!missed && P.bonus > 0) { const week = Array.from({ length: 7 }, (_, i) => addDays(day, -i));
+    if (week.every(d => C.penDone?.[d] && C.penDone[d].missed === 0 && (!P.from || d >= P.from)) && !(C.penBonus && C.penBonus > addDays(day, -7))) {
+      C.bank = [...(C.bank || []), { id: 'b-pen' + day.replace(/-/g, ''), at: now, amount: Math.round(P.bonus), note: '🌟 Clean week: no missed session' }]; C.penBonus = day; o.bonus = P.bonus;
+      sendMsg(C, { kind: 'gift', by: P.owner, title: `🌟 Clean week! +${Math.round(P.bonus)} coins`, text: '7 days without a missed session. No penalties, and a bonus. Keep it going!' }); } }
   return add;
+}
+/* ⏰ last chance: N min before a session window closes and it is not done, a message pops up on his phone (the robot sends it). CFG.penWarned = {day: [slot]} */
+function penWarn(C, now = Date.now()) {                     // uses CFG / LOG (his sessions); returns the slots warned now
+  const P = penCfg(C), d = new Date(now), today = ymd(d); if (!P.on || !P.warn || (P.from && today < P.from)) return [];
+  const st = dayStatus(today, d), m = d.getHours() * 60 + d.getMinutes(), done = C.penWarned?.[today] || [], out = [];
+  st.forEach((s, i) => { const sl = C.slots?.[i]; if (s !== 'open' || !sl || done.includes(i)) return; const left = hm(sl.to) - m; if (left > 0 && left <= P.warn) out.push(i); });
+  if (!out.length) return out;
+  C.penWarned = Object.fromEntries([...Object.entries(C.penWarned || {}).filter(([k]) => k >= addDays(today, -3)), [today, [...done, ...out]]]);
+  for (const i of out) sendMsg(C, { kind: 'msg', by: P.owner, title: `⏰ Last chance: ${C.slots[i].from}–${C.slots[i].to} session`,
+    text: `It closes at ${C.slots[i].to} and it is not done yet. Miss it = a penalty tomorrow. Open Word Shredder now!` });
+  return out;
 }
 const penToday = (C = CFG, d = ymd()) => (C.puns || []).filter(p => p.auto && p.auto === addDays(d, -1));   // today's penalties (for yesterday)
 /* 📬 mailbox: letters from Mom / Dad (CFG.mail, last 40): {id, at, by, title, text, urgent}. A new one pops up on his phone as a 📦 delivery
    (Shredder Guard shows it as a message with the Studio "mailbox" video; Word Shredder opens the box). He reads them in 📬 Mailbox; read times → log/state.json mailRead. */
-function mailSend(C, m, url) {                              // m: {by, title, text, urgent}
-  const L = { id: 'l-' + uid().slice(0, 8), at: Date.now(), by: m.by, title: String(m.title || '').slice(0, 120), text: String(m.text || '').slice(0, 4000), urgent: !!m.urgent };
+function mailSend(C, m, url) {                              // m: {by, title, text, urgent, quiz: [{q, a: [right, wrong, wrong]}]}
+  const quiz = (m.urgent && Array.isArray(m.quiz) ? m.quiz : []).map(x => ({ q: String(x.q || '').trim().slice(0, 200), a: (x.a || []).map(s => String(s || '').trim().slice(0, 80)).filter(Boolean).slice(0, 3) })).filter(x => x.q && x.a.length >= 2).slice(0, 3);
+  const L = { id: 'l-' + uid().slice(0, 8), at: Date.now(), by: m.by, title: String(m.title || '').slice(0, 120), text: String(m.text || '').slice(0, 4000), urgent: !!m.urgent, ...(quiz.length ? { quiz } : {}) };   // 🧠 quiz: he answers before he can accept
   C.mail = [...(C.mail || []), L].slice(-40);
   sendMsg(C, { kind: 'msg', by: m.by, title: `${L.urgent ? '❗ URGENT · ' : ''}📬 A letter from ${m.by}`, text: `“${L.title}” — open Word Shredder → 📬 Mailbox to read it.`, ...(url ? { url, anim: 'mailbox' } : {}), mail: L.id });
   return L;

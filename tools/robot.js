@@ -11,7 +11,7 @@ async function main() {
   vm.createContext(ctx);
   vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'shared.js'), 'utf8') + `
 ;var CFG = structuredClone(CFG_DEFAULT), LOG = []; const clock = () => new Date();
-this.api = { set: (c, l) => { CFG = c; LOG = l; }, ymd, addDays, penCfg, penMissed, penApply, ghClient, b64, SIG, SIGH, CFG_DEFAULT, fmtDur: typeof fmtDur === 'function' ? fmtDur : null };`, ctx);
+this.api = { set: (c, l) => { CFG = c; LOG = l; }, ymd, addDays, penCfg, penMissed, penApply, penWarn, penReplan, ghClient, b64, SIG, SIGH, CFG_DEFAULT, fmtDur: typeof fmtDur === 'function' ? fmtDur : null };`, ctx);
   const A = ctx.api, gh = A.ghClient(() => ({ owner: env.OWNER || 'Niksky1984', token: env.DATA_TOKEN }));
   const read = async p => { if (env['FAKE_' + p]) return { text: fs.readFileSync(env['FAKE_' + p], 'utf8'), sha: 'fake' }; return gh.text(p); };
 
@@ -48,10 +48,14 @@ this.api = { set: (c, l) => { CFG = c; LOG = l; }, ymd, addDays, penCfg, penMiss
   // 3. every day since penalties were switched on (at most the last 2: if the robot missed a night), not done yet, up to yesterday
   let types = []; try { types = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'content', 'words.json'), 'utf8')).media?.punish || []; } catch {}
   const days = []; for (let d = A.addDays(today, -2); d < today; d = A.addDays(d, 1)) if ((!P.from || d >= P.from) && !cfg.penDone?.[d]) days.push(d);
-  if (!days.length) return console.log(`${today}: nothing to do`);
-  const added = [], lines = [];
-  for (const d of days) { const missed = A.penMissed(d), a = A.penApply(cfg, d, missed, { now, types }); added.push(...a);
-    lines.push(`${d}: missed ${missed} → ${a.map(p => `${p.name} ${p.min} min at ${new Date(p.due).toTimeString().slice(0, 5)} (${A.ymd(new Date(p.due))})`).join(', ') || 'no penalty'}`); }
+  const added = [], lines = [], hhmm = t => new Date(t).toTimeString().slice(0, 5);
+  for (const d of days) { const o = { now, types }, missed = A.penMissed(d), a = A.penApply(cfg, d, missed, o); added.push(...a);
+    lines.push(`${d}: missed ${missed} → ${a.map(p => `${p.name} ${p.min} min at ${hhmm(p.due)} (${A.ymd(new Date(p.due))})`).join(', ') || 'no penalty'}${cfg.penDone[d]?.streak ? ` · ${cfg.penDone[d].streak} days in a row` : ''}${o.bonus ? ` · 🌟 clean week: +${o.bonus} coins` : ''}`); }
+  // ⏰ last-chance messages, and 📅 penalties that a new busy time now covers move to free time
+  const warned = A.penWarn(cfg, now), moved = A.penReplan(cfg, now);
+  if (warned.length) lines.push(`⏰ last chance sent: ${warned.map(i => `${cfg.slots[i].from}–${cfg.slots[i].to}`).join(', ')}`);
+  if (moved.length) lines.push(`📅 moved (busy time): ${moved.map(m => `${hhmm(m.from)} → ${hhmm(m.to)}`).join(', ')}`);
+  if (!lines.length) return console.log(`${today} ${hhmm(now)}: nothing to do`);
   lines.forEach(l => console.log(l));
   if (dry) return console.log('DRY: nothing written');
 
@@ -59,12 +63,12 @@ this.api = { set: (c, l) => { CFG = c; LOG = l; }, ymd, addDays, penCfg, penMiss
   cfg.v = Math.max(cfg.v || 0, now);
   const text = JSON.stringify(cfg), key = await crypto.subtle.importKey('jwk', K.priv, A.SIG, false, ['sign']);
   const sig = A.b64.enc(await crypto.subtle.sign(A.SIGH, key, new TextEncoder().encode(text)));
-  await gh.put('rules.json', A.b64.utf8(JSON.stringify({ text, sig, kid: K.id })), `🤖 penalties: ${days.join(', ')}`, f.sha, true);
+  await gh.put('rules.json', A.b64.utf8(JSON.stringify({ text, sig, kid: K.id })), `🤖 ${[days.length ? 'penalties ' + days.join(', ') : '', warned.length ? 'last chance' : '', moved.length ? 'moved' : ''].filter(Boolean).join(' · ')}`, f.sha, true);
   console.log('saved');
 
   // 5. tell Mom and Dad (ntfy), if alerts are on
   const n = cfg.notify || {};
-  if (added.length && n.on && n.topic && n.ev?.punish !== false) await fetch(n.server || 'https://ntfy.sh', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ topic: n.topic, title: `🤖 ${added.length} penalt${added.length === 1 ? 'y' : 'ies'} for ${cfg.name || 'him'}`, message: lines.join('\n'), tags: ['no_entry'], priority: 3 }) }).catch(() => {});
+  if ((added.length || moved.length) && n.on && n.topic && n.ev?.punish !== false) await fetch(n.server || 'https://ntfy.sh', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ topic: n.topic, title: added.length ? `🤖 ${added.length} penalt${added.length === 1 ? 'y' : 'ies'} for ${cfg.name || 'him'}` : `🤖 Penalty times moved (busy time)`, message: lines.join('\n'), tags: ['no_entry'], priority: 3 }) }).catch(() => {});
 }
 main().catch(e => { console.error('robot:', e.message); process.exit(1); });

@@ -405,7 +405,10 @@ div#snow{position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.5;
 .mail-dlv.urgent{border:2px solid #ff6b5b}.mail-dlg{max-width:520px;width:100%;max-height:86vh;overflow:auto}.mail-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
 .mail-row{display:flex;gap:10px;align-items:center;width:100%;text-align:left;padding:12px;margin:6px 0;border-radius:14px;background:var(--surface2,rgba(255,255,255,.06));border:1px solid transparent;color:inherit}
 .mail-row span:first-child{font-size:24px}.mail-row b{display:block}.mail-row small{opacity:.7}.mail-row.new{border-color:rgba(255,200,90,.6)}.mail-row.new b{color:#ffd36a}.mail-row.urgent.new{border-color:#ff6b5b}
-.mail-t{margin:4px 0}.mail-ack:disabled{opacity:.45;filter:grayscale(.6)}.mail-body{text-align:left;white-space:pre-wrap;line-height:1.5;margin-top:12px;font-size:16px;overflow-wrap:anywhere}
+.mail-t{margin:4px 0}.mail-ack:disabled{opacity:.45;filter:grayscale(.6)}
+.mail-qz{margin-top:16px;text-align:left}.mail-q{padding:10px;border-radius:14px;background:rgba(255,255,255,.05);margin:8px 0;border:1px solid transparent}.mail-q>b{display:block;margin-bottom:6px}
+.mail-q.ok{border-color:rgba(90,210,130,.6)}.mail-o{display:block;width:100%;text-align:left;padding:10px 12px;margin:5px 0;border-radius:10px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);color:inherit;font-size:15px}
+.mail-o.right{background:rgba(90,210,130,.25);border-color:#5ad282}.mail-o.wrong{background:rgba(255,75,58,.2);border-color:#ff6b5b;text-decoration:line-through;opacity:.7}.mail-q.shake{animation:mqshake .4s}@keyframes mqshake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}.mail-body{text-align:left;white-space:pre-wrap;line-height:1.5;margin-top:12px;font-size:16px;overflow-wrap:anywhere}
 .pen-b.hot{border-color:#ff6b5b;background:rgba(255,75,58,.14)}.pen-b.ok{opacity:.85}
 .dlg.odd{text-align:center;padding-top:12px}.odd-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px}.odd-top .pill{cursor:pointer}
 .odd-bar{height:5px;border-radius:3px;background:rgba(255,255,255,.1);margin:8px 0 10px;overflow:hidden}.odd-bar i{display:block;height:100%;background:linear-gradient(90deg,#c08cff,#6fd3ff);transition:width 1s linear}
@@ -783,7 +786,7 @@ const gState = () => ({ unit: gCur(), total: G_UNITS.length, seen: Object.keys(G
    Words/media: content/words.json (published from Studio)
    Storage: IndexedDB · Rules (schedule, rewards): CFG
    ========================================================= */
-const APP_VERSION = '2.10';   // 0.1 app + Studio · 0.2 online link, signed rules, admin page · 0.3 avatar, real snow · 0.4 irregular verbs
+const APP_VERSION = '2.11';   // 0.1 app + Studio · 0.2 online link, signed rules, admin page · 0.3 avatar, real snow · 0.4 irregular verbs
 const REVIEW_DAYS = [2, 5, 12, 30, 60, 120];
 const ACTIVE_CAP = 12;                                   // items in rotation at a time
 const MEDIA_KEYS = ['home', 'done', 'ok', 'bad', 'alert', 'border', 'mom_reward', 'dad_reward', 'clock', 'mom_pun_off', 'dad_pun_off', 'mailbox'];   // 📬 the 1:1 delivery box   // ⏱ punishment clock frame + 🔓 Mom's / Dad's "punishment: unlocked"   // 🏆 Mom's / Dad's 1:1 reward clip   // … · 🖼️ border: Dad's screen frame over the 9:16 clips        // home scene · session-finished video · correct / wrong reaction
@@ -989,8 +992,8 @@ PCLK.redraw = () => { if (tab === 'home') renderHome(); };
 PCLK.mount = () => { if (tab === 'home' && !PCLK.busy) { PCLK.busy = true; renderHome().finally(() => { PCLK.busy = false; }); } };
 /* 📬 mailbox: letters from Mom / Dad (CFG.mail). A new letter arrives as a 📦 delivery pop-up (Studio → 📬 Mailbox, a 1:1 video);
    urgent ones can't be put off. When he opens a letter, the time goes to log/state.json mailRead (the remotes show "read"). */
-let MAIL_READ = null, MAIL_ACK = null; const MAIL_SHOWN = new Set();
-async function mailLoad() { if (!MAIL_READ) MAIL_READ = (await kvGet('mailRead')) || {}; if (!MAIL_ACK) MAIL_ACK = (await kvGet('mailAck')) || {}; return MAIL_READ; }
+let MAIL_READ = null, MAIL_ACK = null, MAIL_QZ = null; const MAIL_SHOWN = new Set(), MAIL_OK = {};   // MAIL_OK: questions answered right in this letter view
+async function mailLoad() { if (!MAIL_READ) MAIL_READ = (await kvGet('mailRead')) || {}; if (!MAIL_ACK) MAIL_ACK = (await kvGet('mailAck')) || {}; if (!MAIL_QZ) MAIL_QZ = (await kvGet('mailQuiz')) || {}; return MAIL_READ; }
 // ❗ an urgent letter is not done until he taps "All read, understood and accepted" (time → log/state.json mailAck): until then it keeps coming back
 const mailOwed = m => m.urgent && !MAIL_ACK?.[m.id];
 const mailUnread = () => (CFG.mail || []).filter(m => !MAIL_READ?.[m.id] || mailOwed(m));
@@ -1022,10 +1025,12 @@ async function openMail(id = '') {
     const L = (CFG.mail || []).slice().reverse(), m = L.find(x => x.id === cur);
     if (m) {
       if (!MAIL_READ[m.id]) { MAIL_READ[m.id] = Date.now(); await kvSet('mailRead', MAIL_READ); syncData?.(); }
-      const owe = mailOwed(m);
+      const owe = mailOwed(m); delete box.dataset.end;
       box.innerHTML = `<div class="mail-head">${owe ? '<span></span><span class="hint">Read to the end ↓</span>' : '<button class="pill" data-m="">‹ Mailbox</button><button class="pill" data-m="x">✕</button>'}</div>
         ${m.urgent ? '<div class="mail-urg">❗ URGENT · IMPORTANT</div>' : ''}<h2 class="mail-t">${esc(m.title)}</h2><div class="hint">From ${esc(m.by)} · ${when(m.at)}</div>
         <div class="mail-body">${esc(m.text)}</div>
+        ${owe && m.quiz?.length ? `<div class="mail-qz"><div class="kicker">🧠 Did you understand? Answer to accept.</div>${m.quiz.map((x, qi) => { const ord = mailShuffle(x.a.length, m.id + qi);
+            return `<div class="mail-q ${MAIL_OK[m.id + qi] ? 'ok' : ''}"><b>${qi + 1}. ${esc(x.q)}</b>${ord.map(j => `<button class="mail-o ${MAIL_OK[m.id + qi] && j === 0 ? 'right' : ''}" data-qa="${qi}:${j}" ${MAIL_OK[m.id + qi] ? 'disabled' : ''}>${esc(x.a[j])}</button>`).join('')}</div>`; }).join('')}</div>` : ''}
         ${owe ? `<button class="primary mail-ack" style="min-height:52px;margin-top:14px" data-ack="${esc(m.id)}" disabled>✅ All read, understood and accepted</button><div class="hint mail-ack-h" style="text-align:center;margin-top:6px">Scroll to the end of the letter first.</div>`
           : `${m.urgent && MAIL_ACK[m.id] ? `<div class="hint" style="margin-top:12px">✅ You confirmed: read, understood and accepted · ${when(MAIL_ACK[m.id])}</div>` : ''}<button class="primary" style="height:48px;margin-top:12px" data-m="">Got it</button>`}`;
       box.scrollTop = 0; if (owe) mailAckCheck(box);
@@ -1036,16 +1041,28 @@ async function openMail(id = '') {
   };
   box.addEventListener('scroll', () => mailAckCheck(box), { passive: true });
   box.addEventListener('click', async e => {
+    const o = e.target.closest('[data-qa]');
+    if (o && !o.disabled) { const [qi, j] = o.dataset.qa.split(':').map(Number), id = box.querySelector('[data-ack]')?.dataset.ack, q = o.closest('.mail-q');
+      if (j === 0) { MAIL_OK[id + qi] = 1; q.classList.add('ok'); o.classList.add('right'); q.querySelectorAll('.mail-o').forEach(x => x.disabled = true); }
+      else { MAIL_QZ[id] = (MAIL_QZ[id] || 0) + 1; await kvSet('mailQuiz', MAIL_QZ); o.classList.add('wrong'); o.disabled = true; q.classList.remove('shake'); void q.offsetWidth; q.classList.add('shake'); toast('❌ No. Read the letter again.', 2500); }
+      return mailAckCheck(box); }
     const a = e.target.closest('[data-ack]');
     if (a && !a.disabled) { const m = (CFG.mail || []).find(x => x.id === a.dataset.ack); MAIL_ACK[a.dataset.ack] = Date.now(); await kvSet('mailAck', MAIL_ACK); syncData?.();
-      notify('request', `✅ ${CFG.name || 'He'} accepted your letter`, `“${m?.title || ''}”: all read, understood and accepted.`, ['white_check_mark']);
+      notify('request', `✅ ${CFG.name || 'He'} accepted your letter`, `“${m?.title || ''}”: all read, understood and accepted.${m?.quiz ? ` Questions: ${MAIL_QZ[m.id] ? MAIL_QZ[m.id] + ' wrong tr' + (MAIL_QZ[m.id] === 1 ? 'y' : 'ies') : 'all right first time'}.` : ''}`, ['white_check_mark']);
       toast('✅ Confirmed. ' + (m?.by || 'Dad') + ' sees it.', 3500); return show(a.dataset.ack); }
     const b = e.target.closest('[data-m]'); if (!b) return; if (b.dataset.m === 'x') { sc.close(); if (tab === 'home') renderHome(); } else show(b.dataset.m); });
   show(id);
 }
+function mailShuffle(n, seed) {                  // the same order every time he opens it, but the right answer anywhere
+  let h = 2166136261; for (const c of seed) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+  const r = () => ((h = Math.imul(h ^ (h >>> 15), 2246822507) ^ Math.imul(h ^ (h >>> 13), 3266489909)) >>> 0) / 4294967296, o = [...Array(n).keys()];
+  for (let i = n - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; } return o;
+}
 function mailAckCheck(box) {                     // the button wakes up only once he has scrolled to the end
   const b = box.querySelector('.mail-ack'); if (!b || !b.disabled) return;
-  if (box.scrollTop + box.clientHeight >= box.scrollHeight - 24) { b.disabled = false; box.querySelector('.mail-ack-h')?.remove(); }
+  if (box.scrollTop + box.clientHeight >= box.scrollHeight - 24) box.dataset.end = 1;
+  const qz = [...box.querySelectorAll('.mail-q')], left = qz.filter(q => !q.classList.contains('ok')).length, h = box.querySelector('.mail-ack-h');
+  if (box.dataset.end && !left) { b.disabled = false; h?.remove(); } else if (h) h.textContent = box.dataset.end ? `Answer the ${left} question${left === 1 ? '' : 's'} first.` : 'Scroll to the end of the letter first.';
 }
 /* ⛔ the automatic penalties: what he gets today for yesterday, and what today's missed sessions will cost tomorrow */
 function penCard() {
@@ -1053,7 +1070,8 @@ function penCard() {
   const wait = penToday().filter(p => ['sched', 'wait', 'queued'].includes(punState(p))), st = dayStatus(), miss = Math.min(P.max, st.filter(s => s === 'missed').length), left = st.filter(s => s === 'open' || s === 'later').length;
   const parts = [];
   if (wait.length) parts.push(`<div class="ev-banner pen-b hot"><span>⛔</span><div><b>${wait.length} penalt${wait.length === 1 ? 'y' : 'ies'} today: ${wait.map(p => `${PEN_TIERS.find(t => t.k === p.tier)?.icon || ''} ${p.min} min`).join(' + ')}</b><small>For yesterday's missed sessions. ${wait.length === 1 ? 'It starts' : 'They start'} by surprise in your free time.</small></div></div>`);
-  if (miss) parts.push(`<div class="ev-banner pen-b"><span>⚠️</span><div><b>Missed today: ${miss} → ${miss} penalt${miss === 1 ? 'y' : 'ies'} tomorrow</b><small>${left ? `Do the other ${left} session${left === 1 ? '' : 's'}, or it gets worse.` : 'Tomorrow, at a surprise time.'}</small></div></div>`);
+  const sk = miss ? penStreak(CFG, ymd(), miss) : 0, skT = P.esc && sk >= 3 ? ` ${sk} days in a row: they will all be Hard.` : P.esc && sk === 2 ? ' 2 days in a row: Hard is more likely.' : '';
+  if (miss) parts.push(`<div class="ev-banner pen-b"><span>⚠️</span><div><b>Missed today: ${miss} → ${miss} penalt${miss === 1 ? 'y' : 'ies'} tomorrow</b><small>${left ? `Do the other ${left} session${left === 1 ? '' : 's'}, or it gets worse.` : 'Tomorrow, at a surprise time.'}${skT}</small></div></div>`);
   else if (left && !wait.length) parts.push(`<div class="ev-banner pen-b ok"><span>✅</span><div><b>No penalties so far</b><small>${left} session${left === 1 ? '' : 's'} to go today. Each one you miss = a penalty tomorrow.</small></div></div>`);
   return parts.join('');
 }
@@ -2270,9 +2288,9 @@ async function pushLog() {
     LOG.forEach(x => { if (x.day.startsWith(m)) x.synced = true; });
     await kvSet('sessions', LOG); await kvSet('shas', shas);
   }
-  const state = { v: 1, updated: Date.now(), tz: new Date().getTimezoneOffset(), mailRead: (await kvGet('mailRead')) || {}, mailAck: (await kvGet('mailAck')) || {}, app: APP_VERSION, cfgV: CFG.v || 0, learned: learnedCount(), peak: peakLearned(), verbs: verbLearned(), vpeak: peakVerbs(), verbTotal: verbList().length,
+  const state = { v: 1, updated: Date.now(), tz: new Date().getTimezoneOffset(), mailRead: (await kvGet('mailRead')) || {}, mailAck: (await kvGet('mailAck')) || {}, mailQuiz: (await kvGet('mailQuiz')) || {}, app: APP_VERSION, cfgV: CFG.v || 0, learned: learnedCount(), peak: peakLearned(), verbs: verbLearned(), vpeak: peakVerbs(), verbTotal: verbList().length,
     items: words.map(w => ({ id: w.id, en: w.en, ...(isVerb(w) ? { verb: 1 } : { tier: tierOfWord(w) }), count: w.count || 0, learned: !!w.learned, seen: w.seen || 0, wrong: w.wrong || 0, lastSeen: w.lastSeen || 0, stage: w.stage || 0, nextReview: w.nextReview || 0, learnedAt: w.learnedAt || 0, lapses: w.lapses || 0, lastWrong: w.lastWrong || 0, wt: w.wt || {}, pace: w.pace || 1 })), events: EV.slice(-300), requests: REQ.filter((q, i) => q.deal || q.chore || q.rw || i >= REQ.length - 200), coins: treasury(REQ).balance, goal: GOAL, tier: myTier(), runs: RUNS.length, best: bestRun(), grammar: gState() };
-  const sig = JSON.stringify([JSON.stringify(state.mailRead), JSON.stringify(state.mailAck), JSON.stringify(state.requests), state.goal, state.learned, state.peak, state.verbs, state.vpeak, state.cfgV, state.items.map(i => [i.count, i.learned, i.seen, i.wrong, i.nextReview, i.lapses]), EV.length, JSON.stringify(G.st), G.unit]);
+  const sig = JSON.stringify([JSON.stringify(state.mailRead), JSON.stringify(state.mailAck), JSON.stringify(state.mailQuiz), JSON.stringify(state.requests), state.goal, state.learned, state.peak, state.verbs, state.vpeak, state.cfgV, state.items.map(i => [i.count, i.learned, i.seen, i.wrong, i.nextReview, i.lapses]), EV.length, JSON.stringify(G.st), G.unit]);
   if (months.length || sig !== await kvGet('stateSig')) { shas['log/state.json'] = await gh.put('log/state.json', b64.utf8(JSON.stringify(state)), 'state', shas['log/state.json'] || undefined); await kvSet('shas', shas); await kvSet('stateSig', sig); }
 }
 /* ---------- backup: a new or wiped phone gets his progress back from Dad's private repo ---------- */

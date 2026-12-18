@@ -48,6 +48,15 @@ Then **Publish to site** (Studio) or **Save & send to his phone** (admin page).
 
 100 verbs built into Studio, in learning order (10 sets of 10). Verbs have **their own button** (home screen and Verbs tab), their own blue practice window and their own score. Verb practice never fills a word session and does not count for word levels; word sessions contain no verbs. Admin page → Rules: *Verb practice length* (default 5 min) and *Irregular verbs in rotation* (default 6). Rewards can use the rule *Every N irregular verbs learned*. First meeting: pick the right forms out of 6. After that: type **both** the past simple and the past participle; one wrong form = miss. Both learnt/learned, burnt/burned, was/were and got/gotten are accepted. His **Verbs** tab shows the sets and his progress.
 
+## New in 2.11 · ⏰ last chance · 📈 escalation · 🌟 clean week · 🧠 letter check · 📅 one-off busy times
+
+- **⏰ Last chance**: 40 min before a session closes (Dad's desk → ⛔ Penalties, 0 = off), if it is not done, a pop-up on his phone: "Miss it = a penalty tomorrow". The robot sends it (every 30 min, so it comes 10–40 min before).
+- **📈 Harder when he repeats it**: 2 days in a row with a missed session = Hard 3× as likely; 3+ days = always Hard. One clean day resets it. His app and the morning message tell him.
+- **🌟 Clean-week bonus** (desk, 0 = off): coins after 7 days in a row without a missed session.
+- **🛡️ Robot watchdog**: if yesterday's penalties are not given by 01:30 his time, Mom and Dad get "🤖 No penalties given for …".
+- **🧠 Did you understand?**: an urgent letter can have up to 3 questions (the 📝 Penalty rule letter fills them in). ✅ Accept wakes up only after the end of the letter AND all answers right; wrong tries are counted and shown in the remote.
+- **📅 One-off busy times** (remote → 🎲 Random penalties): "Sat 17:30–19:00 Doctor". Penalties in that time move to other free time; their number never changes. At most 6 h each, 3 a day.
+
 ## New in 2.10 · ✅ Urgent letters must be accepted
 
 - A ❗ urgent letter has no ✕ and no way back: he scrolls to the end and taps **✅ All read, understood and accepted**. Until then the 📦 delivery keeps coming back. Mom and Dad get an alert, and the remote's 📬 Mailbox shows "✅ accepted" (or "👀 read · ⏳ not accepted yet").
