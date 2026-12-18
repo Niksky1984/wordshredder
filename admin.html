@@ -701,7 +701,7 @@ document.addEventListener('click', e => {
    Reads his log from the private data repo; writes the signed rules.
    The signing key lives only in this browser (back it up in Setup).
    ========================================================= */
-const ADMIN_VERSION = '0.9';
+const ADMIN_VERSION = '0.9.1';
 /* 🆕 the version on top, and a warning when a newer desk is online (e.g. this one was opened from an old copy in a folder on the PC) */
 let NEWV = '';
 const verNum = v => String(v).split('.').map(Number).reduce((a, x) => a * 1000 + (x || 0), 0);
@@ -742,7 +742,7 @@ async function repoExists() {
   if (r.status === 404 || r.status === 403) throw new Error(`Cannot open the private repo "${DATA_REPO}". Create it, and give this token access to it (Contents: Read and write).`);
   if (!r.ok) throw new Error('GitHub ' + r.status);
 }
-let loadedAt = 0;
+let loadedAt = 0, LOADED = false;                // LOADED: rules really came from GitHub (else Save is blocked: it would overwrite them)
 async function loadAll() {
   busy = 'Loading…'; render(); loadedAt = Date.now();
   try {
@@ -767,12 +767,13 @@ async function loadAll() {
     const sk = await gh.meta('keys/master.enc.json').catch(() => null); SEALED = sk ? (JSON.parse(b64.text(sk.content || '')).at || 1) : 0;
     const gd = await gh.text('log/guard.json').catch(() => null); GUARD = null; if (gd) try { GUARD = JSON.parse(gd.text); } catch {}
     const ga = await gh.text('log/guard-apps.json').catch(() => null); GAPPS = null; if (ga) try { GAPPS = JSON.parse(ga.text); } catch {}
-    busy = ''; dirty = false; setTimeout(popRequests, 300); checkIntegrity(); loadAnims();
+    busy = ''; dirty = false; LOADED = true; setTimeout(popRequests, 300); checkIntegrity(); loadAnims();
   } catch (e) { busy = ''; toast(e.message, 7000); if (/Token|repo/.test(e.message)) tab = 'setup'; }
   render();
 }
 async function saveRules(msg = 'rules') {
   if (!KEY) return toast('No signing key in this browser. See Setup.');
+  if (!LOADED) return toast('⚠ Not connected: his rules were not loaded from GitHub here, so Save is blocked (it would overwrite them). Open the desk where you set it up, or Setup → connect.', 9000);
   if (foreignRules && !confirm('The rules file on GitHub is not signed with the key in this browser. Either someone changed it, or it was saved from another PC with a different key.\n\nSaving now replaces it with the rules shown here. (If this browser has a different key than his phone was linked with, link his phone again.)')) return;
   busy = 'Saving…'; render();
   try {
@@ -796,7 +797,7 @@ function render() {
   $('#savebar').classList.toggle('hidden', !dirty);
   $('#busy').textContent = busy; $('#busy').classList.toggle('hidden', !busy); verShow();
   if (!A && tab !== 'setup') tab = 'setup';
-  $('#main').innerHTML = ({ overview: vOverview, sessions: vSessions, charts: vCharts, words: vWords, rules: vRules, rewards: vRewards, phone: vPhone, setup: vSetup })[tab]();
+  $('#main').innerHTML = (A && !LOADED && !busy && tab !== 'setup' ? `<div class="panel alert"><div class="kicker">⚠ Not connected</div><div class="hint">This page could not load his rules from GitHub, so what you see is <b>not</b> his real settings (no videos, no robot key, no phone report). Saving is blocked. Use the desk copy where you set everything up (your PC folder), or open <b>Setup</b> and connect here.</div></div>` : '') + ({ overview: vOverview, sessions: vSessions, charts: vCharts, words: vWords, rules: vRules, rewards: vRewards, phone: vPhone, setup: vSetup })[tab]();
   mountPreview(); addHelp(); xmasDecor();
 }
 const slotRow = d => dayStatus(d).map((s, i) => `<div class="slot ${s}"><b>${s === 'done' ? '✅' : s === 'missed' ? '❌' : s === 'excused' ? '🤒' : CFG.slots[i] ? slotIcon(CFG.slots[i]) : '·'}</b>${CFG.slots[i] ? slotName(CFG.slots[i]) : 'Slot ' + (i + 1)}<small>${CFG.slots[i] ? CFG.slots[i].from + '–' + CFG.slots[i].to : ''}</small></div>`).join('');
