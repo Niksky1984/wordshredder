@@ -726,12 +726,13 @@ body.parent #wrap{max-width:560px}
 @keyframes pBeat{70%{box-shadow:0 0 0 8px rgba(82,183,136,0)}}
 .phealth-card{border-color:var(--gold);cursor:pointer}.phealth-card.bad{border-color:#ff6b5b;background:rgba(255,107,91,.12)}
 .phrow{display:flex;gap:10px;align-items:flex-start;margin:8px 0}.phrow>span{font-size:22px;line-height:1.1}.phrow b{display:block}.phrow small{display:block;color:var(--muted);font-size:12.5px;line-height:1.35}
+.penvs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.penv{text-align:center}.penv-v{aspect-ratio:1/1;border-radius:14px;overflow:hidden;background:#0c1a26;display:flex;align-items:center;justify-content:center;font-size:34px;margin-bottom:4px}.penv-v video{width:100%;height:100%;object-fit:cover}.penv b{display:block;font-size:13px}.penv small{opacity:.7;font-size:12px}
 </style>
 </head>
 <body class="parent">
 <canvas id="xm-cv" aria-hidden="true"></canvas>
 <div id="wrap">
-  <div class="top"><div><div class="kicker">Word Shredder · Merry Christmas</div><h1><span id="who">Parent remote</span> 🎄 <span id="badge" class="pbadge hidden"></span></h1></div><img class="ptop-img" src="img/parent/header.png" alt="" onerror="this.remove()"></div>
+  <div class="top"><div><div class="kicker">Word Shredder · Merry Christmas · <span id="pver"></span></div><h1><span id="who">Parent remote</span> 🎄 <span id="badge" class="pbadge hidden"></span></h1></div><img class="ptop-img" src="img/parent/header.png" alt="" onerror="this.remove()"></div>
   <div class="lights xm-lights"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
   <main id="main"></main>
 </div>
@@ -754,7 +755,7 @@ body.parent #wrap{max-width:560px}
    Simple buttons only: his day, lock / unlock his phone, free time, tasks with coins, phone usage.
    All the settings stay in Dad's desk on the PC. Changes are signed with Dad's key (it came with the link).
    ========================================================= */
-const PARENT_VERSION = '3.0';
+const PARENT_VERSION = '3.1';
 let P = JSON.parse(localStorage.getItem('ws-parent') || 'null');      // {o: owner, t: token, a?: api, k: this remote's own key {priv, pub}, id, m: Dad's master public key, keys: trusted remotes, n: 'Mom' | 'Dad'}
 let GVER = null;                  // guard/version.json: the newest Guard the build sent to his phone
 let CFG = structuredClone(CFG_DEFAULT), LOG = [], STATE = null, GUARD = null, USAGE = null, busy = '', loadedAt = 0, uDay = '';
@@ -1161,7 +1162,7 @@ function paint(html) {
 }
 function render() {
   setIcon();
-  $('#who').textContent = P ? `${P.n}'s remote` : 'Parent remote';
+  $('#who').textContent = P ? `${P.n}'s remote` : 'Parent remote'; $('#pver').textContent = 'v' + PARENT_VERSION;
   $('#busy').textContent = busy; $('#busy').classList.toggle('hidden', !busy);
   const n = P ? waiting().length : 0; $('#badge').textContent = n || ''; $('#badge').classList.toggle('hidden', !n);
   if (P && WIN) { paint(WIN === 'puns' ? vPunWin() : WIN === 'chat' ? vChatWin() : WIN === 'pops' ? vPopsWin() : WIN === 'sleep' ? vSleepWin() : WIN === 'mode' ? vModeWin() : WIN === 'hist' ? vHistWin() : WIN === 'report' ? vReportWin() : WIN === 'mail' ? vMailWin() : vUsageWin()); return; }
@@ -1315,7 +1316,8 @@ function vPunish() {
     ${mine.length ? `<div class="ptypes">${mine.map(t => `<button class="ptype" data-ptype="${esc(t.id)}">${t.video ? `<video ${vsrc(siteURL(t.video))} muted loop autoplay playsinline></video>` : '<i>⛔</i>'}<b>${esc(t.name)}</b><small class="pprice">💲 ${fmtDur(punPriceOf(t.id))}</small></button>`).join('')}</div>`
       : `<div class="hint">No punishments for ${esc(P.n)} yet. Add them on the PC: Studio → Media & levels → ⛔ Punishments (name, video, ${esc(P.n)}), then Publish.</div>`}
     ${vPunRand()}${vPunEarn()}
-    ${navBtn('puns', '📋', 'Punishment list', wait ? `${wait} waiting for you` : 'Active, waiting, completed, cancelled', wait > 0)}</div>`;
+    ${navBtn('puns', '📋', 'Punishment list', wait ? `${wait} waiting for you` : 'Active, waiting, completed, cancelled', wait > 0)}
+    ${penCfg().on || (CFG.puns || []).some(p => p.auto) ? navBtn('puns', '🎲', 'Random penalties', (T => T.length ? `Today: ${T.map(p => `${PEN_TIERS.find(t => t.k === p.tier)?.icon || ''} ${p.min} min`).join(' + ')}` : 'Missed sessions · the 3 videos · none today')(penToday())).replace('data-win="puns"', 'data-win="puns" data-ptab2="rand"') : ''}</div>`;
 }
 /* 🎲 random activation: my waiting punishments start by themselves at a secret time within the window (never in sleep time) */
 const PRAND_H = [[6, '6 h'], [24, '1 day'], [72, '3 days'], [168, '1 week']];
@@ -1369,16 +1371,22 @@ async function punDo(act, ids) {
 const PST = { active: ['Active', 'g'], queued: ['Waiting (next in the row)', 'y'], wait: ['Waiting for activation', 'y'], sched: ['🎲 Starts by itself (secret time)', 'y'], done: ['Completed', 'r'], cancel: ['Cancelled', 'w'] };
 function allPuns() { const m = new Map(); for (const p of ARCH.puns || []) m.set(p.id, p); for (const p of CFG.puns || []) m.set(p.id, p); return [...m.values()]; }
 function vPunWin() {
-  const all = allPuns(), list = all.filter(p => PTAB === 'all' || p.owner === P.n), ord = { active: 0, queued: 1, wait: 2, sched: 2, done: 3, cancel: 3 };
+  const all = allPuns(), rnd = all.filter(p => p.auto), list = PTAB === 'rand' ? rnd : all.filter(p => PTAB === 'all' || p.owner === P.n && !p.auto), ord = { active: 0, queued: 1, wait: 2, sched: 2, done: 3, cancel: 3 };
   list.sort((a, b) => (ord[punState(a)] - ord[punState(b)]) || (b.act || b.at) - (a.act || a.at));
   const dt = t => t ? `${new Date(t).toLocaleDateString([], { day: 'numeric', month: 'short' })}<br>${hhmm(t)}` : '';
   return `<div class="pwin"><div class="pwin-top"><button class="pmini" data-win="">‹ Back</button><b>⛔ Punishment list</b><button class="pmini" data-pinfo>ⓘ Info</button></div>
-    <div class="ptabs"><button class="pc ${PTAB === 'mine' ? 'on' : ''}" data-ptab="mine">Mine (${all.filter(p => p.owner === P.n).length})</button><button class="pc ${PTAB === 'all' ? 'on' : ''}" data-ptab="all">Everyone (${all.length})</button></div>
+    <div class="ptabs"><button class="pc ${PTAB === 'mine' ? 'on' : ''}" data-ptab="mine">Mine (${all.filter(p => p.owner === P.n && !p.auto).length})</button><button class="pc ${PTAB === 'rand' ? 'on' : ''}" data-ptab="rand">🎲 Random (${rnd.length})</button><button class="pc ${PTAB === 'all' ? 'on' : ''}" data-ptab="all">Everyone (${all.length})</button></div>
+    ${PTAB === 'rand' ? vPenRandTop() : ''}
     <div class="pgrid g2"><button class="pbtn" data-pgroup="cancel">✖ Cancel</button><button class="pbtn gold2" data-pgroup="activate">▶ Activate</button></div>
     <div class="hint">Tick yours, then a button. Tap a punishment for details. Nothing is ever deleted.${ARCH.puns ? '' : ' Loading older ones…'}</div>
     ${list.map(p => { const s = punState(p), own = p.owner === P.n;
       return `<div class="prow2 s-${PST[s][1]}" data-pid="${p.id}"><input type="checkbox" data-psel="${p.id}" ${own ? '' : 'disabled'} ${PSEL.has(p.id) ? 'checked' : ''}>
-        <div class="pbar"><b>${esc(p.name)}</b><small>${esc(p.owner)} · ${fmtDur(p.min)} · ${PST[s][0]}</small></div><div class="pdate">${dt(p.act || p.at)}</div></div>`; }).join('') || '<div class="hint">No punishments yet.</div>'}</div>`;
+        <div class="pbar"><b>${p.auto ? (PEN_TIERS.find(t => t.k === p.tier)?.icon || '🎲') + ' ' : ''}${esc(p.name)}</b><small>${esc(p.owner)} · ${fmtDur(p.min)} · ${PST[s][0]}${p.auto && s === 'sched' ? ` · ${hhmm(p.due)} 🤫` : ''}${p.auto ? ` · for ${fmtDay(p.auto)}` : ''}</small></div><div class="pdate">${dt(p.auto && !p.act ? p.due : p.act || p.at)}</div></div>`; }).join('') || '<div class="hint">No punishments yet.</div>'}</div>`;
+}
+function vPenRandTop() {      // 🎲 the automatic penalties for missed sessions: the three videos and the rule
+  const P = penCfg(), v = t => { const T = punType(P.tiers[t.k].type); return `<div class="penv"><div class="penv-v">${T?.video ? `<video ${vsrc(siteURL(T.video))} autoplay muted loop playsinline></video>` : '⛔'}</div><b>${t.icon} ${t.name}</b><small>${P.tiers[t.k].min} min${P.tiers[t.k].w > 0 ? '' : ' · off'}</small></div>`; };
+  return `<div class="panel"><div class="kicker">🎲 Random penalties · missed sessions</div><div class="penvs">${PEN_TIERS.map(v).join('')}</div>
+    <div class="hint" style="margin-top:8px">${P.on ? `On since ${fmtDay(P.from || ymd())}. Each session he misses = one of these the next day (at most ${P.max}), picked at random, at a secret time in his free time. 🤫 = the time; he doesn't know it.` : 'Off. Dad switches them on in Dad\'s desk → 📱 Phone → ⛔ Penalties.'}</div></div>`;
 }
 function punDetail(id) {
   const p = allPuns().find(x => x.id === id); if (!p) return; const s = punState(p), own = p.owner === P.n, n = punNow();
@@ -1581,7 +1589,7 @@ document.addEventListener('change', e => {            // 🌙 sleep window: rows
   document.querySelector('[data-act="sleepsave"]')?.classList.add('dirty');
 });
 document.addEventListener('click', async e => {
-  const w = e.target.closest('[data-win]'); if (w) return openWin(w.dataset.win);
+  const w = e.target.closest('[data-win]'); if (w) { PTAB = w.dataset.ptab2 || (w.dataset.win === 'puns' && PTAB === 'rand' ? 'mine' : PTAB); return openWin(w.dataset.win); }
   const ud = e.target.closest('[data-uday]'); if (ud && ud.dataset.uday) { UDAY = ud.dataset.uday; USEC = 'day'; uOpen = ''; render(); return scrollTo(0, 0); }
   const ut = e.target.closest('[data-utip]'); if (ut) return toast(ut.dataset.utip, 2500);
   const ua2 = e.target.closest('[data-uapp2]'); if (ua2 && !e.target.closest('button')) { UAPP = UAPP === ua2.dataset.uapp2 ? '' : ua2.dataset.uapp2; return render(); }

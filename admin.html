@@ -426,6 +426,8 @@ body{user-select:text;-webkit-user-select:text}
 #wrap{position:relative;z-index:2;max-width:860px;margin:0 auto;padding:18px 16px 110px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
 .top h1{font-family:var(--serif);font-size:28px}
+.dver{font-family:var(--sans,system-ui);font-size:13px;font-weight:700;vertical-align:middle;background:rgba(255,255,255,.1);border-radius:999px;padding:3px 10px;margin-left:6px;white-space:nowrap}.dver.old{background:#ff4b3a;color:#fff}.dver a{color:#fff}
+.penvid{width:72px;height:72px;border-radius:12px;object-fit:cover;background:#0c1a26;flex:none}
 #tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:14px;border-bottom:1px solid var(--line)}
 #tabs button{padding:10px 14px;font-weight:700;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px}
 #tabs button.on{color:var(--text);border-color:var(--gold)}
@@ -564,7 +566,7 @@ body{background:radial-gradient(1200px 500px at 15% -10%,rgba(46,160,110,.16),tr
 <body>
 <div id="snow"></div>
 <div id="wrap">
-  <div class="top"><div><div class="kicker">Word Shredder</div><h1>Dad's desk 🔐</h1></div><button class="btn" data-act="reload">Refresh</button></div>
+  <div class="top"><div><div class="kicker">Word Shredder</div><h1>Dad's desk 🔐 <span id="dver" class="dver"></span></h1></div><button class="btn" data-act="reload">Refresh</button></div>
   <nav id="tabs"><button data-tab="overview">Overview</button><button data-tab="sessions">Sessions</button><button data-tab="charts">Charts</button><button data-tab="words">Words</button><button data-tab="rules">Rules</button><button data-tab="rewards">Rewards</button><button data-tab="phone">📱 Phone</button><button data-tab="setup">Setup</button></nav>
   <main id="main"></main>
 </div>
@@ -683,7 +685,7 @@ function xmasDecor() {
       <div class="xm-trees"><span style="left:4%;font-size:46px">🌲</span><span style="left:9%;font-size:30px">🌲</span><span style="right:6%;font-size:52px">🎄</span><span style="right:12%;font-size:28px">🌲</span><span style="right:16%;font-size:22px">⛄</span></div></div>`);
     try { XMAS_SNOW = makeSnow($('#xm-cv'), () => ({ mode: 'fixed', level: 22, wind: 18, gusts: 20, size: 90, speed: 70, haze: false }), { cap: 140, density: .7 }); } catch {}
   }
-  const h1 = $('.top h1'); if (h1 && !h1.dataset.xm) { h1.dataset.xm = 1; h1.innerHTML = `<span class="xm-hat">🎅</span>Dad's desk <span class="xm-tree">🎄</span>`; }
+  const h1 = $('.top h1'); if (h1 && !h1.dataset.xm) { h1.dataset.xm = 1; h1.innerHTML = `<span class="xm-hat">🎅</span>Dad's desk <span class="xm-tree">🎄</span> <span id="dver" class="dver"></span>`; verShow(); }
   const k = $('.top .kicker'); if (k && !k.dataset.xm) { k.dataset.xm = 1; k.innerHTML = 'Word Shredder<span class="hide-sm"> · Merry Christmas</span>'; }
   const r = $('[data-act="reload"]'); if (r && !$('[data-act="helptoggle"]')) r.insertAdjacentHTML('beforebegin', `<button class="btn" data-act="helptoggle" title="Show or hide the explanations under each panel">ⓘ<span class="hide-sm"> Notes</span></button>`);
   $('[data-act="helptoggle"]')?.classList.toggle('gold', helpOn());
@@ -699,7 +701,16 @@ document.addEventListener('click', e => {
    Reads his log from the private data repo; writes the signed rules.
    The signing key lives only in this browser (back it up in Setup).
    ========================================================= */
-const ADMIN_VERSION = '0.7';
+const ADMIN_VERSION = '0.8';
+/* 🆕 the version on top, and a warning when a newer desk is online (e.g. this one was opened from an old copy in a folder on the PC) */
+let NEWV = '';
+const verNum = v => String(v).split('.').map(Number).reduce((a, x) => a * 1000 + (x || 0), 0);
+function verShow() { const el = $('#dver'); if (!el) return; const file = !/^https?:$/.test(location.protocol);
+  el.className = 'dver' + (NEWV ? ' old' : ''); el.title = file ? 'Opened from a file on this PC' : 'Opened from the website';
+  el.innerHTML = `v${ADMIN_VERSION}${file ? ' · 💾 PC copy' : ''}${NEWV ? ` · ⚠ <a href="${esc(siteBase())}admin.html">v${esc(NEWV)} is out: open it</a>` : ''}`; }
+async function verCheck() { try { const t = await (await fetch(siteBase() + 'admin.html?v=' + Date.now(), { cache: 'no-store' })).text(), v = t.match(/ADMIN_VERSION = '([\d.]+)'/)?.[1];
+  NEWV = v && verNum(v) > verNum(ADMIN_VERSION) ? v : ''; verShow(); } catch {} }
+setTimeout(verCheck, 2500);
 let A = JSON.parse(localStorage.getItem('ws-admin') || 'null');     // {owner, token, api?}
 let KEY = JSON.parse(localStorage.getItem('ws-key') || 'null');     // {priv: JWK, pub: JWK}
 let CFG = structuredClone(CFG_DEFAULT), LOG = [], STATE = null, rulesSha, foreignRules = false;
@@ -783,7 +794,7 @@ const touch = () => { dirty = true; render(); };
 function render() {
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
   $('#savebar').classList.toggle('hidden', !dirty);
-  $('#busy').textContent = busy; $('#busy').classList.toggle('hidden', !busy);
+  $('#busy').textContent = busy; $('#busy').classList.toggle('hidden', !busy); verShow();
   if (!A && tab !== 'setup') tab = 'setup';
   $('#main').innerHTML = ({ overview: vOverview, sessions: vSessions, charts: vCharts, words: vWords, rules: vRules, rewards: vRewards, phone: vPhone, setup: vSetup })[tab]();
   mountPreview(); addHelp(); xmasDecor();
@@ -1531,7 +1542,7 @@ let PTYPES = [];                                 // ⛔ punishment types from St
 let ROBOT_NEW = '';                              // the robot's private key, shown once after "Make the robot key"
 function vPenDesk() {
   const P = penCfg(), on = P.on, rk = (CFG.keys || []).find(k => k.id === 'robot'), done = Object.entries(CFG.penDone || {}).slice(-5).reverse();
-  const tier = t => { const T = P.tiers[t.k]; return `<div class="hist"><span>${t.icon} <b>${t.name}</b><br><span class="hint">video = the Studio punishment type</span></span><span style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;align-items:center">
+  const tier = t => { const T = P.tiers[t.k], V = PTYPES.find(x => x.id === T.type)?.video; return `<div class="hist"><span style="display:flex;gap:10px;align-items:center">${V ? `<video class="penvid" src="${esc(siteBase() + V)}" autoplay muted loop playsinline></video>` : '<span class="penvid" style="display:flex;align-items:center;justify-content:center;font-size:28px">⛔</span>'}<span>${t.icon} <b>${t.name}</b><br><span class="hint">${V ? esc(PTYPES.find(x => x.id === T.type).name) : 'no video: choose a type'}</span></span></span><span style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;align-items:center">
     <input type="number" min="5" max="240" step="5" data-pen="t:${t.k}:min" value="${T.min}" style="width:66px"> min
     <select data-pen="t:${t.k}:type"><option value="">no video type</option>${PTYPES.map(x => `<option value="${esc(x.id)}" ${x.id === T.type ? 'selected' : ''}>${esc(x.name)} · ${esc(x.owner || 'Dad')}</option>`).join('')}</select>
     <select data-pen="t:${t.k}:w" title="how often">${[[0, 'never'], [1, 'normal'], [2, 'often'], [3, 'very often']].map(([v, n]) => `<option value="${v}" ${+T.w === v ? 'selected' : ''}>${n}</option>`).join('')}</select></span></div>`; };

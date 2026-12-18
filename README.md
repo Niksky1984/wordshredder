@@ -50,6 +50,9 @@ Then **Publish to site** (Studio) or **Save & send to his phone** (admin page).
 
 ## New in 2.9 · ⛔ Penalties for missed sessions · 📬 Mailbox
 
+- **Versions on top**: Dad's desk shows `v0.8` next to its title (💾 PC copy when opened from a folder on the PC) and turns red with a link when a newer desk is online. The remote shows its version under the title.
+- **🎲 Random penalties** on the remote: its own button on the main screen and its own tab in ⛔ Punishment list, with the three videos (Easy / Middle / Hard) and today's penalties with their secret times. "Mine" no longer mixes them in. The desk shows each tier's video.
+
 - The penalty videos (Missed session · easy / medium / hard) and the 📦 delivery video are on the site already; the desk picks them by default.
 - **⛔ Automatic penalties** (Dad's desk → 📱 Phone → ⛔ Penalties): each session he misses = one penalty the next day (at most 3 a day). The app picks 🟢 Easy 10 min, 🟠 Middle 20 min or 🔴 Hard 30 min at random, each with its own video (a Studio punishment type), and starts it at a secret time in his **free time**.
 - **🏫 His busy week** (same place): school, training, tutor hours for each weekday. Paste them in one go ("Mon–Fri: school 07:30–16:00") or add them row by row. No penalty starts or runs then, nor in sleep time, nor outside 07:00–22:00.
