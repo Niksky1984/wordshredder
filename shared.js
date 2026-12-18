@@ -757,7 +757,8 @@ const busyDay = (C, w) => (Array.isArray(C?.busy?.[w]) ? C.busy[w] : []).filter(
 const busyAt = (C, ms) => { const d = new Date(ms), m = d.getHours() * 60 + d.getMinutes();
   return busyDay(C, d.getDay()).some(b => { const a = hm(b.from), e = hm(b.to); return a <= e ? m >= a && m < e : m >= a || m < e; }); };
 function penFree(C, day) {                                   // his free time on a day: [[fromMs, toMs]] (awake, not busy)
-  const night = { ...CFG_DEFAULT.control.night, ...(C.control?.night || {}) }, [y, mo, d] = day.split('-').map(Number), out = [], P = penCfg(C), e0 = hm(P.early || '00:00'), e1 = hm(P.late || '24:00');
+  const night = { ...CFG_DEFAULT.control.night, ...(C.control?.night || {}) }, [y, mo, d] = day.split('-').map(Number), out = [], P = penCfg(C), e0 = hm(P.early || '00:00');
+  let e1 = hm(P.late || '00:00') || 1440; if (e1 <= e0) e1 = 1440;   // "until 00:00" = until midnight; a window that makes no sense = the whole day
   for (let m = e0; m < Math.min(1440, e1); m++) { const t = new Date(y, mo - 1, d, 0, m).getTime(), free = !asleepAt(night, t) && !busyAt(C, t), last = out[out.length - 1];
     if (!free) continue; if (last && last[1] === t) last[1] = t + 60000; else out.push([t, t + 60000]); }
   return out;
@@ -774,7 +775,9 @@ function penPlan(C, day, n, rnd = Math.random, now = Date.now()) {   // n penalt
       const ok = []; for (const [a, b] of F) for (let t = a; t + ms <= b; t += 60000) if (taken.every(([x, y]) => t + ms + gap <= x || t >= y + gap)) ok.push(t);
       if (ok.length) { due = ok[Math.floor(rnd() * ok.length)]; break; }
     }
-    if (due === null) due = (free[0][0] || free[1][0] || [soon])[0];   // no free time at all: as soon as he is awake
+    if (due === null) { const aw = penFree({ ...C, busy: [], pen: { ...(C.pen || {}), early: '', late: '' } }, day).filter(([a, b]) => b > soon);   // no free time at all: any awake time that day, never at night
+      due = aw.length ? Math.max(aw[0][0], soon) : (free[1][0] || [soon])[0];
+      for (let i = 0; i < 20; i++) { const hit = taken.find(([x, y]) => !(due + ms + gap <= x || due >= y + gap)); if (!hit) break; due = hit[1] + gap; } }   // after the others, never on top of them
     taken.push([due, due + ms]); return { ...T, due };
   }).sort((a, b) => a.due - b.due);
 }

@@ -30,6 +30,15 @@ this.api = { set: (c, l) => { CFG = c; LOG = l; }, ymd, addDays, penCfg, penMiss
   if (!f) return console.log('no rules yet');
   const cfg = { ...structuredClone(A.CFG_DEFAULT), ...JSON.parse(JSON.parse(f.text).text) }, P = A.penCfg(cfg);
   if (!P.on) return console.log('penalties are off');
+  // the robot key must match the one in the rules: checked on every run, so a wrong secret fails today, not on the first penalty night
+  const K = JSON.parse(env.ROBOT_KEY || 'null'), RK = (cfg.keys || []).find(k => k.id === K?.id);
+  if (!dry || env.ROBOT_KEY) {
+    if (!K?.priv || !K.id) throw new Error('ROBOT_KEY secret is missing: make it on Dad\'s desk → 📱 Phone → ⛔ Penalties');
+    if (!RK) throw new Error('The robot key is not in the rules (removed on Dad\'s desk?): make a new one there');
+    const t = new TextEncoder().encode('robot-check'), s = await crypto.subtle.sign(A.SIGH, await crypto.subtle.importKey('jwk', K.priv, A.SIG, false, ['sign']), t);
+    if (!await crypto.subtle.verify(A.SIGH, await crypto.subtle.importKey('jwk', RK.pub, A.SIG, false, ['verify']), s, t)) throw new Error('ROBOT_KEY in GitHub is not the key in the rules: paste the newest one from Dad\'s desk');
+    console.log('robot key OK');
+  }
   const now = Date.now(), today = A.ymd(new Date(now)), months = [...new Set([today, A.addDays(today, -4)].map(d => d.slice(0, 7)))];
   let log = [];
   if (env.FAKE_LOG) log = JSON.parse(fs.readFileSync(env.FAKE_LOG, 'utf8'));
@@ -47,9 +56,6 @@ this.api = { set: (c, l) => { CFG = c; LOG = l; }, ymd, addDays, penCfg, penMiss
   if (dry) return console.log('DRY: nothing written');
 
   // 4. sign with the robot key and save (strict: if a parent saved at the same moment, the next run does it again on top)
-  const K = JSON.parse(env.ROBOT_KEY || 'null');
-  if (!K?.priv || !K.id) throw new Error('ROBOT_KEY secret is missing: make it on Dad\'s desk → 📱 Phone → ⛔ Penalties');
-  if (!(cfg.keys || []).some(k => k.id === K.id)) throw new Error('The robot key is not in the rules (removed on Dad\'s desk?): make a new one there');
   cfg.v = Math.max(cfg.v || 0, now);
   const text = JSON.stringify(cfg), key = await crypto.subtle.importKey('jwk', K.priv, A.SIG, false, ['sign']);
   const sig = A.b64.enc(await crypto.subtle.sign(A.SIGH, key, new TextEncoder().encode(text)));
