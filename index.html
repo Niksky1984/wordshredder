@@ -405,7 +405,7 @@ div#snow{position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.5;
 .mail-dlv.urgent{border:2px solid #ff6b5b}.mail-dlg{max-width:520px;width:100%;max-height:86vh;overflow:auto}.mail-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
 .mail-row{display:flex;gap:10px;align-items:center;width:100%;text-align:left;padding:12px;margin:6px 0;border-radius:14px;background:var(--surface2,rgba(255,255,255,.06));border:1px solid transparent;color:inherit}
 .mail-row span:first-child{font-size:24px}.mail-row b{display:block}.mail-row small{opacity:.7}.mail-row.new{border-color:rgba(255,200,90,.6)}.mail-row.new b{color:#ffd36a}.mail-row.urgent.new{border-color:#ff6b5b}
-.mail-t{margin:4px 0}.mail-body{text-align:left;white-space:pre-wrap;line-height:1.5;margin-top:12px;font-size:16px;overflow-wrap:anywhere}
+.mail-t{margin:4px 0}.mail-ack:disabled{opacity:.45;filter:grayscale(.6)}.mail-body{text-align:left;white-space:pre-wrap;line-height:1.5;margin-top:12px;font-size:16px;overflow-wrap:anywhere}
 .pen-b.hot{border-color:#ff6b5b;background:rgba(255,75,58,.14)}.pen-b.ok{opacity:.85}
 .dlg.odd{text-align:center;padding-top:12px}.odd-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px}.odd-top .pill{cursor:pointer}
 .odd-bar{height:5px;border-radius:3px;background:rgba(255,255,255,.1);margin:8px 0 10px;overflow:hidden}.odd-bar i{display:block;height:100%;background:linear-gradient(90deg,#c08cff,#6fd3ff);transition:width 1s linear}
@@ -783,7 +783,7 @@ const gState = () => ({ unit: gCur(), total: G_UNITS.length, seen: Object.keys(G
    Words/media: content/words.json (published from Studio)
    Storage: IndexedDB · Rules (schedule, rewards): CFG
    ========================================================= */
-const APP_VERSION = '2.9';   // 0.1 app + Studio · 0.2 online link, signed rules, admin page · 0.3 avatar, real snow · 0.4 irregular verbs
+const APP_VERSION = '2.10';   // 0.1 app + Studio · 0.2 online link, signed rules, admin page · 0.3 avatar, real snow · 0.4 irregular verbs
 const REVIEW_DAYS = [2, 5, 12, 30, 60, 120];
 const ACTIVE_CAP = 12;                                   // items in rotation at a time
 const MEDIA_KEYS = ['home', 'done', 'ok', 'bad', 'alert', 'border', 'mom_reward', 'dad_reward', 'clock', 'mom_pun_off', 'dad_pun_off', 'mailbox'];   // 📬 the 1:1 delivery box   // ⏱ punishment clock frame + 🔓 Mom's / Dad's "punishment: unlocked"   // 🏆 Mom's / Dad's 1:1 reward clip   // … · 🖼️ border: Dad's screen frame over the 9:16 clips        // home scene · session-finished video · correct / wrong reaction
@@ -989,9 +989,11 @@ PCLK.redraw = () => { if (tab === 'home') renderHome(); };
 PCLK.mount = () => { if (tab === 'home' && !PCLK.busy) { PCLK.busy = true; renderHome().finally(() => { PCLK.busy = false; }); } };
 /* 📬 mailbox: letters from Mom / Dad (CFG.mail). A new letter arrives as a 📦 delivery pop-up (Studio → 📬 Mailbox, a 1:1 video);
    urgent ones can't be put off. When he opens a letter, the time goes to log/state.json mailRead (the remotes show "read"). */
-let MAIL_READ = null; const MAIL_SHOWN = new Set();
-async function mailLoad() { if (!MAIL_READ) MAIL_READ = (await kvGet('mailRead')) || {}; return MAIL_READ; }
-const mailUnread = () => (CFG.mail || []).filter(m => !MAIL_READ?.[m.id]);
+let MAIL_READ = null, MAIL_ACK = null; const MAIL_SHOWN = new Set();
+async function mailLoad() { if (!MAIL_READ) MAIL_READ = (await kvGet('mailRead')) || {}; if (!MAIL_ACK) MAIL_ACK = (await kvGet('mailAck')) || {}; return MAIL_READ; }
+// ❗ an urgent letter is not done until he taps "All read, understood and accepted" (time → log/state.json mailAck): until then it keeps coming back
+const mailOwed = m => m.urgent && !MAIL_ACK?.[m.id];
+const mailUnread = () => (CFG.mail || []).filter(m => !MAIL_READ?.[m.id] || mailOwed(m));
 function mailButton() {
   const L = CFG.mail || []; if (!L.length) return '';
   const U = mailUnread(), urg = U.some(m => m.urgent);
@@ -1003,7 +1005,7 @@ async function mailBox() {                       // the 1:1 delivery video, or a
   return /^video/.test(b.type) ? `<video src="${u}" autoplay muted loop playsinline></video>` : `<img src="${u}" alt="">`;
 }
 async function mailDelivery() {                  // once per new letter, when the home screen shows
-  await mailLoad(); const U = mailUnread().filter(m => !MAIL_SHOWN.has(m.id));
+  await mailLoad(); const U = mailUnread().filter(m => !MAIL_SHOWN.has(m.id) || mailOwed(m));
   if (!U.length || sess || overlayOpen || tab !== 'home') return;
   U.forEach(m => MAIL_SHOWN.add(m.id));
   const urg = U.some(m => m.urgent), from = [...new Set(U.map(m => m.by))].join(' & ');
@@ -1020,16 +1022,30 @@ async function openMail(id = '') {
     const L = (CFG.mail || []).slice().reverse(), m = L.find(x => x.id === cur);
     if (m) {
       if (!MAIL_READ[m.id]) { MAIL_READ[m.id] = Date.now(); await kvSet('mailRead', MAIL_READ); syncData?.(); }
-      box.innerHTML = `<div class="mail-head"><button class="pill" data-m="">‹ Mailbox</button><button class="pill" data-m="x">✕</button></div>
+      const owe = mailOwed(m);
+      box.innerHTML = `<div class="mail-head">${owe ? '<span></span><span class="hint">Read to the end ↓</span>' : '<button class="pill" data-m="">‹ Mailbox</button><button class="pill" data-m="x">✕</button>'}</div>
         ${m.urgent ? '<div class="mail-urg">❗ URGENT · IMPORTANT</div>' : ''}<h2 class="mail-t">${esc(m.title)}</h2><div class="hint">From ${esc(m.by)} · ${when(m.at)}</div>
-        <div class="mail-body">${esc(m.text)}</div><button class="primary" style="height:48px;margin-top:12px" data-m="">Got it</button>`;
+        <div class="mail-body">${esc(m.text)}</div>
+        ${owe ? `<button class="primary mail-ack" style="min-height:52px;margin-top:14px" data-ack="${esc(m.id)}" disabled>✅ All read, understood and accepted</button><div class="hint mail-ack-h" style="text-align:center;margin-top:6px">Scroll to the end of the letter first.</div>`
+          : `${m.urgent && MAIL_ACK[m.id] ? `<div class="hint" style="margin-top:12px">✅ You confirmed: read, understood and accepted · ${when(MAIL_ACK[m.id])}</div>` : ''}<button class="primary" style="height:48px;margin-top:12px" data-m="">Got it</button>`}`;
+      box.scrollTop = 0; if (owe) mailAckCheck(box);
     } else {
       box.innerHTML = `<div class="mail-head"><b>📬 Mailbox</b><button class="pill" data-m="x">✕</button></div>
         ${L.map(x => `<button class="mail-row ${MAIL_READ[x.id] ? '' : 'new'} ${x.urgent ? 'urgent' : ''}" data-m="${esc(x.id)}"><span>${MAIL_READ[x.id] ? '✉️' : x.urgent ? '❗' : '📩'}</span><span><b>${esc(x.title)}</b><small>${esc(x.by)} · ${when(x.at)}</small></span></button>`).join('') || '<p class="hint">No letters yet.</p>'}`;
     }
   };
-  box.addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (!b) return; if (b.dataset.m === 'x') { sc.close(); if (tab === 'home') renderHome(); } else show(b.dataset.m); });
+  box.addEventListener('scroll', () => mailAckCheck(box), { passive: true });
+  box.addEventListener('click', async e => {
+    const a = e.target.closest('[data-ack]');
+    if (a && !a.disabled) { const m = (CFG.mail || []).find(x => x.id === a.dataset.ack); MAIL_ACK[a.dataset.ack] = Date.now(); await kvSet('mailAck', MAIL_ACK); syncData?.();
+      notify('request', `✅ ${CFG.name || 'He'} accepted your letter`, `“${m?.title || ''}”: all read, understood and accepted.`, ['white_check_mark']);
+      toast('✅ Confirmed. ' + (m?.by || 'Dad') + ' sees it.', 3500); return show(a.dataset.ack); }
+    const b = e.target.closest('[data-m]'); if (!b) return; if (b.dataset.m === 'x') { sc.close(); if (tab === 'home') renderHome(); } else show(b.dataset.m); });
   show(id);
+}
+function mailAckCheck(box) {                     // the button wakes up only once he has scrolled to the end
+  const b = box.querySelector('.mail-ack'); if (!b || !b.disabled) return;
+  if (box.scrollTop + box.clientHeight >= box.scrollHeight - 24) { b.disabled = false; box.querySelector('.mail-ack-h')?.remove(); }
 }
 /* ⛔ the automatic penalties: what he gets today for yesterday, and what today's missed sessions will cost tomorrow */
 function penCard() {
@@ -2254,9 +2270,9 @@ async function pushLog() {
     LOG.forEach(x => { if (x.day.startsWith(m)) x.synced = true; });
     await kvSet('sessions', LOG); await kvSet('shas', shas);
   }
-  const state = { v: 1, updated: Date.now(), tz: new Date().getTimezoneOffset(), mailRead: (await kvGet('mailRead')) || {}, app: APP_VERSION, cfgV: CFG.v || 0, learned: learnedCount(), peak: peakLearned(), verbs: verbLearned(), vpeak: peakVerbs(), verbTotal: verbList().length,
+  const state = { v: 1, updated: Date.now(), tz: new Date().getTimezoneOffset(), mailRead: (await kvGet('mailRead')) || {}, mailAck: (await kvGet('mailAck')) || {}, app: APP_VERSION, cfgV: CFG.v || 0, learned: learnedCount(), peak: peakLearned(), verbs: verbLearned(), vpeak: peakVerbs(), verbTotal: verbList().length,
     items: words.map(w => ({ id: w.id, en: w.en, ...(isVerb(w) ? { verb: 1 } : { tier: tierOfWord(w) }), count: w.count || 0, learned: !!w.learned, seen: w.seen || 0, wrong: w.wrong || 0, lastSeen: w.lastSeen || 0, stage: w.stage || 0, nextReview: w.nextReview || 0, learnedAt: w.learnedAt || 0, lapses: w.lapses || 0, lastWrong: w.lastWrong || 0, wt: w.wt || {}, pace: w.pace || 1 })), events: EV.slice(-300), requests: REQ.filter((q, i) => q.deal || q.chore || q.rw || i >= REQ.length - 200), coins: treasury(REQ).balance, goal: GOAL, tier: myTier(), runs: RUNS.length, best: bestRun(), grammar: gState() };
-  const sig = JSON.stringify([JSON.stringify(state.mailRead), JSON.stringify(state.requests), state.goal, state.learned, state.peak, state.verbs, state.vpeak, state.cfgV, state.items.map(i => [i.count, i.learned, i.seen, i.wrong, i.nextReview, i.lapses]), EV.length, JSON.stringify(G.st), G.unit]);
+  const sig = JSON.stringify([JSON.stringify(state.mailRead), JSON.stringify(state.mailAck), JSON.stringify(state.requests), state.goal, state.learned, state.peak, state.verbs, state.vpeak, state.cfgV, state.items.map(i => [i.count, i.learned, i.seen, i.wrong, i.nextReview, i.lapses]), EV.length, JSON.stringify(G.st), G.unit]);
   if (months.length || sig !== await kvGet('stateSig')) { shas['log/state.json'] = await gh.put('log/state.json', b64.utf8(JSON.stringify(state)), 'state', shas['log/state.json'] || undefined); await kvSet('shas', shas); await kvSet('stateSig', sig); }
 }
 /* ---------- backup: a new or wiped phone gets his progress back from Dad's private repo ---------- */

@@ -755,7 +755,7 @@ body.parent #wrap{max-width:560px}
    Simple buttons only: his day, lock / unlock his phone, free time, tasks with coins, phone usage.
    All the settings stay in Dad's desk on the PC. Changes are signed with Dad's key (it came with the link).
    ========================================================= */
-const PARENT_VERSION = '3.1';
+const PARENT_VERSION = '3.2';
 let P = JSON.parse(localStorage.getItem('ws-parent') || 'null');      // {o: owner, t: token, a?: api, k: this remote's own key {priv, pub}, id, m: Dad's master public key, keys: trusted remotes, n: 'Mom' | 'Dad'}
 let GVER = null;                  // guard/version.json: the newest Guard the build sent to his phone
 let CFG = structuredClone(CFG_DEFAULT), LOG = [], STATE = null, GUARD = null, USAGE = null, busy = '', loadedAt = 0, uDay = '';
@@ -914,11 +914,11 @@ function vMailWin() {
     <div class="panel"><div class="kicker">✉️ New letter to ${esc(CFG.name || 'him')}</div>
       <input id="ml-title" class="pin" maxlength="120" placeholder="Title, e.g. News from Dad" value="${esc(D.title)}" style="width:100%;margin-bottom:6px">
       <textarea id="ml-text" class="pin" rows="9" maxlength="4000" placeholder="Your news, updates, rules…" style="width:100%">${esc(D.text)}</textarea>
-      <label style="display:flex;gap:8px;align-items:center;margin:8px 0"><input type="checkbox" id="ml-urgent" ${D.urgent ? 'checked' : ''}> ❗ <b>Urgent and important</b> <span class="hint">he must open it before anything else</span></label>
+      <label style="display:flex;gap:8px;align-items:center;margin:8px 0"><input type="checkbox" id="ml-urgent" ${D.urgent ? 'checked' : ''}> ❗ <b>Urgent and important</b> <span class="hint">he must open it and tap “All read, understood and accepted” at the end</span></label>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="pbtn" data-act="mailsend">📦 Send the letter</button>${penCfg().on ? '<button class="pmini" data-act="mailtpl">📝 Penalty rule letter</button>' : ''}</div>
       <div class="hint" style="margin-top:6px">His phone shows a 📦 delivery pop-up (Studio → 📬 Mailbox video), then he reads it in Word Shredder → 📬 Mailbox. You see here when he read it.</div></div>
     <div class="panel"><div class="kicker">Sent letters</div>
-      ${L.map(m => `<div class="hist" style="align-items:flex-start"><span>${m.urgent ? '❗ ' : ''}<b>${esc(m.title)}</b><br><span class="hint">${esc(m.by)} · ${fmtDay(ymd(new Date(m.at)))} ${hm24(m.at)}</span><div class="hint" style="white-space:pre-wrap;margin-top:4px">${esc(m.text.length > 160 ? m.text.slice(0, 160) + '…' : m.text)}</div></span><span class="hint">${R[m.id] ? `✅ read ${ago(R[m.id])}` : '📭 not read yet'}</span></div>`).join('') || '<div class="hint">No letters yet.</div>'}</div></div>`;
+      ${L.map(m => `<div class="hist" style="align-items:flex-start"><span>${m.urgent ? '❗ ' : ''}<b>${esc(m.title)}</b><br><span class="hint">${esc(m.by)} · ${fmtDay(ymd(new Date(m.at)))} ${hm24(m.at)}</span><div class="hint" style="white-space:pre-wrap;margin-top:4px">${esc(m.text.length > 160 ? m.text.slice(0, 160) + '…' : m.text)}</div></span><span class="hint">${m.urgent && STATE?.mailAck?.[m.id] ? `✅ accepted ${ago(STATE.mailAck[m.id])}` : R[m.id] ? `👀 read ${ago(R[m.id])}${m.urgent ? '<br>⏳ not accepted yet' : ''}` : '📭 not read yet'}</span></div>`).join('') || '<div class="hint">No letters yet.</div>'}</div></div>`;
 }
 const mailDraftKeep = () => { if ($('#ml-title')) MAIL_DRAFT = { title: $('#ml-title').value, text: $('#ml-text').value, urgent: $('#ml-urgent').checked }; };
 /* 📊 weekly report: one week (this one, last one, …) in detail, with a text to share */

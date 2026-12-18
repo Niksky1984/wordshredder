@@ -48,6 +48,10 @@ Then **Publish to site** (Studio) or **Save & send to his phone** (admin page).
 
 100 verbs built into Studio, in learning order (10 sets of 10). Verbs have **their own button** (home screen and Verbs tab), their own blue practice window and their own score. Verb practice never fills a word session and does not count for word levels; word sessions contain no verbs. Admin page → Rules: *Verb practice length* (default 5 min) and *Irregular verbs in rotation* (default 6). Rewards can use the rule *Every N irregular verbs learned*. First meeting: pick the right forms out of 6. After that: type **both** the past simple and the past participle; one wrong form = miss. Both learnt/learned, burnt/burned, was/were and got/gotten are accepted. His **Verbs** tab shows the sets and his progress.
 
+## New in 2.10 · ✅ Urgent letters must be accepted
+
+- A ❗ urgent letter has no ✕ and no way back: he scrolls to the end and taps **✅ All read, understood and accepted**. Until then the 📦 delivery keeps coming back. Mom and Dad get an alert, and the remote's 📬 Mailbox shows "✅ accepted" (or "👀 read · ⏳ not accepted yet").
+
 ## New in 2.9 · ⛔ Penalties for missed sessions · 📬 Mailbox
 
 - **Versions on top**: Dad's desk shows `v0.8` next to its title (💾 PC copy when opened from a folder on the PC) and turns red with a link when a newer desk is online. The remote shows its version under the title.
