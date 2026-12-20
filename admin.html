@@ -701,7 +701,7 @@ document.addEventListener('click', e => {
    Reads his log from the private data repo; writes the signed rules.
    The signing key lives only in this browser (back it up in Setup).
    ========================================================= */
-const ADMIN_VERSION = '0.9.2';
+const ADMIN_VERSION = '0.9.3';
 /* 🆕 the version on top, and a warning when a newer desk is online (e.g. this one was opened from an old copy in a folder on the PC) */
 let NEWV = '';
 const verNum = v => String(v).split('.').map(Number).reduce((a, x) => a * 1000 + (x || 0), 0);
@@ -761,7 +761,9 @@ async function loadAll() {
     } else rulesSha = null;
     const dir = await gh.meta('log').catch(() => null);
     LOG = [];
-    for (const e of Array.isArray(dir) ? dir : []) if (/^sessions-\d{4}-\d{2}\.json$/.test(e.name)) { const t = await gh.text('log/' + e.name); try { LOG.push(...JSON.parse(t.text)); } catch {} }
+    let bad = 0;                                         // all months at once; one file that fails must not stop the whole desk
+    for (const t of await Promise.all((Array.isArray(dir) ? dir : []).filter(e => /^sessions-\d{4}-\d{2}\.json$/.test(e.name)).map(e => gh.text('log/' + e.name).catch(() => (bad++, null))))) if (t) try { LOG.push(...JSON.parse(t.text)); } catch { bad++; }
+    if (bad) setTimeout(() => toast(`⚠ ${bad} session log file${bad > 1 ? 's' : ''} could not be loaded: some sessions are missing. Press Refresh.`, 7000), 1500);
     LOG.sort((a, b) => a.start - b.start);
     const st = await gh.text('log/state.json').catch(() => null); STATE = null; if (st) try { STATE = JSON.parse(st.text); } catch {}
     const sk = await gh.meta('keys/master.enc.json').catch(() => null); SEALED = sk ? (JSON.parse(b64.text(sk.content || '')).at || 1) : 0;
