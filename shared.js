@@ -697,6 +697,12 @@ function punState(p, now = Date.now(), C = CFG) {          // active | queued | 
   if (p.st !== 'run') return p.st; const n = punNow(now, C); if (!n) return 'done';
   return n.cur.id === p.id ? 'active' : n.done.includes(p.id) ? 'done' : 'queued';
 }
+// 🗄 punishments finished more than `age` ago (they can leave rules.json for log/punish-archive.json). 🎲 secret-time ones stay "wait" in the file
+// even after they ran, so their end comes from punSched; done / cancelled ones use their end (or when they were given).
+function punOld(C, now = Date.now(), age = 30 * 86400000) {
+  const ran = new Map(punSched(C, now).done.map(d => [d.id, d.end]));
+  return (C.puns || []).filter(p => p.st === 'done' || p.st === 'cancel' ? (p.end || p.act || p.at || now) < now - age : p.st === 'wait' && p.due && ran.has(p.id) && ran.get(p.id) < now - age);
+}
 function punTidy(C, now = Date.now()) {                     // a finished run: its punishments become "done"
   const r = C.punRun, night = { ...CFG_DEFAULT.control.night, ...(C.control?.night || {}) };
   if (r && !punRunNow(r, now, C)) {

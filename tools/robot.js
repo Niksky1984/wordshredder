@@ -11,7 +11,7 @@ async function main() {
   vm.createContext(ctx);
   vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'shared.js'), 'utf8') + `
 ;var CFG = structuredClone(CFG_DEFAULT), LOG = []; const clock = () => new Date();
-this.api = { set: (c, l) => { CFG = c; LOG = l; }, ymd, addDays, penCfg, penMissed, penApply, penWarn, penReplan, ghClient, b64, SIG, SIGH, CFG_DEFAULT, fmtDur: typeof fmtDur === 'function' ? fmtDur : null };`, ctx);
+this.api = { set: (c, l) => { CFG = c; LOG = l; }, punOld, ymd, addDays, penCfg, penMissed, penApply, penWarn, penReplan, ghClient, b64, SIG, SIGH, CFG_DEFAULT, fmtDur: typeof fmtDur === 'function' ? fmtDur : null };`, ctx);
   const A = ctx.api, gh = A.ghClient(() => ({ owner: env.OWNER || 'Niksky1984', token: env.DATA_TOKEN }));
   const read = async p => { if (env['FAKE_' + p]) return { text: fs.readFileSync(env['FAKE_' + p], 'utf8'), sha: 'fake' }; return gh.text(p); };
 
@@ -60,7 +60,16 @@ this.api = { set: (c, l) => { CFG = c; LOG = l; }, ymd, addDays, penCfg, penMiss
   if (moved.length) lines.push(`📅 moved (busy time): ${moved.map(m => `${hhmm(m.from)} → ${hhmm(m.to)}`).join(', ')}`);
   if (!lines.length) return console.log(`${today} ${hhmm(now)}: nothing to do`);
   lines.forEach(l => console.log(l));
+  // 🗄 penalties that ended more than 30 days ago leave rules.json (his phone reads it every minute) for log/punish-archive.json
+  const old = A.punOld(cfg, now);
+  if (old.length) console.log(`🗄 ${old.length} old punishment${old.length === 1 ? '' : 's'} to the archive`);
   if (dry) return console.log('DRY: nothing written');
+  if (old.length) try {
+    const a = await gh.text('log/punish-archive.json').catch(() => null); let list = []; try { list = a ? JSON.parse(a.text) : []; } catch {}
+    const m = new Map(list.map(x => [x.id, x])); for (const p of old) m.set(p.id, p);
+    await gh.put('log/punish-archive.json', A.b64.utf8(JSON.stringify([...m.values()])), '🤖 archive', a?.sha || undefined);
+    const ids = new Set(old.map(p => p.id)); cfg.puns = cfg.puns.filter(p => !ids.has(p.id));
+  } catch (e) { console.log('archive skipped:', e.message); }   // they stay in the rules; next time again
 
   // 4. sign with the robot key and save (strict: if a parent saved at the same moment, the next run does it again on top)
   cfg.v = Math.max(cfg.v || 0, now);

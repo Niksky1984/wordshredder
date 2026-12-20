@@ -1600,7 +1600,7 @@ async function archiveAdd(path, items) {
   await gh.put(path, b64.utf8(JSON.stringify([...m.values()])), 'archive', a.sha || undefined); return true;
 }
 async function archiveOld(C) {      // called before every change: old finished punishments and old messages move to log/*-archive.json
-  const oldP = (C.puns || []).filter(p => (p.st === 'done' || p.st === 'cancel') && p.end && Date.now() - p.end > 30 * DAY), oldM = (C.msgs || []).slice(0, Math.max(0, (C.msgs || []).length - 20));
+  const oldP = punOld(C), oldM = (C.msgs || []).slice(0, Math.max(0, (C.msgs || []).length - 20));
   try { if (oldP.length) { await archiveAdd('log/punish-archive.json', oldP); C.puns = C.puns.filter(p => !oldP.includes(p)); }
     if (oldM.length) { await archiveAdd('log/messages-archive.json', oldM); C.msgs = C.msgs.slice(-20); } } catch {}
 }
