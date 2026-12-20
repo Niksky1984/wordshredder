@@ -31,7 +31,7 @@ Son's English-word app (Christmas / ski theme, strict anti-cheat) + Dad's and Mo
 - Still different per page (each page has its own): `render loadAll clock ago gh tab ANIMS vTasks peakLearned peakVerbs`, and the clock's CSS (index + parent).
 - Mirrored in Shredder Guard: `ctlHint` ↔ `Control.hint` (lock-window line), `POP_DEF` ↔ `Pop.java`, punishments (`punNow punSched awakeMs asleepAt`) ↔ `Pun.java` / `Control.asleepAt`, clock ↔ `PunClock.java`.
 - 🧪 After changing punishment / sleep logic run `node tools/parity.js` (rewrites `tools/parity-cases.json`) and commit it: Guard's build checks its Java against these cases and refuses to ship if they differ. The `Tests` workflow fails if the file is stale.
-- 🧪 After changing penalty logic (`pen*`, `busyAt`) run `node tools/pentest.js` (also in the Tests workflow; made-up rules only, the repo is public).
+- 🧪 After changing penalty logic (`pen*`, `busyAt`) run `node tools/pentest.js` (also in the Tests workflow; made-up rules only, the repo is public). `node tools/robottest.js` dry-runs the robot with a fresh key (Tests workflow too).
 - sw.js precaches shared.js (offline); bump `CACHE` when the file list changes.
 
 ## Added in 2.6 (where to find it)
