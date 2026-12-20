@@ -52,7 +52,10 @@ this.api = { set: (c, l) => { CFG = c; LOG = l; }, ymd, addDays, penCfg, penMiss
   for (const d of days) { const o = { now, types }, missed = A.penMissed(d), a = A.penApply(cfg, d, missed, o); added.push(...a);
     lines.push(`${d}: missed ${missed} → ${a.map(p => `${p.name} ${p.min} min at ${hhmm(p.due)} (${A.ymd(new Date(p.due))})`).join(', ') || 'no penalty'}${cfg.penDone[d]?.streak ? ` · ${cfg.penDone[d].streak} days in a row` : ''}${o.bonus ? ` · 🌟 clean week: +${o.bonus} coins` : ''}`); }
   // ⏰ last-chance messages, and 📅 penalties that a new busy time now covers move to free time
-  const warned = A.penWarn(cfg, now), moved = A.penReplan(cfg, now);
+  // Guard 3.5+ shows the ⏰ warning itself, on time (GitHub runs this robot only every few hours): then the robot stays quiet, so he never gets two
+  let guard = null; if (env.FAKE_GUARD) guard = JSON.parse(env.FAKE_GUARD); else { const g = await gh.text('log/guard.json').catch(() => null); try { guard = JSON.parse(g.text); } catch {} }
+  const gv = String(guard?.v || '0').split('.').map(n => parseInt(n) || 0), guardWarns = (gv[0] > 3 || (gv[0] === 3 && (gv[1] || 0) >= 5)) && now - (guard.at || 0) < 6 * 3600000;
+  const warned = guardWarns ? [] : A.penWarn(cfg, now), moved = A.penReplan(cfg, now);
   if (warned.length) lines.push(`⏰ last chance sent: ${warned.map(i => `${cfg.slots[i].from}–${cfg.slots[i].to}`).join(', ')}`);
   if (moved.length) lines.push(`📅 moved (busy time): ${moved.map(m => `${hhmm(m.from)} → ${hhmm(m.to)}`).join(', ')}`);
   if (!lines.length) return console.log(`${today} ${hhmm(now)}: nothing to do`);
