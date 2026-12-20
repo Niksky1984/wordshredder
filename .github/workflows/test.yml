@@ -10,6 +10,8 @@ jobs:
           node-version: '22'
       - name: Syntax of every page and shared.js
         run: bash tools/check.sh
+      - name: Penalties for missed sessions (planning, escalation, bonus, last chance)
+        run: node tools/pentest.js
       - name: Parity cases are up to date (Shredder Guard checks its punishment logic against them)
         run: |
           node tools/parity.js
