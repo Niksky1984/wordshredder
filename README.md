@@ -52,6 +52,7 @@ Then **Publish to site** (Studio) or **Save & send to his phone** (admin page).
 - His home screen shows **"⏳ The 17:00–21:30 session closes in 1 h 20 min"** while a session is open; inside the last-chance window it turns red: **"⏰ Last chance!"**.
 - GitHub runs scheduled jobs only every 3–6 hours, so: Shredder Guard 3.5 shows the ⏰ last-chance pop-up itself, on time; the watchdog starts the penalty robot when it is late after his midnight; the "robot did not run" alert waits until 09:00.
 - Dad's desk: a red **"⚠ Not connected"** box (with GitHub's reason) when it could not load his rules, and Save is blocked then; one broken log file no longer stops the desk.
+- Remote 3.4: **📒 Penalty diary** under 🎲 Random penalties: the last 14 days, missed sessions → which penalties → served / waiting / cancelled, the 📈 streak and clean days toward the 🌟 bonus.
 - Automatic tests for the penalty rules (`tools/pentest.js`) run on every change.
 
 ## New in 2.11 · ⏰ last chance · 📈 escalation · 🌟 clean week · 🧠 letter check · 📅 one-off busy times

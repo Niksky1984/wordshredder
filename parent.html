@@ -726,6 +726,7 @@ body.parent #wrap{max-width:560px}
 @keyframes pBeat{70%{box-shadow:0 0 0 8px rgba(82,183,136,0)}}
 .phealth-card{border-color:var(--gold);cursor:pointer}.phealth-card.bad{border-color:#ff6b5b;background:rgba(255,107,91,.12)}
 .phrow{display:flex;gap:10px;align-items:flex-start;margin:8px 0}.phrow>span{font-size:22px;line-height:1.1}.phrow b{display:block}.phrow small{display:block;color:var(--muted);font-size:12.5px;line-height:1.35}
+.pdrow{display:grid;grid-template-columns:92px 1fr;gap:8px;padding:7px 0;border-top:1px solid rgba(255,255,255,.07);font-size:14px}.pdrow small{opacity:.75}.pdd{opacity:.8}
 .penvs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.penv{text-align:center}.penv-v{aspect-ratio:1/1;border-radius:14px;overflow:hidden;background:#0c1a26;display:flex;align-items:center;justify-content:center;font-size:34px;margin-bottom:4px}.penv-v video{width:100%;height:100%;object-fit:cover}.penv b{display:block;font-size:13px}.penv small{opacity:.7;font-size:12px}
 .mlq{margin:6px 0;padding:8px;border-radius:12px;background:rgba(255,255,255,.04)}.mlq>input{width:100%;margin-bottom:4px}.mlq-a{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px}.mlq-a input{min-width:0;font-size:13px}.mlq-a input.ok{border-color:rgba(90,210,130,.6)}
 .bo-add{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:8px 0}.bo-add #bo-what{grid-column:1/3}.bo-add select,.bo-add input{min-width:0}
@@ -757,7 +758,7 @@ body.parent #wrap{max-width:560px}
    Simple buttons only: his day, lock / unlock his phone, free time, tasks with coins, phone usage.
    All the settings stay in Dad's desk on the PC. Changes are signed with Dad's key (it came with the link).
    ========================================================= */
-const PARENT_VERSION = '3.3';
+const PARENT_VERSION = '3.4';
 let P = JSON.parse(localStorage.getItem('ws-parent') || 'null');      // {o: owner, t: token, a?: api, k: this remote's own key {priv, pub}, id, m: Dad's master public key, keys: trusted remotes, n: 'Mom' | 'Dad'}
 let GVER = null;                  // guard/version.json: the newest Guard the build sent to his phone
 let CFG = structuredClone(CFG_DEFAULT), LOG = [], STATE = null, GUARD = null, USAGE = null, busy = '', loadedAt = 0, uDay = '';
@@ -1413,7 +1414,17 @@ function vPenRandTop() {      // 🎲 the automatic penalties for missed session
   const P = penCfg(), v = t => { const T = punType(P.tiers[t.k].type); return `<div class="penv"><div class="penv-v">${T?.video ? `<video ${vsrc(siteURL(T.video))} autoplay muted loop playsinline></video>` : '⛔'}</div><b>${t.icon} ${t.name}</b><small>${P.tiers[t.k].min} min${P.tiers[t.k].w > 0 ? '' : ' · off'}</small></div>`; };
   return `<div class="panel"><div class="kicker">🎲 Random penalties · missed sessions</div><div class="penvs">${PEN_TIERS.map(v).join('')}</div>
     ${vBusyOnce()}
-    <div class="hint" style="margin-top:8px">${P.on ? `On since ${fmtDay(P.from || ymd())}. Each session he misses = one of these the next day (at most ${P.max}), picked at random, at a secret time in his free time. 🤫 = the time; he doesn't know it.` : 'Off. Dad switches them on in Dad\'s desk → 📱 Phone → ⛔ Penalties.'}</div></div>`;
+    <div class="hint" style="margin-top:8px">${P.on ? `On since ${fmtDay(P.from || ymd())}. Each session he misses = one of these the next day (at most ${P.max}), picked at random, at a secret time in his free time. 🤫 = the time; he doesn't know it.` : 'Off. Dad switches them on in Dad\'s desk → 📱 Phone → ⛔ Penalties.'}</div></div>` + vPenDiary();
+}
+function vPenDiary() {          // 📒 the last 14 days: missed sessions → penalties → served?
+  const D = Object.entries(CFG.penDone || {}).sort((a, b) => b[0].localeCompare(a[0])).slice(0, 14); if (!D.length) return '';
+  const all = allPuns().filter(p => p.auto), lbl = { active: '▶ now', queued: '⏳ next', sched: '🤫 waiting', wait: '⏳ waiting', done: '✓ served', cancel: '✖ cancelled' };
+  const rows = D.map(([d, x]) => { const ps = all.filter(p => p.auto === d).sort((a, b) => (a.due || 0) - (b.due || 0));
+    const pen = ps.length ? ps.map(p => `${PEN_TIERS.find(t => t.k === p.tier)?.icon || '⛔'} ${p.min}′ <small>${lbl[punState(p)] || ''}</small>`).join(' · ') : x.n ? `${x.n} penalt${x.n === 1 ? 'y' : 'ies'}` : '';
+    return `<div class="pdrow"><span class="pdd">${new Date(d + 'T12:00').toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' })}</span><span>${x.missed ? `<b>${x.missed} missed</b>${x.streak > 1 ? ` · 📈 ${x.streak} days in a row` : ''}<br>${pen}` : `<span style="color:var(--good,#7ddc8a)">✅ all done</span>${CFG.penBonus === d ? ' · 🌟 bonus' : ''}`}</span></div>`; }).join('');
+  const clean = (() => { let n = 0; for (const [, x] of D) { if (x.missed) break; n++; } return n; })(), P = penCfg();
+  return `<div class="panel"><div class="kicker">📒 Penalty diary · last ${D.length} day${D.length === 1 ? '' : 's'}</div>${rows}
+    <div class="hint" style="margin-top:6px">${clean ? `✅ ${clean} clean day${clean === 1 ? '' : 's'} in a row` : 'Clean days in a row: 0'}${P.bonus > 0 ? ` · 🌟 ${fullCoins(P.bonus)} coins at 7` : ''}</div></div>`;
 }
 function punDetail(id) {
   const p = allPuns().find(x => x.id === id); if (!p) return; const s = punState(p), own = p.owner === P.n, n = punNow();
