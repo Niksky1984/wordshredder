@@ -48,6 +48,12 @@ Then **Publish to site** (Studio) or **Save & send to his phone** (admin page).
 
 100 verbs built into Studio, in learning order (10 sets of 10). Verbs have **their own button** (home screen and Verbs tab), their own blue practice window and their own score. Verb practice never fills a word session and does not count for word levels; word sessions contain no verbs. Admin page → Rules: *Verb practice length* (default 5 min) and *Irregular verbs in rotation* (default 6). Rewards can use the rule *Every N irregular verbs learned*. First meeting: pick the right forms out of 6. After that: type **both** the past simple and the past participle; one wrong form = miss. Both learnt/learned, burnt/burned, was/were and got/gotten are accepted. His **Verbs** tab shows the sets and his progress.
 
+## New in 2.12 · ⏳ session countdown · ⏰ warnings on time · steadier robot
+- His home screen shows **"⏳ The 17:00–21:30 session closes in 1 h 20 min"** while a session is open; inside the last-chance window it turns red: **"⏰ Last chance!"**.
+- GitHub runs scheduled jobs only every 3–6 hours, so: Shredder Guard 3.5 shows the ⏰ last-chance pop-up itself, on time; the watchdog starts the penalty robot when it is late after his midnight; the "robot did not run" alert waits until 09:00.
+- Dad's desk: a red **"⚠ Not connected"** box (with GitHub's reason) when it could not load his rules, and Save is blocked then; one broken log file no longer stops the desk.
+- Automatic tests for the penalty rules (`tools/pentest.js`) run on every change.
+
 ## New in 2.11 · ⏰ last chance · 📈 escalation · 🌟 clean week · 🧠 letter check · 📅 one-off busy times
 
 - **⏰ Last chance**: 40 min before a session closes (Dad's desk → ⛔ Penalties, 0 = off), if it is not done, a pop-up on his phone: "Miss it = a penalty tomorrow". The robot sends it (every 30 min, so it comes 10–40 min before).
