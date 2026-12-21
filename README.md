@@ -48,6 +48,11 @@ Then **Publish to site** (Studio) or **Save & send to his phone** (admin page).
 
 100 verbs built into Studio, in learning order (10 sets of 10). Verbs have **their own button** (home screen and Verbs tab), their own blue practice window and their own score. Verb practice never fills a word session and does not count for word levels; word sessions contain no verbs. Admin page → Rules: *Verb practice length* (default 5 min) and *Irregular verbs in rotation* (default 6). Rewards can use the rule *Every N irregular verbs learned*. First meeting: pick the right forms out of 6. After that: type **both** the past simple and the past participle; one wrong form = miss. Both learnt/learned, burnt/burned, was/were and got/gotten are accepted. His **Verbs** tab shows the sets and his progress.
 
+## New in 2.15 · 🎰 penalty slot machine
+- The morning message no longer says how long his penalties are: "How long? Open Word Shredder and pull the lever 🎰".
+- Word Shredder shows the 🎰 Punishment List machine (img/slot.webp). He pulls the lever, the reel spins through frames of the 5 penalty videos and stops on his penalty; its video grows to the biggest square on the screen, plays and goes. One spin per penalty, then a summary. The start times stay secret.
+- Closed without spinning: his home screen shows "🎰 N penalties today: how long? Tap and pull the lever".
+
 ## New in 2.14 · 🧠 Logic: 3D thinking, scams, required every day
 - 🧩 Odd one out is now **🧠 Logic**, with two new kinds (every run of 10 has each kind at least once):
   - 🧊 **3D**: which cube can this net fold into (mirror images and opposite sides as traps); which net does NOT fold into a cube; paper folded 1–3 times and punched — what does it look like opened?

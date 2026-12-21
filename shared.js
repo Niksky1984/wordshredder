@@ -832,7 +832,7 @@ function penApply(C, day, missed, o = {}) {                 // day = the day he 
   C.puns.push(...add);
   C.penDone = Object.fromEntries([...Object.entries(C.penDone || {}), [day, { missed, n, at: now, ...(lg ? { logic: 1 } : {}), ...(streak > 1 ? { streak } : {}) }]].sort().slice(-40));
   if (add.length && P.tell) sendMsg(C, { kind: 'msg', by: P.owner, title: `⛔ ${add.length} penalt${add.length === 1 ? 'y' : 'ies'} today`,
-    text: `Yesterday: ${why}. ${add.length === 1 ? 'It starts' : 'They start'} by surprise in your free time today: ${add.map(t => t.min + ' min').join(' + ')}.${P.esc && streak >= 3 ? ` ${streak} days in a row: only the longest now.` : P.esc && streak === 2 ? ' 2 days in a row: longer ones are more likely.' : ''}` });
+    text: `Yesterday: ${why}. How long? Open Word Shredder and pull the lever 🎰 to see. ${add.length === 1 ? 'It starts' : 'They start'} by surprise in your free time today.${P.esc && streak >= 3 ? ` ${streak} days in a row: only the longest now.` : P.esc && streak === 2 ? ' 2 days in a row: longer ones are more likely.' : ''}` });
   // 🌟 a clean week: 7 days in a row without a missed session (since penalties started) → bonus coins, once per 7 days
   if (!missed && P.bonus > 0) { const week = Array.from({ length: 7 }, (_, i) => addDays(day, -i));
     if (week.every(d => C.penDone?.[d] && C.penDone[d].missed === 0 && (!P.from || d >= P.from)) && !(C.penBonus && C.penBonus > addDays(day, -7))) {

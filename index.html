@@ -474,6 +474,26 @@ div#snow{position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.5;
 .pclk-free b{display:block;margin-top:8px;font-size:18px}
 .pclk-free-t{font-size:90px;line-height:1.2}
 @keyframes pclkIn{from{opacity:0;transform:scale(.92)}}
+/* 🎰 slot machine penalty reveal (img/slot.webp, screen = SLOT_G) */
+.slot-sc{position:fixed;inset:0;z-index:9000;background:radial-gradient(circle at 50% 40%,#1b2a3a,#05090e 75%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:8px}
+.slot-m{position:relative;height:min(84vh,calc(92vw * 1600 / 900));aspect-ratio:900/1600;cursor:pointer;user-select:none}
+.slot-m>img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+.slot-scr{position:absolute;overflow:hidden;background:#0d1620;z-index:1}
+.slot-strip{position:absolute;left:0;right:0;top:0;will-change:transform}
+.slot-strip.spin{filter:blur(1.5px)}
+.slot-t{display:flex;flex-direction:column;align-items:center;justify-content:center;background:#123 center/cover no-repeat;color:#fff;font-weight:900;text-shadow:0 2px 6px #000,0 0 2px #000;border-bottom:3px solid #0008}
+.slot-t b{font-size:2.1em;line-height:1}.slot-t span{font-size:1.4em}
+.slot-scr::after{content:'';position:absolute;inset:0;background:linear-gradient(#000a,#0000 30%,#0000 70%,#000a);pointer-events:none}
+.slot-scr.win{box-shadow:inset 0 0 0 5px #ffd34d,inset 0 0 30px #ffd34d}
+.slot-lv{position:absolute;z-index:3;left:84%;top:27%;width:15%;height:23%;transform-origin:50% 100%}
+.slot-m.pull .slot-lv{animation:slotlv .5s}
+@keyframes slotlv{50%{transform:scaleY(.4)}}
+.slot-m.pull{animation:slotsh .35s}
+@keyframes slotsh{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.slot-tx{color:#fff;text-align:center;font-weight:800;font-size:18px;min-height:48px;text-shadow:0 2px 4px #000}
+.slot-tx small{display:block;font-weight:600;font-size:14px;opacity:.85}
+.slot-x{position:absolute;top:10px;right:10px;z-index:4}
+.slot-vid{position:fixed;z-index:9100;object-fit:cover;background:#000;border-radius:14px;box-shadow:0 0 60px #000;transition:all .7s cubic-bezier(.2,.8,.2,1)}
 </style>
 </head>
 <body>
@@ -790,7 +810,7 @@ const gState = () => ({ unit: gCur(), total: G_UNITS.length, seen: Object.keys(G
    Words/media: content/words.json (published from Studio)
    Storage: IndexedDB · Rules (schedule, rewards): CFG
    ========================================================= */
-const APP_VERSION = '2.14';   // 0.1 app + Studio · 0.2 online link, signed rules, admin page · 0.3 avatar, real snow · 0.4 irregular verbs
+const APP_VERSION = '2.15';   // 0.1 app + Studio · 0.2 online link, signed rules, admin page · 0.3 avatar, real snow · 0.4 irregular verbs
 const REVIEW_DAYS = [2, 5, 12, 30, 60, 120];
 const ACTIVE_CAP = 12;                                   // items in rotation at a time
 const MEDIA_KEYS = ['home', 'done', 'ok', 'bad', 'alert', 'border', 'mom_reward', 'dad_reward', 'clock', 'mom_pun_off', 'dad_pun_off', 'mailbox'];   // 📬 the 1:1 delivery box   // ⏱ punishment clock frame + 🔓 Mom's / Dad's "punishment: unlocked"   // 🏆 Mom's / Dad's 1:1 reward clip   // … · 🖼️ border: Dad's screen frame over the 9:16 clips        // home scene · session-finished video · correct / wrong reaction
@@ -1073,7 +1093,8 @@ function penCard() {
   const P = penCfg(); if (!P.on || ymd() < (P.from || '')) return P.on ? `<div class="ev-banner pen-b"><span>⛔</span><div><b>New rule from ${esc(fmtDayS(P.from))}</b><small>Each missed session = a penalty the next day.</small></div></div>` : '';
   const wait = penToday().filter(p => ['sched', 'wait', 'queued'].includes(punState(p))), st = dayStatus(), miss = Math.min(P.max, st.filter(s => s === 'missed').length), left = st.filter(s => s === 'open' || s === 'later').length;
   const parts = [];
-  if (wait.length) parts.push(`<div class="ev-banner pen-b hot"><span>⛔</span><div><b>${wait.length} penalt${wait.length === 1 ? 'y' : 'ies'} today: ${wait.map(p => `${PEN_TIERS.find(t => t.k === p.tier)?.icon || ''} ${p.min} min`).join(' + ')}</b><small>For yesterday's missed sessions. ${wait.length === 1 ? 'It starts' : 'They start'} by surprise in your free time.</small></div></div>`);
+  if (wait.length && SLOT_SEEN && wait.some(p => !SLOT_SEEN.includes(p.id))) parts.push(`<button class="ev-banner pen-b hot" data-action="slot" style="width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer"><span>🎰</span><div><b>${wait.length} penalt${wait.length === 1 ? 'y' : 'ies'} today: how long?</b><small>Tap and pull the lever to see. ${wait.length === 1 ? 'It starts' : 'They start'} by surprise in your free time.</small></div></button>`);
+  else if (wait.length) parts.push(`<div class="ev-banner pen-b hot"><span>⛔</span><div><b>${wait.length} penalt${wait.length === 1 ? 'y' : 'ies'} today: ${wait.map(p => `${PEN_TIERS.find(t => t.k === p.tier)?.icon || ''} ${p.min} min`).join(' + ')}</b><small>For yesterday's missed sessions. ${wait.length === 1 ? 'It starts' : 'They start'} by surprise in your free time.</small></div></div>`);
   const sk = miss ? penStreak(CFG, ymd(), miss) : 0, skT = P.esc && sk >= 3 ? ` ${sk} days in a row: they will all be ${penChances(P, 3)[0]?.min || 30} min.` : P.esc && sk === 2 ? ' 2 days in a row: longer ones are more likely.' : '';
   const oi = st.indexOf('open'), osl = CFG.slots?.[oi];   // ⏳ the open session: how long until it closes
   if (osl) { const lm = hm(osl.to) - nowMin(), last = P.warn > 0 && lm <= P.warn, tl = lm >= 60 ? `${Math.floor(lm / 60)} h ${lm % 60} min` : `${lm} min`;
@@ -1085,6 +1106,66 @@ function penCard() {
     : `<button class="ev-banner pen-b ${nowMin() >= 20 * 60 ? 'hot' : ''}" data-action="odd" style="width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer"><span>🧠</span><div><b>Logic today: ${ldn}/${LD.n} tasks</b><small>Must do every day. Not done = a penalty tomorrow. Tap to start ▶</small></div></button>`);
   else if (LD && lt < LD.from) parts.push(`<div class="ev-banner pen-b"><span>🧠</span><div><b>New rule from ${esc(fmtDayS(LD.from))}</b><small>${LD.n} logic tasks every day. Not done = a penalty the next day.</small></div></div>`);
   return parts.join('');
+}
+/* 🎰 today's automatic penalties are revealed on a slot machine: he pulls the lever, the reel (frames of the penalty videos) stops on his penalty,
+   its 1:1 video grows to the biggest square, plays and goes. Revealed ids in kv penSeen (SLOT_SEEN). The start times stay secret. */
+const SLOT_G = { x: 303 / 1125, y: 642 / 2000, w: 519 / 1125, h: 521 / 2000 };   // the white screen in img/slot.webp
+let SLOT_SEEN = null, SLOT_SKIP = false, SLOT_PICS = null;
+const slotLeft = () => penToday().filter(p => ['sched', 'wait', 'queued'].includes(punState(p)) && !(SLOT_SEEN || []).includes(p.id)).sort((a, b) => (a.due || 0) - (b.due || 0));
+async function slotPics(T) {                                 // one frame of each penalty video (else a coloured tile)
+  if (SLOT_PICS) return SLOT_PICS;
+  if (!RULE_PT) try { RULE_PT = ((await (await fetch('content/words.json', { cache: 'no-cache' })).json()).media?.punish || []).filter(t => t && t.name); } catch { RULE_PT = []; }
+  const one = t => new Promise(res => { const u = RULE_PT.find(x => x.id === t.type)?.video; if (!u) return res(['', '']);
+    const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = u; const end = r => { clearTimeout(to); res([u, r]); }, to = setTimeout(() => end(''), 4000);
+    v.addEventListener('loadeddata', () => { v.currentTime = Math.min(1, (v.duration || 2) / 3); }, { once: true });
+    v.addEventListener('seeked', () => { try { const c = document.createElement('canvas'); c.width = c.height = 240; c.getContext('2d').drawImage(v, 0, 0, 240, 240); end(c.toDataURL('image/jpeg', .7)); } catch { end(''); } }, { once: true });
+    v.addEventListener('error', () => end(''), { once: true }); });
+  const r = await Promise.all(T.map(one)); SLOT_PICS = Object.fromEntries(T.map((t, i) => [t.k, { video: r[i][0], pic: r[i][1] }])); return SLOT_PICS;
+}
+async function slotReveal(force = false) {
+  if (SLOT_SEEN === null) { SLOT_SEEN = (await kvGet('penSeen')) || []; if (slotLeft().length) render(); }
+  const todo = slotLeft(); if (!todo.length || sess || (overlayOpen && !force) || (tab !== 'home' && !force) || (SLOT_SKIP && !force)) return;
+  const P = penCfg(), T = PEN_TIERS.map(t => P.tiers[t.k]).filter(t => t.min > 0 && (t.w > 0 || todo.some(p => p.tier === t.k))), pics = await slotPics(T);
+  if (overlayOpen && !force) return;
+  overlayOpen++; const sc = document.createElement('div'); sc.className = 'slot-sc';
+  sc.innerHTML = `<button class="pill slot-x">✕</button><div class="slot-m"><div class="slot-scr" style="left:${SLOT_G.x * 100}%;top:${SLOT_G.y * 100}%;width:${SLOT_G.w * 100}%;height:${SLOT_G.h * 100}%"><div class="slot-strip"></div></div><img src="img/slot.webp" alt=""><i class="slot-lv"></i></div><div class="slot-tx"></div><button class="primary" id="slot-go" style="min-width:220px">🎰 Pull the lever</button>`;
+  document.body.append(sc); const $s = q => sc.querySelector(q), scr = $s('.slot-scr'), strip = $s('.slot-strip'), tx = $s('.slot-tx'), go = $s('#slot-go');
+  const close = () => { if (sc.isConnected) { sc.remove(); overlayOpen--; render(); } };
+  $s('.slot-x').onclick = () => { SLOT_SKIP = true; close(); };
+  const tile = (t, h) => `<div class="slot-t" style="height:${h}px;${pics[t.k]?.pic ? `background-image:url(${pics[t.k].pic})` : `background:linear-gradient(135deg,#2b3d52,#0d1620)`}"><b>${t.icon}</b><span>${t.min} min</span></div>`;
+  let i = 0, busy = false, cy = 0;
+  const say = (a, b = '') => { tx.innerHTML = `${a}${b ? `<small>${b}</small>` : ''}`; };
+  const ready = () => { const p = todo[i]; say(`⛔ Penalty ${todo.length > 1 ? `${i + 1} of ${todo.length}` : 'today'}: how long?`, `For yesterday${p.note ? ` (${esc(p.note.replace(/ on \d{4}-\d\d-\d\d$/, ''))})` : ''}. Pull the lever!`); go.textContent = '🎰 Pull the lever'; go.disabled = false; };
+  async function spin() {
+    if (busy) return; busy = true; go.disabled = true; const p = todo[i], h = scr.clientHeight * .62, off = (scr.clientHeight - h) / 2;
+    const at = Math.max(0, T.findIndex(t => t.k === p.tier)), loops = 7 + i, list = []; for (let l = 0; l < loops + 2; l++) list.push(...T);
+    strip.innerHTML = list.map(t => tile(t, h)).join(''); strip.style.transition = 'none'; strip.style.transform = `translateY(${off - (cy % T.length) * h}px)`;
+    const m = $s('.slot-m'); m.classList.remove('pull'); void m.offsetWidth; m.classList.add('pull'); scr.classList.remove('win');
+    if ('vibrate' in navigator) navigator.vibrate(40); say('🎰 …', 'Spinning');
+    await new Promise(r => setTimeout(r, 450)); strip.classList.add('spin');
+    const stop = loops * T.length + at, ms = 3800 + i * 300; cy = at;
+    strip.style.transition = `transform ${ms}ms cubic-bezier(.15,.65,.12,1)`; strip.style.transform = `translateY(${off - stop * h}px)`;
+    const tick = setInterval(() => { if ('vibrate' in navigator) navigator.vibrate(8); }, 160);
+    setTimeout(() => strip.classList.remove('spin'), ms * .7);
+    await new Promise(r => setTimeout(r, ms + 80)); clearInterval(tick);
+    const t = T[at] || { icon: '⛔', min: p.min, name: '' }; scr.classList.add('win'); if ('vibrate' in navigator) navigator.vibrate([60, 40, 120]);
+    say(`${t.icon} ${p.min} min penalty`, 'It starts by surprise in your free time today.');
+    SLOT_SEEN = [...SLOT_SEEN.filter(id => penToday().some(q => q.id === id)), p.id]; await kvSet('penSeen', SLOT_SEEN);
+    await new Promise(r => setTimeout(r, 900)); await play(pics[p.tier]?.video || RULE_PT?.find(x => x.id === p.type)?.video);
+    busy = false; i++;
+    if (i < todo.length) ready();
+    else { say(`Today: ${todo.map(p => `${PEN_TIERS.find(t => t.k === p.tier)?.icon || '⛔'} ${p.min} min`).join(' + ')}`, 'Do every session today, and tomorrow there is none.'); go.textContent = 'OK'; go.disabled = false; go.onclick = close; }
+  }
+  function play(u) {                                         // the penalty video grows from the machine's screen to the biggest square, plays, goes
+    return new Promise(res => { if (!u) return res();
+      const r = scr.getBoundingClientRect(), v = document.createElement('video'); v.className = 'slot-vid'; v.src = u; v.playsInline = true;
+      Object.assign(v.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', opacity: '1' }); document.body.append(v);
+      let done = false; const end = () => { if (done) return; done = true; clearTimeout(to); v.style.opacity = '0'; v.style.transform = 'scale(.9)'; setTimeout(() => { v.remove(); res(); }, 600); }, to = setTimeout(end, 30000);
+      v.onended = end; v.onerror = end; v.onclick = () => { if (v.currentTime > 3) end(); };
+      requestAnimationFrame(() => requestAnimationFrame(() => { const S = Math.min(innerWidth, innerHeight) * .96; Object.assign(v.style, { left: (innerWidth - S) / 2 + 'px', top: (innerHeight - S) / 2 + 'px', width: S + 'px', height: S + 'px' }); }));
+      v.play().catch(() => { v.muted = true; v.play().catch(end); }); });
+  }
+  go.onclick = spin; $s('.slot-m').onclick = spin; ready();
 }
 const fmtDayS = d => d ? new Date(d + 'T12:00').toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' }) : '';
 async function renderHome() {
@@ -1120,6 +1201,7 @@ async function renderHome() {
     ${fixButton()}`;
   pclkTick();
   setTimeout(() => mailDelivery().catch(() => {}), 700);
+  setTimeout(() => slotReveal().catch(() => {}), 1500);
 }
 
 const verbButton = (vs, VL) => `<button class="vbtn" data-action="start" data-mode="verbs"><span class="vb-ico">🔁</span><span class="vb-tx"><b>Irregular verbs</b><small>${CFG.verbMinutes || 5} min practice · its own score</small></span><span class="vb-sc"><b>${VL}</b>/${vs.length}</span><i style="width:${VL / vs.length * 100}%"></i></button>`;
@@ -2366,6 +2448,7 @@ document.addEventListener('click', async e => {
     case 'rules': return openRules();
     case 'stories': return openStories();
     case 'odd': return openOdd();
+    case 'slot': return slotReveal(true);
     case 'mail': return openMail();
     case 'speak': return openSpeak();
     case 'ask': return openAsk();
