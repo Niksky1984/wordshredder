@@ -418,11 +418,15 @@ div#snow{position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.5;
 .odd-it:active{transform:scale(.96)}.odd-it.sel{border-color:#c08cff}.odd-it.good{border-color:#3ddc84;background:rgba(61,220,132,.16)}.odd-it.bad{border-color:#ff6b6b;background:rgba(255,107,107,.16)}
 .odd-t{font-size:30px;letter-spacing:1px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.odd-t.sm{font-size:21px;letter-spacing:0}
 .odd-grid.k-word{grid-template-columns:repeat(2,1fr)}.odd-grid.k-word .odd-it{min-height:70px}
-.odd-svg{width:100%;max-width:96px;height:auto}
+.odd-svg{width:100%;max-width:96px;height:auto}.odd-svg.paper{max-width:104px}
+.odd-head{display:flex;justify-content:center;margin:4px 0 8px}.fold-net{height:auto;max-width:100%}
+.pf-row{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}.pf-st{display:flex;flex-direction:column;align-items:center;width:31%;max-width:120px}.pf-st small{font-size:11px;opacity:.8;line-height:1.2;margin-top:2px}.pf-st .odd-svg{max-width:100%}
+.odd-grid.k-scam{grid-template-columns:1fr}.odd-grid.k-scam .odd-it{place-items:stretch;text-align:left;min-height:0;padding:10px 12px}
+.scam-f{font-size:13px;opacity:.85;margin-bottom:4px}.scam-t{font-size:15px;line-height:1.4}
 .odd-why{display:block;width:100%;margin:8px 0;padding:12px;border-radius:14px;border:1.5px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:inherit;font:inherit;text-align:left;cursor:pointer}
 .odd-why.good{border-color:#3ddc84}.odd-why.bad{border-color:#ff6b6b}
 .odd-fb{margin:12px 0;padding:12px;border-radius:14px;text-align:left;line-height:1.45}.odd-fb.ok{background:rgba(61,220,132,.12)}.odd-fb.no{background:rgba(255,107,107,.12)}
-.odd-lv{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}.odd-lv>div{background:rgba(255,255,255,.06);border-radius:12px;padding:8px 4px}.odd-lv b{display:block;font-size:24px}.odd-lv small{opacity:.75;font-size:11px}
+.odd-lv{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.odd-lv>div{background:rgba(255,255,255,.06);border-radius:12px;padding:8px 4px}.odd-lv b{display:block;font-size:24px}.odd-lv small{opacity:.75;font-size:11px}
 .storybtn .vb-ico{background:rgba(111,227,165,.15)}
 .st-list{max-width:460px;width:min(92vw,460px);max-height:86vh;overflow:auto;text-align:left}
 .st-item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px;border-radius:14px;margin-top:6px;background:rgba(255,255,255,.05);border:1px solid var(--line)}
@@ -786,7 +790,7 @@ const gState = () => ({ unit: gCur(), total: G_UNITS.length, seen: Object.keys(G
    Words/media: content/words.json (published from Studio)
    Storage: IndexedDB · Rules (schedule, rewards): CFG
    ========================================================= */
-const APP_VERSION = '2.13';   // 0.1 app + Studio · 0.2 online link, signed rules, admin page · 0.3 avatar, real snow · 0.4 irregular verbs
+const APP_VERSION = '2.14';   // 0.1 app + Studio · 0.2 online link, signed rules, admin page · 0.3 avatar, real snow · 0.4 irregular verbs
 const REVIEW_DAYS = [2, 5, 12, 30, 60, 120];
 const ACTIVE_CAP = 12;                                   // items in rotation at a time
 const MEDIA_KEYS = ['home', 'done', 'ok', 'bad', 'alert', 'border', 'mom_reward', 'dad_reward', 'clock', 'mom_pun_off', 'dad_pun_off', 'mailbox'];   // 📬 the 1:1 delivery box   // ⏱ punishment clock frame + 🔓 Mom's / Dad's "punishment: unlocked"   // 🏆 Mom's / Dad's 1:1 reward clip   // … · 🖼️ border: Dad's screen frame over the 9:16 clips        // home scene · session-finished video · correct / wrong reaction
@@ -1076,6 +1080,10 @@ function penCard() {
     if (lm > 0) parts.push(`<div class="ev-banner pen-b ${last ? 'hot' : ''}"><span>${last ? '⏰' : '⏳'}</span><div><b>${last ? 'Last chance! ' : ''}The ${esc(osl.from)}–${esc(osl.to)} session closes in ${tl}</b><small>Do it now. Missed = a penalty tomorrow.</small></div></div>`); }
   if (miss) parts.push(`<div class="ev-banner pen-b"><span>⚠️</span><div><b>Missed today: ${miss} → ${miss} penalt${miss === 1 ? 'y' : 'ies'} tomorrow</b><small>${left ? `Do the other ${left} session${left === 1 ? '' : 's'}, or it gets worse.` : 'Tomorrow, at a surprise time.'}${skT}</small></div></div>`);
   else if (left && !wait.length && !osl) parts.push(`<div class="ev-banner pen-b ok"><span>✅</span><div><b>No penalties so far</b><small>${left} session${left === 1 ? '' : 's'} to go today. Each one you miss = a penalty tomorrow.</small></div></div>`);
+  const LD = logicDaily(), lt = ymd(), ldn = LD ? logicDone(lt) : 0;   // 🧠 daily logic
+  if (LD && lt >= (LD.from || '') && !excused(lt)) parts.push(ldn >= LD.n ? `<div class="ev-banner pen-b ok"><span>🧠</span><div><b>Logic done today (${ldn}/${LD.n})</b><small>No penalty for logic.</small></div></div>`
+    : `<button class="ev-banner pen-b ${nowMin() >= 20 * 60 ? 'hot' : ''}" data-action="odd" style="width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer"><span>🧠</span><div><b>Logic today: ${ldn}/${LD.n} tasks</b><small>Must do every day. Not done = a penalty tomorrow. Tap to start ▶</small></div></button>`);
+  else if (LD && lt < LD.from) parts.push(`<div class="ev-banner pen-b"><span>🧠</span><div><b>New rule from ${esc(fmtDayS(LD.from))}</b><small>${LD.n} logic tasks every day. Not done = a penalty the next day.</small></div></div>`);
   return parts.join('');
 }
 const fmtDayS = d => d ? new Date(d + 'T12:00').toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' }) : '';
@@ -2213,7 +2221,7 @@ async function openRules() {
     <h3>📚 English</h3><ul>${li([`${CFG.slots.length} session${CFG.slots.length === 1 ? '' : 's'} a day: ${CFG.slots.map(x => `${x.from}–${x.to}`).join(', ')}`, `A session is ${CFG.minutes} min and counts with ${CFG.minCorrect}+ correct answers.`, 'Quitting early does not count.', CFG.exam?.on && 'Every week: the Black Run exam.'])}</ul>
     <h3>📱 My phone</h3><ul>${li([c.mode === 'study' && 'English first: when a session is due, the phone waits until it is done.', c.mode === 'lock' && 'The phone is locked by Mom or Dad.', E.on && `Game time: ${E.rate} min for every minute of English${E.cap ? `, at most ${fmtDur(E.cap)} a day` : ''}.`, A.on !== false && `You can ask Mom or Dad for ${(A.mins || [15, 30, 60]).join(' / ')} min of phone time.`, 'Calls and the alarm always work.'])}</ul>
     ${c.night?.on ? `<h3>🌙 Sleep time</h3><ul>${DOW_ORDER.map(i => `<li>${DOW[i]}: ${D[i].on ? `${D[i].from} → ${D[i].to}` : 'none'}</li>`).join('')}</ul>` : ''}
-    <h3>⛔ Punishments</h3><ul>${li(['Mom or Dad can give a punishment: the phone is locked until the clock runs out. It can not be stopped.', 'Sleep time pauses the clock.', ...(penCfg().on ? [`⛔ Each session you miss = a penalty the next day (at most ${penCfg().max}): ${PEN_TIERS.map(t => penCfg().tiers[t.k]).filter(t => t.w > 0).map(t => `${t.icon} ${t.min} min`).join(', ')}, chosen at random. It starts by surprise in your free time, never in school, training or tutor time. Nobody can cancel it.`] : []), `💲 Every punishment is at least ${fmtDur(PP.min)}.`, ...priced.map(t => `💲 ${esc(t.name)} (${esc(t.owner || 'Dad')}): at least ${fmtDur(t.p)}`), ...pe.map(x => `⚡ ${x.o}'s punishment: an extra session with ${x.e.need}%+ correct can earn ${x.e.min} min off (${x.o} decides).`)])}</ul>
+    <h3>⛔ Punishments</h3><ul>${li(['Mom or Dad can give a punishment: the phone is locked until the clock runs out. It can not be stopped.', 'Sleep time pauses the clock.', ...(penCfg().on ? [`⛔ Each session you miss = a penalty the next day (at most ${penCfg().max}): ${PEN_TIERS.map(t => penCfg().tiers[t.k]).filter(t => t.w > 0).map(t => `${t.icon} ${t.min} min`).join(', ')}, chosen at random. It starts by surprise in your free time, never in school, training or tutor time. Nobody can cancel it.`, ...(logicDaily() ? [`🧠 ${logicDaily().n} logic tasks every day${logicDaily().from > ymd() ? ` (from ${fmtDayS(logicDaily().from)})` : ''}. Not done = one more penalty the next day.`] : [])] : []), `💲 Every punishment is at least ${fmtDur(PP.min)}.`, ...priced.map(t => `💲 ${esc(t.name)} (${esc(t.owner || 'Dad')}): at least ${fmtDur(t.p)}`), ...pe.map(x => `⚡ ${x.o}'s punishment: an extra session with ${x.e.need}%+ correct can earn ${x.e.min} min off (${x.o} decides).`)])}</ul>
     ${(CFG.penalties || []).length ? `<h3>⚠️ Fines</h3><ul>${CFG.penalties.map(p => `<li>${esc(p.title)}: −${fullCoins(p.amount)} coins</li>`).join('')}</ul>` : ''}
     <button class="primary" data-r="x" style="margin-top:12px">OK</button></div>`).addEventListener('click', e => { if (e.target.closest('[data-r="x"]')) e.currentTarget.close(); });
 }

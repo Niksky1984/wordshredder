@@ -758,7 +758,7 @@ body.parent #wrap{max-width:560px}
    Simple buttons only: his day, lock / unlock his phone, free time, tasks with coins, phone usage.
    All the settings stay in Dad's desk on the PC. Changes are signed with Dad's key (it came with the link).
    ========================================================= */
-const PARENT_VERSION = '3.5';
+const PARENT_VERSION = '3.6';
 let P = JSON.parse(localStorage.getItem('ws-parent') || 'null');      // {o: owner, t: token, a?: api, k: this remote's own key {priv, pub}, id, m: Dad's master public key, keys: trusted remotes, n: 'Mom' | 'Dad'}
 let GVER = null;                  // guard/version.json: the newest Guard the build sent to his phone
 let CFG = structuredClone(CFG_DEFAULT), LOG = [], STATE = null, GUARD = null, USAGE = null, busy = '', loadedAt = 0, uDay = '';
@@ -879,12 +879,13 @@ function vWeek() {
     ${navBtn('report', '📊', 'Weekly report', 'Every week in detail · share it')}</div>`;
 }
 // 🧩 Odd one out: his level in each kind (from his last run) + how he did in the last 7 days
-const ODD_K = [['shape', '🔷', 'shapes'], ['num', '🔢', 'numbers'], ['word', '🔤', 'words'], ['letter', '🅰️', 'letters']];
+const ODD_K = [['shape', '🔷', 'shapes'], ['num', '🔢', 'numbers'], ['word', '🔤', 'words'], ['letter', '🅰️', 'letters'], ['fold', '🧊', '3D'], ['scam', '🎣', 'scams']];
 const oddLv = (x, k) => x?.lv?.[k] ? Math.max(1, Math.min(20, Math.floor(x.lv[k]))) : '–';
 function oddLine() {
-  const all = LOG.filter(x => x.kind === 'odd'), last = all[all.length - 1]; if (!last) return '';
+  const all = LOG.filter(x => x.kind === 'odd'), last = all[all.length - 1]; if (!last) return logicDaily() ? `<div class="hint" style="margin-top:6px">🧠 <b>Logic</b> · today <b>0/${logicDaily().n}</b> ⏳ required</div>` : '';
   const wk = all.filter(x => x.end > Date.now() - 7 * 864e5), n = wk.reduce((a, x) => a + (x.n || 0), 0), r = wk.reduce((a, x) => a + (x.right || 0), 0);
-  return `<div class="hint" style="margin-top:6px">🧩 <b>Odd one out</b> · levels ${ODD_K.map(([k, i]) => `${i} ${oddLv(last, k)}`).join(' · ')}${n ? ` · last 7 days <b>${r}/${n}</b> right` : ''}</div>`;
+  const LD = logicDaily(), td = LD ? logicDone(ymd()) : 0, dl = LD && ymd() >= LD.from ? ` · today <b>${td}/${LD.n}</b> ${td >= LD.n ? '✅' : '⏳ required'}` : '';
+  return `<div class="hint" style="margin-top:6px">🧠 <b>Logic</b>${dl} · levels ${ODD_K.map(([k, i]) => `${i} ${oddLv(last, k)}`).join(' · ')}${n ? ` · last 7 days <b>${r}/${n}</b> right` : ''}</div>`;
 }
 /* ⛔ today's automatic penalties (the 🤖 robot gives them for yesterday's missed sessions) */
 function penLine() {
@@ -906,7 +907,8 @@ The app chooses which one by chance. Nobody knows which. The shorter, the likeli
 A penalty starts by surprise, only in your free time: never in school, training or tutor time, never at night.
 Nobody can cancel it: not Mom, not you.
 ${P.esc ? `
-Miss sessions 2 days in a row: longer ones are more likely. 3 days in a row: only ${penChances(P, 3)[0]?.min || 30} min.` : ''}${P.warn ? `
+Miss sessions 2 days in a row: longer ones are more likely. 3 days in a row: only ${penChances(P, 3)[0]?.min || 30} min.` : ''}${logicDaily() ? `
+🧠 Logic counts too: ${logicDaily().n} logic tasks every day${logicDaily().from > ymd() ? ` (from ${fmtDay(logicDaily().from)})` : ''}. Not done = one more penalty the next day.` : ''}${P.warn ? `
 ${P.warn} minutes before a session closes, your phone warns you: last chance.` : ''}${P.bonus ? `
 A whole week without a missed session: +${P.bonus} coins.` : ''}
 
@@ -969,7 +971,7 @@ function vReportWin() {
       ${st(`+${R.learned}`, 'words learned')}${st(pct(R.right, R.cards), 'answers right')}${st(pct(R.rv.ok, R.rv.n), '🧠 memory')}${st(hmin(R.eng), 'English time')}</div>
       ${R.exam ? `<div class="hint">⛷ Black Run exam: <b>${R.exam.score ?? '?'}%</b> ${R.exam.passed ? 'passed ✓' : 'not passed'}</div>` : ''}
       ${R.trouble.length ? `<div class="hint" style="margin-top:6px">Hardest words: <b>${R.trouble.map(esc).join(', ')}</b></div>` : ''}</div>
-    <div class="panel"><div class="kicker">🧩 Odd one out · logic</div><div class="pstats">${st(R.odd.runs, 'runs')}${st(`${R.odd.right}/${R.odd.n}`, 'right')}${st(pct(R.odd.right, R.odd.n), 'accuracy')}${st(R.odd.last ? Math.max(...ODD_K.map(([k]) => +oddLv(R.odd.last, k) || 0)) : '–', 'best level')}</div>
+    <div class="panel"><div class="kicker">🧠 Logic</div><div class="pstats">${st(R.odd.runs, 'runs')}${st(`${R.odd.right}/${R.odd.n}`, 'right')}${st(pct(R.odd.right, R.odd.n), 'accuracy')}${st(R.odd.last ? Math.max(...ODD_K.map(([k]) => +oddLv(R.odd.last, k) || 0)) : '–', 'best level')}</div>
       ${R.odd.last ? `<div class="hint">Levels: ${ODD_K.map(([k, i, n]) => `${i} ${n} ${oddLv(R.odd.last, k)}`).join(' · ')}</div>` : '<div class="hint">Not played yet.</div>'}</div>
     <div class="panel"><div class="kicker">🪙 Coins & behaviour</div><div class="pstats">${st(`<span class="gold-num">+${fmtCoins(R.earned)}</span>`, 'coins earned')}${st(fmtCoins(R.spent), 'coins spent')}${st(R.chores, 'tasks done')}${st(R.fines.length, 'fines')}
       ${st(R.puns.length, 'punishments')}${st(R.punMin ? hmin(R.punMin) : '–', 'punishment time')}${st(USAGE ? hmin(R.screen) : '–', 'phone screen time')}${st(USAGE && R.screen ? pct(R.eng, R.eng + R.screen) : '–', 'English share')}</div>
@@ -981,7 +983,7 @@ function reportText() {
   return [`📊 ${CFG.name || 'Word Shredder'} · week ${fmtDay(R.all[0])} – ${fmtDay(R.all[6])}`, `Sessions: ${R.done}/${R.due} · perfect days: ${R.perfect} · extra: ${R.extra}${R.quit ? ` · quit early: ${R.quit}` : ''}`,
     `Words learned: +${R.learned} · answers right: ${pct(R.right, R.cards)} · memory: ${pct(R.rv.ok, R.rv.n)} · English: ${hmin(R.eng)}`,
     `Coins: +${fullCoins(R.earned)} / −${fullCoins(R.spent)} · tasks: ${R.chores} · fines: ${R.fines.length} · punishments: ${R.puns.length}${R.punMin ? ` (${hmin(R.punMin)})` : ''}`,
-    R.odd.n ? `Odd one out: ${R.odd.right}/${R.odd.n} right · levels ${ODD_K.map(([k, i]) => `${i}${oddLv(R.odd.last, k)}`).join(' ')}` : '',
+    R.odd.n ? `Logic: ${R.odd.right}/${R.odd.n} right · levels ${ODD_K.map(([k, i]) => `${i}${oddLv(R.odd.last, k)}`).join(' ')}` : '',
     R.trouble.length ? `Hardest words: ${R.trouble.join(', ')}` : ''].filter(Boolean).join('\n');
 }
 function vToday() {
@@ -1421,7 +1423,7 @@ function vPenDiary() {          // 📒 the last 14 days: missed sessions → pe
   const all = allPuns().filter(p => p.auto), lbl = { active: '▶ now', queued: '⏳ next', sched: '🤫 waiting', wait: '⏳ waiting', done: '✓ served', cancel: '✖ cancelled' };
   const rows = D.map(([d, x]) => { const ps = all.filter(p => p.auto === d).sort((a, b) => (a.due || 0) - (b.due || 0));
     const pen = ps.length ? ps.map(p => `${PEN_TIERS.find(t => t.k === p.tier)?.icon || '⛔'} ${p.min}′ <small>${lbl[punState(p)] || ''}</small>`).join(' · ') : x.n ? `${x.n} penalt${x.n === 1 ? 'y' : 'ies'}` : '';
-    return `<div class="pdrow"><span class="pdd">${new Date(d + 'T12:00').toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' })}</span><span>${x.missed ? `<b>${x.missed} missed</b>${x.streak > 1 ? ` · 📈 ${x.streak} days in a row` : ''}<br>${pen}` : `<span style="color:var(--good,#7ddc8a)">✅ all done</span>${CFG.penBonus === d ? ' · 🌟 bonus' : ''}`}</span></div>`; }).join('');
+    return `<div class="pdrow"><span class="pdd">${new Date(d + 'T12:00').toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' })}</span><span>${x.missed ? `<b>${x.missed} missed</b>${x.logic ? ' (incl. 🧠 logic)' : ''}${x.streak > 1 ? ` · 📈 ${x.streak} days in a row` : ''}<br>${pen}` : `<span style="color:var(--good,#7ddc8a)">✅ all done</span>${CFG.penBonus === d ? ' · 🌟 bonus' : ''}`}</span></div>`; }).join('');
   const clean = (() => { let n = 0; for (const [, x] of D) { if (x.missed) break; n++; } return n; })(), P = penCfg();
   return `<div class="panel"><div class="kicker">📒 Penalty diary · last ${D.length} day${D.length === 1 ? '' : 's'}</div>${rows}
     <div class="hint" style="margin-top:6px">${clean ? `✅ ${clean} clean day${clean === 1 ? '' : 's'} in a row` : 'Clean days in a row: 0'}${P.bonus > 0 ? ` · 🌟 ${fullCoins(P.bonus)} coins at 7` : ''}</div></div>`;

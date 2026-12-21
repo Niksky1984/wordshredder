@@ -1,12 +1,12 @@
-/* 🧩 Odd one out — logic training for Dobrynia (loaded by index.html only, after shared.js).
-   Four kinds: 🔷 shapes · 🔢 numbers · 🔤 English words · 🅰️ letters. Each has its own level 1–20 that follows him:
+/* 🧠 Logic — logic training for Dobrynia (loaded by index.html only, after shared.js).
+   Six kinds: 🔷 shapes · 🔢 numbers · 🔤 English words · 🅰️ letters (odd one out) · 🧊 3D (cube nets, folded paper) · 🎣 spot the scam. Each has its own level 1–20 that follows him:
    right → up a little, wrong → down more, so he stays at "hard but possible".
    Shapes, numbers and letters are made fresh every time from rules with a known answer; a task is thrown away and made again
    if any OTHER rule (of his level or a bit above) would also single out a different item, so there is always one fair answer.
    From level 6 a right tap must also come with the right reason (one of three), so lucky guesses don't count.
    A run = 10 tasks. It is logged as {kind: 'odd', n, right, lv, coins} (never fills a session slot, never counts as English time). */
 
-const ODD_KINDS = [['shape', '🔷', 'Shapes'], ['num', '🔢', 'Numbers'], ['word', '🔤', 'Words'], ['letter', '🅰️', 'Letters']];
+const ODD_KINDS = [['shape', '🔷', 'Shapes'], ['num', '🔢', 'Numbers'], ['word', '🔤', 'Words'], ['letter', '🅰️', 'Letters'], ['fold', '🧊', '3D'], ['scam', '🎣', 'Scams']];
 const ODD_DEF = { on: true, coins: 2, cap: 200, start: 3 };            // coins: per level point of each right answer · cap: per day
 const oddCfg = () => ({ ...ODD_DEF, ...(CFG.odd || {}) });
 const oddRnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
@@ -233,8 +233,217 @@ function oddWordTask(lvl) {
   return { kind: 'word', items, ans: items.indexOf(bad), why: e[2], wrong, show: x => `<b class="odd-t ${x.length > 7 ? 'sm' : ''}">${esc(x)}</b>`, text: String };
 }
 
+/* ---------- 🧊 3D thinking: cube nets and folded paper (everything is computed, so there is always exactly one right answer) ---------- */
+const FOLD_COL = ['#e5484d', '#3b82f6', '#22b573', '#f5c400', '#9b5de5', '#f2f2f2'], FOLD_COLN = ['red', 'blue', 'green', 'yellow', 'purple', 'white'];
+const fV = { add: (a, b) => a.map((x, i) => x + b[i]), neg: a => a.map(x => -x), dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2],
+  cross: (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], key: a => a.join(',') };
+const FOLD_AX = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
+/* Fold a net (cells [[col,row]]) into a cube that hangs below the paper, so the drawn side is outside, as drawn.
+   Each cell gets the cube side (outward normal) it becomes; null when two cells land on the same side (not a cube net). */
+function foldNet(cells) {
+  const at = new Map(cells.map((c, i) => [c.join(','), i])), F = [];
+  F[0] = { n: [0, 0, 1], e: [1, 0, 0], s: [0, -1, 0] };                  // the first cell is the top; east = +x, south (row + 1) = -y
+  const q = [0], D = [[1, 0, 'e', 1], [-1, 0, 'e', -1], [0, 1, 's', 1], [0, -1, 's', -1]];
+  while (q.length) {
+    const i = q.shift(), [c, r] = cells[i], f = F[i];
+    for (const [dc, dr, ax, sg] of D) {
+      const j = at.get(`${c + dc},${r + dr}`); if (j === undefined || F[j]) continue;
+      const d3 = sg > 0 ? f[ax] : fV.neg(f[ax]), g = { n: d3, e: f.e, s: f.s };   // fold over the edge: that way becomes the new side…
+      const nd = sg > 0 ? fV.neg(f.n) : f.n; g[ax] = nd;                            // …and going on that way now points down the side
+      F[j] = g; q.push(j);
+    }
+  }
+  const n = F.map(f => f && fV.key(f.n));
+  return n.every(Boolean) && new Set(n).size === 6 ? F.map(f => f.n) : null;
+}
+function foldHexo() {                                                     // a random connected shape of 6 squares
+  const cells = [[0, 0]], has = new Set(['0,0']);
+  while (cells.length < 6) { const [c, r] = oddPick(cells), [dc, dr] = oddPick([[1, 0], [-1, 0], [0, 1], [0, -1]]), k = `${c + dc},${r + dr}`; if (!has.has(k)) { has.add(k); cells.push([c + dc, r + dr]); } }
+  const mc = Math.min(...cells.map(x => x[0])), mr = Math.min(...cells.map(x => x[1]));
+  return cells.map(([c, r]) => [c - mc, r - mr]);
+}
+const foldShapeKey = cells => {                                           // the same shape turned or flipped = the same key
+  const vars = []; let p = cells;
+  for (let f = 0; f < 2; f++) { for (let t = 0; t < 4; t++) { p = p.map(([c, r]) => [r, -c]); const mc = Math.min(...p.map(x => x[0])), mr = Math.min(...p.map(x => x[1]));
+    vars.push(p.map(([c, r]) => [c - mc, r - mr]).map(x => x.join(',')).sort().join(' ')); } p = p.map(([c, r]) => [-c, r]); }
+  return vars.sort()[0];
+};
+function foldNetSvg(cells, cols, sz = 22) {
+  const W = Math.max(...cells.map(x => x[0])) + 1, H = Math.max(...cells.map(x => x[1])) + 1;
+  return `<svg viewBox="-2 -2 ${W * sz + 4} ${H * sz + 4}" class="fold-net" style="width:${Math.min(170, (W * sz + 4) * 1.6)}px">${cells.map(([c, r], i) =>
+    `<rect x="${c * sz}" y="${r * sz}" width="${sz}" height="${sz}" fill="${cols ? FOLD_COL[cols[i]] : '#cfe3f2'}" stroke="#0b1722" stroke-width="1.6"/>`).join('')}</svg>`;
+}
+// a cube seen from above-front: top / left / right sides showing colours t, l, r
+function foldCubeSvg([t, l, r]) {
+  const P = a => a.map(p => p.join(',')).join(' '), sh = (c, o) => `<polygon points="${c}" fill="#000" opacity="${o}"/>`;
+  const top = P([[60, 14], [100, 37], [60, 60], [20, 37]]), lf = P([[20, 37], [60, 60], [60, 106], [20, 83]]), rt = P([[60, 60], [100, 37], [100, 83], [60, 106]]);
+  return `<svg viewBox="0 0 120 120" class="odd-svg"><polygon points="${top}" fill="${FOLD_COL[t]}"/><polygon points="${lf}" fill="${FOLD_COL[l]}"/>${sh(lf, .12)}<polygon points="${rt}" fill="${FOLD_COL[r]}"/>${sh(rt, .26)}
+    <g fill="none" stroke="#0b1722" stroke-width="2.5" stroke-linejoin="round"><polygon points="${top}"/><polygon points="${lf}"/><polygon points="${rt}"/></g></svg>`;
+}
+/* Which cube? The colour of each side is known from the fold. A view shows 3 sides around one corner: top t, left l (front), right r.
+   Seen from the front-right, (right, left, top) = (+x, -y, +z): any real view has det(r, l, t) = -1. det +1 = the mirror image (impossible). */
+function foldCubeTask(lvl) {
+  for (let tries = 0; tries < 60; tries++) {
+    const cells = foldHexo(), N = foldNet(cells); if (!N) continue;
+    const col = oddShuf([0, 1, 2, 3, 4, 5]), colOf = v => col[N.findIndex(n => fV.key(n) === fV.key(v))];
+    const det = (r, l, t) => fV.dot(fV.cross(r, l), t), orth = (a, b) => fV.dot(a, b) === 0;
+    const views = []; for (const t of FOLD_AX) for (const l of FOLD_AX) for (const r of FOLD_AX) views.push({ t, l, r });
+    const real = views.filter(v => orth(v.t, v.l) && orth(v.t, v.r) && orth(v.l, v.r) && det(v.r, v.l, v.t) === -1);
+    const mirror = views.filter(v => orth(v.t, v.l) && orth(v.t, v.r) && orth(v.l, v.r) && det(v.r, v.l, v.t) === 1);
+    const opp = views.filter(v => { const ks = [v.t, v.l, v.r].map(fV.key); if (new Set(ks).size < 3) return false; const pairs = [[v.t, v.l], [v.t, v.r], [v.l, v.r]];
+      return pairs.filter(([a, b]) => fV.dot(a, b) === -1).length === 1 && pairs.filter(([a, b]) => fV.dot(a, b) === 0).length === 2; });
+    const nMir = lvl < 6 ? 0 : lvl < 12 ? oddRnd(1, 2) : 3, n = lvl < 4 ? 3 : 4;
+    const pickD = (L, k, used) => oddShuf(L).filter(v => { const s = [v.t, v.l, v.r].map(colOf).join(); if (used.has(s)) return false; used.add(s); return true; }).slice(0, k);
+    const right = oddPick(real), used = new Set([[right.t, right.l, right.r].map(colOf).join()]);
+    const wrongs = [...pickD(mirror, Math.min(nMir, n - 1), used), ...pickD(opp, n - 1 - Math.min(nMir, n - 1), used)];
+    if (wrongs.length < n - 1) continue;
+    const items = oddShuf([right, ...wrongs]), ans = items.indexOf(right), ex = wrongs.map(v => {
+      const sides = [v.t, v.l, v.r], o = [[0, 1], [0, 2], [1, 2]].find(([a, b]) => fV.dot(sides[a], sides[b]) === -1);
+      return o ? `${FOLD_COLN[colOf(sides[o[0]])]} and ${FOLD_COLN[colOf(sides[o[1]])]} are opposite sides: you never see them together` : null; }).filter(Boolean);
+    const mirr = wrongs.length - ex.length;
+    return { kind: 'fold', q: 'Fold this net into a cube. Which cube is it?', head: foldNetSvg(cells, cells.map((_, i) => col[i])), items: items.map(v => [v.t, v.l, v.r].map(colOf)), ans, time: 40,
+      why: `Fold it in your head, side by side.${ex.length ? ' ' + [...new Set(ex)].slice(0, 2).join('; ') + '.' : ''}${mirr ? ` ${mirr === 1 ? 'One cube is' : 'Some cubes are'} the mirror image: the right colours, but going round the corner the wrong way.` : ''}`,
+      wrong: [], show: foldCubeSvg, text: x => `top ${FOLD_COLN[x[0]]}, left ${FOLD_COLN[x[1]]}, right ${FOLD_COLN[x[2]]}` };
+  }
+  return null;
+}
+// Which net does NOT fold into a cube?
+function foldNetTask(lvl) {
+  const n = lvl < 8 ? 3 : 4, good = [], keys = new Set(); let bad = null;
+  for (let t = 0; t < 2000 && (good.length < n - 1 || !bad); t++) {
+    const c = foldHexo(), k = foldShapeKey(c); if (keys.has(k)) continue;
+    if (foldNet(c)) { if (good.length < n - 1) { good.push(c); keys.add(k); } }
+    else if (!bad) { bad = c; keys.add(k); }
+  }
+  if (!bad || good.length < n - 1) return null;
+  const items = oddShuf([...good, bad]);
+  return { kind: 'fold', q: 'Which of these will NOT fold into a cube?', items, ans: items.indexOf(bad), time: 35,
+    why: 'Fold it in your head: two of its squares would land on the same side of the cube, and one side would stay open.', wrong: [],
+    show: c => foldNetSvg(c), text: () => 'this net' };
+}
+/* Folded paper: a 4×4 sheet is folded (half, quarter, then corner to corner), a hole is punched, then it is opened.
+   Unfolding = mirror every hole across each fold line, last fold first. */
+const PAPER_FOLDS = {
+  L: { line: [[2, 0], [2, 4]], m: ([x, y]) => [4 - x, y], keep: ([x]) => x < 2, h: ([x]) => 2 - x, say: 'the right half onto the left' },
+  R: { line: [[2, 0], [2, 4]], m: ([x, y]) => [4 - x, y], keep: ([x]) => x > 2, h: ([x]) => x - 2, say: 'the left half onto the right' },
+  T: { line: [[0, 2], [4, 2]], m: ([x, y]) => [x, 4 - y], keep: ([, y]) => y < 2, h: ([, y]) => 2 - y, say: 'the bottom half up' },
+  D: { line: [[0, 0], [4, 4]], m: ([x, y]) => [y, x], keep: ([x, y]) => x > y, h: ([x, y]) => x - y, say: 'corner to corner' },
+};
+function paperRegion(seq) { const pts = []; for (let x = .25; x < 4; x += .5) for (let y = .25; y < 4; y += .5) if (seq.every(f => PAPER_FOLDS[f].keep([x, y]))) pts.push([x, y]); return pts; }
+const paperOpen = (seq, holes) => { let h = holes; for (const f of [...seq].reverse()) h = [...h, ...h.map(PAPER_FOLDS[f].m)]; return h; };
+const paperKey = h => [...new Set(h.map(p => p.map(v => v.toFixed(2)).join(',')))].sort().join(' ');
+function paperSvg(holes, seq = [], step = -1) {
+  const s = 26, r = [], lines = seq.slice(0, step).map(f => PAPER_FOLDS[f]);
+  let poly = [[0, 0], [4, 0], [4, 4], [0, 4]];                            // the folded sheet: the square cut by each fold's half-plane
+  for (const f of seq.slice(0, Math.max(0, step))) { const h = PAPER_FOLDS[f].h, out = [];
+    poly.forEach((a, i) => { const b = poly[(i + 1) % poly.length], ha = h(a), hb = h(b); if (ha >= 0) out.push(a); if (ha * hb < 0) { const t = ha / (ha - hb); out.push([a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])]); } }); poly = out; }
+  r.push(`<polygon points="${poly.map(([x, y]) => `${x * s},${y * s}`).join(' ')}" fill="#eaf2f8" stroke="#9fb6c8" stroke-width="1.2"/>`);
+  const cut = step >= 0 && seq[step] ? PAPER_FOLDS[seq[step]].line : null;
+  return `<svg viewBox="-3 -3 ${4 * s + 6} ${4 * s + 6}" class="odd-svg paper">${step >= 0 ? `<rect x="0" y="0" width="${4 * s}" height="${4 * s}" fill="none" stroke="rgba(255,255,255,.18)" stroke-dasharray="3 3"/>` : ''}${r.join('')}
+    ${step < 0 ? `<rect x="0" y="0" width="${4 * s}" height="${4 * s}" fill="none" stroke="#9fb6c8" stroke-width="1.5"/>` : ''}
+    ${cut ? `<line x1="${cut[0][0] * s}" y1="${cut[0][1] * s}" x2="${cut[1][0] * s}" y2="${cut[1][1] * s}" stroke="#e5484d" stroke-width="3" stroke-dasharray="7 5"/>` : ''}
+    ${holes.map(([x, y]) => `<circle cx="${x * s}" cy="${y * s}" r="${s * .16}" fill="#0b1722"/>`).join('')}</svg>`;
+}
+function paperTask(lvl) {
+  const seqs = lvl < 4 ? [['L'], ['R'], ['T']] : lvl < 9 ? [['L', 'T'], ['R', 'T'], ['T', 'L']] : lvl < 14 ? [['L', 'T'], ['R', 'T'], ['D'], ['T', 'R']] : [['D', 'T'], ['L', 'T', 'D'], ['D', 'L'], ['L', 'T']];
+  for (let t = 0; t < 80; t++) {
+    const seq = oddPick(seqs), reg = paperRegion(seq); if (!reg.length) continue;
+    const holes = oddShuf(reg).slice(0, lvl < 10 ? 1 : 2), open = paperOpen(seq, holes), K = paperKey(open);
+    const fake = [
+      [...holes, ...holes.map(([x, y]) => [x + (x < 2 ? 2 : -2), y])],                    // slid across, not mirrored
+      paperOpen(seq.slice(1), holes),                                                     // forgot one fold
+      paperOpen(seq.map(f => f === 'T' ? 'L' : f === 'L' || f === 'R' ? 'T' : f), holes), // mirrored the wrong way
+      open.filter((_, i) => i !== open.length - 1),                                       // one hole missing
+      [...open, [4 - holes[0][1], holes[0][0]]],                                         // one hole too many
+      open.map(([x, y]) => [x, y < 2 ? y + .5 : y - .5]),                                 // all in the wrong place
+    ].map(h => h.filter(([x, y]) => x > 0 && x < 4 && y > 0 && y < 4));
+    const seen = new Set([K]), wrongs = [];
+    for (const h of oddShuf(fake)) { const k = paperKey(h); if (h.length && !seen.has(k)) { seen.add(k); wrongs.push(h); } }
+    const n = lvl < 6 ? 3 : 4; if (wrongs.length < n - 1) continue;
+    const items = oddShuf([open, ...wrongs.slice(0, n - 1)]);
+    const steps = seq.map((f, i) => `<div class="pf-st">${paperSvg([], seq, i)}<small>${i + 1}. Fold ${PAPER_FOLDS[f].say}</small></div>`).join('') +
+      `<div class="pf-st">${paperSvg(holes, seq, seq.length)}<small>${seq.length + 1}. Punch ${holes.length === 1 ? 'a hole' : '2 holes'}</small></div>`;
+    return { kind: 'fold', q: 'Now open the paper. What does it look like?', head: `<div class="pf-row">${steps}</div>`, items, ans: items.indexOf(open), time: 30 + seq.length * 15,
+      why: `Open it fold by fold, last fold first: each hole gets a mirror twin on the other side of that fold line. ${seq.length} fold${seq.length > 1 ? 's' : ''} → ${open.length} holes.`, wrong: [],
+      show: h => paperSvg(h), text: h => `${h.length} holes` };
+  }
+  return null;
+}
+function oddFoldTask(lvl) {
+  const k = lvl < 3 ? oddPick(['cube', 'paper']) : oddPick(['cube', 'cube', 'net', 'paper', 'paper']);
+  return k === 'cube' ? foldCubeTask(lvl) : k === 'net' ? foldNetTask(lvl) : paperTask(lvl);
+}
+/* ---------- 🎣 Spot the scam: real-looking messages; one is a scam. He picks it, then says why (the red flag). Made-up names only. ---------- */
+const SCAM_WHY = {
+  code: 'It asks for a password or a code that was sent to you. Real companies and real friends never ask for that.',
+  rush: 'It rushes or scares you ("now!", "or your account is deleted") so you act before you think.',
+  prize: 'It promises a prize or free stuff you never asked for. Too good to be true.',
+  link: 'The link or the sender is fake: it only looks like the real name.',
+  pay: 'It wants money in a strange way: gift cards, a "small fee", card numbers, sending money to a stranger.',
+  secret: 'It asks you to keep it secret from your parents. Nobody honest asks that.',
+  who: 'Someone says they are a person you know, but from a new number or account, and they want something.',
+};
+// [level, from, channel (sms | chat | mail), text, red flag]
+const SCAMS = [
+  [1, '+44 7700 900123', 'sms', 'CONGRATULATIONS!!! You won a new phone 🎉 Claim it now: free-prize-win.xyz', 'prize'],
+  [1, 'GameHub Team', 'chat', 'Your account will be DELETED in 1 hour!!! Send us your password to save it.', 'code'],
+  [2, 'FreeGems', 'chat', 'FREE 10,000 gems for you! Just type your login and password here: gems-free.top', 'prize'],
+  [2, 'Unknown', 'sms', 'Your phone has 5 viruses!!! Tap here NOW to clean it or all your photos will be lost.', 'rush'],
+  [3, 'Mr. Brown (teacher)', 'mail', 'Hi, it is Mr. Brown. I need 3 gift cards for a class surprise. Buy them and send me the codes. Don\'t tell anyone!', 'secret'],
+  [3, '+7 900 555 01 23', 'sms', 'Hi, it\'s Mom. My phone broke, this is my new number. A code just came to your phone, send it to me quickly.', 'who'],
+  [4, 'FastPost', 'sms', 'Your parcel is waiting. Pay a 1.99 delivery fee here or it goes back: fastpost-help.info', 'pay'],
+  [4, 'Max (new friend)', 'chat', 'I\'m a famous streamer 😎 I give free skins to my fans. Send me your login and I\'ll add them to your account.', 'code'],
+  [5, 'GameHub Support', 'chat', 'We noticed a problem with your account. Please reply with the 6-digit code we just sent you, to prove it is you.', 'code'],
+  [5, 'Lucky Draw', 'mail', 'You are our 1,000,000th visitor! To get your prize, pay only 5 for shipping. Offer ends today!', 'pay'],
+  [6, 'SnowBank', 'sms', 'SnowBank: your card is blocked. Call +1 202 555 0199 now and tell us your card number and PIN to open it.', 'code'],
+  [6, 'GameHub', 'mail', 'Your weekly reward is ready! Log in to collect it: gamehub-rewards.login-check.co', 'link'],
+  [7, 'Coach Mike', 'chat', 'Hey, it\'s Coach Mike, new account 👋 Can you lend me money for the team bus? Send it to this card, I\'ll pay you back.', 'who'],
+  [7, 'Ski Shop', 'mail', 'You paid twice for your skates by mistake! To get your money back, send us the numbers on your parent\'s card.', 'pay'],
+  [8, 'Video Share', 'chat', 'omg is this you in this video?? 😂😂 vid-share.click/x7k2', 'link'],
+  [8, 'Prize Team', 'sms', 'You won the school raffle! 🎁 Tell your name, address and when your parents are not at home, and we bring it.', 'prize'],
+  [9, 'PayFast', 'mail', 'Unusual login from another country. If it wasn\'t you, confirm your account within 24 hours at payfasst-secure.com', 'link'],
+  [10, 'GameHub', 'mail', 'From: support@gamehub.com.account-check.net — Your password expires today. Change it here to keep your items.', 'link'],
+  [11, 'Talent Agency', 'chat', 'We loved your videos! We want you in a game ad 🌟 Send photos and your address. Keep it secret from your parents, it\'s a surprise!', 'secret'],
+  [12, 'Crypto Kid', 'chat', 'My cousin doubled his money in 1 hour 🚀 Send 50 to this wallet and get 100 back tonight. Only 3 places left!', 'pay'],
+  [13, 'Dad', 'chat', 'Hi son, I\'m writing from a friend\'s phone, mine died. Send me the code from GameHub that you just got, I need to buy something.', 'who'],
+  [14, 'SnowBank Security', 'sms', 'SnowBank: someone tried to pay with your card. To stop it, approve the request in this link: snowbank.secure-stop.net', 'link'],
+  [15, 'GameHub', 'chat', 'Hi! I am a GameHub moderator. Your account was reported. To avoid a ban, verify it in the next 10 minutes: gamehub.help-verify.io', 'rush'],
+  [16, 'Anna', 'chat', 'Hi! We met at the ski camp, remember? 😊 I\'m a bit lonely. Let\'s talk here only, don\'t tell your parents about me, ok?', 'secret'],
+  [18, 'City Post', 'mail', 'We could not deliver your parcel (wrong address). Please update it and pay 0.50 for re-delivery: citypost.delivery-update.com', 'pay'],
+  [20, 'GameHub', 'sms', 'GameHub: a new device logged in. If this was not you, reply STOP and the 6-digit code we sent, so we can block it.', 'code'],
+];
+// [level, from, channel, text] — honest messages: no rush, no prize, no code wanted, no strange link, nothing secret
+const HONEST = [
+  [1, 'Mom', 'sms', 'I\'m at the shop. Do you want apples or pears?'],
+  [1, 'Max', 'chat', 'gg! 😄 want to play again tomorrow after school?'],
+  [1, 'School', 'mail', 'Reminder: the ski trip is on Friday. Please bring warm gloves and a snack.'],
+  [2, 'Coach Mike', 'sms', 'Training moves to 18:00 today. See you at the rink!'],
+  [2, 'Grandma', 'sms', 'Happy Friday, my dear! Call me when you have time. ❤️'],
+  [3, 'FastPost', 'sms', 'FastPost: your parcel was delivered to your mailbox at 14:05.'],
+  [3, 'Dad', 'chat', 'Did you do your English session? Good job yesterday 👍'],
+  [4, 'GameHub', 'sms', 'GameHub: your login code is 482913. Never share this code with anyone, not even with GameHub staff.'],
+  [4, 'Library', 'mail', 'The book you asked for is ready. You can pick it up until next Tuesday.'],
+  [5, 'SnowBank', 'sms', 'SnowBank: you paid 12.50 at Ski Shop. If this was not you, call the number on the back of your card.'],
+  [6, 'GameHub', 'mail', 'Your password was changed. If it wasn\'t you, open the GameHub app yourself and go to Settings → Security.'],
+  [7, 'School', 'mail', 'The school is closed on Monday because of the snow storm. Lessons are online, the link is in your school app.'],
+  [8, 'Max', 'chat', 'Can you send me the homework photo? I forgot to write it down 😅'],
+  [9, 'SnowBank', 'mail', 'Reminder: SnowBank will NEVER ask for your PIN, password or codes. If someone does, it is a scam.'],
+  [10, 'Ski Shop', 'mail', 'Thank you for your order #20341. Your skates will be ready to collect on Saturday.'],
+  [12, 'GameHub', 'chat', 'Season 5 starts on Monday! New maps and skins are in the shop. Have fun!'],
+  [14, 'Coach Mike', 'chat', 'Great game today! Parents: the team photo is on the club website, as usual.'],
+];
+const SCAM_ICO = { sms: '📱', chat: '💬', mail: '✉️' };
+const scamCard = m => `<div class="scam-m"><div class="scam-f">${SCAM_ICO[m[2]]} <b>${esc(m[1])}</b></div><div class="scam-t">${esc(m[3])}</div></div>`;
+function oddScamTask(lvl) {
+  const pool = SCAMS.filter(s => s[0] <= lvl && s[0] >= lvl - 6), s = oddPick(pool.length ? pool : SCAMS.filter(x => x[0] <= lvl));
+  const n = lvl < 6 ? 3 : 4, honest = oddShuf(HONEST.filter(h => h[0] <= lvl + 2)).slice(0, n - 1), items = oddShuf([s, ...honest]);
+  const wrong = oddShuf(Object.keys(SCAM_WHY).filter(k => k !== s[4])).slice(0, 2).map(k => SCAM_WHY[k]);
+  return { kind: 'scam', q: 'One of these messages is a scam. Which one?', items, ans: items.indexOf(s), time: 50 + n * 10, whyAlways: true,
+    why: SCAM_WHY[s[4]], wrong, show: scamCard, text: m => `the message from ${m[1]}` };
+}
+
 /* ---------- a run of 10 ---------- */
-const ODD_MAKE = { shape: oddShapeTask, num: oddNumTask, word: oddWordTask, letter: oddLetTask };
+const ODD_MAKE = { shape: oddShapeTask, num: oddNumTask, word: oddWordTask, letter: oddLetTask, fold: oddFoldTask, scam: oddScamTask };
 async function oddState() {
   let S = await kvGet('odd');
   if (!S) { const last = LOG.filter(x => x.kind === 'odd' && x.lv).pop(); S = { r: { ...(last?.lv || {}) } }; }
@@ -246,12 +455,12 @@ const oddCoinsToday = () => LOG.filter(x => x.kind === 'odd' && x.day === ymd())
 function oddButton() {
   if (!oddCfg().on) return '';
   const last = LOG.filter(x => x.kind === 'odd').pop(), lv = last?.lv;
-  return `<button class="vbtn oddbtn" data-action="odd"><span class="vb-ico">🧩</span><span class="vb-tx"><b>Odd one out</b><small>${lv ? ODD_KINDS.map(([k, i]) => `${i} ${oddLvl(lv[k] || 1)}`).join(' · ') : 'Find the one that does not belong · 10 tasks'}</small></span></button>`;
+  return `<button class="vbtn oddbtn" data-action="odd"><span class="vb-ico">🧠</span><span class="vb-tx"><b>Logic</b><small>${lv ? ODD_KINDS.map(([k, i]) => `${i} ${oddLvl(lv[k] || 1)}`).join(' · ') : 'Find the one that does not belong · 10 tasks'}</small></span></button>`;
 }
 async function openOdd() {
   if (sess) return;
   const S = await oddState(), C = oddCfg(), start = Date.now(), id = uid(), N = 10;
-  const kinds = oddShuf([...Array(N)].map((_, i) => ODD_KINDS[i % 4][0])), lv0 = { ...S.r };
+  const K = ODD_KINDS.map(k => k[0]), kinds = oddShuf([...K, ...oddShuf(K).slice(0, N - K.length)]), lv0 = { ...S.r };   // every kind once, the rest at random
   const res = { n: 0, right: 0, coins: 0, by: {} };
   let i = 0, task = null, timer = null, phase = 'pick', left = 0, picked = -1;
   const sc = openScrim(`<div class="dlg odd" style="max-width:520px"><div class="odd-top"><span id="odd-h"></span><button class="pill" id="odd-x">✕</button></div><div class="odd-bar"><i id="odd-tb"></i></div><div id="odd-b"></div></div>`);
@@ -266,17 +475,17 @@ async function openOdd() {
     const k = kinds[i], lvl = oddLvl(S.r[k]);
     task = null; for (let t = 0; t < 5 && !task; t++) task = ODD_MAKE[k](lvl);
     if (!task) { i++; return next(); }
-    task.lvl = lvl; phase = 'pick'; picked = -1; left = 40 + lvl * 4;
+    task.lvl = lvl; phase = 'pick'; picked = -1; left = 40 + lvl * 4 + (task.time || 0);
     const [, ico, name] = ODD_KINDS.find(x => x[0] === k);
     $o('#odd-h').innerHTML = `<b>${i + 1}/${N}</b> · ${ico} ${name} · level ${lvl}`;
-    $o('#odd-b').innerHTML = `<p class="odd-q">Which one does not belong?</p><div class="odd-grid n${task.items.length} k-${task.kind}">${task.items.map((x, j) => `<button class="odd-it" data-oi="${j}">${task.show(x)}</button>`).join('')}</div><div id="odd-r"></div>`;
+    $o('#odd-b').innerHTML = `${task.head ? `<div class="odd-head">${task.head}</div>` : ''}<p class="odd-q">${task.q || 'Which one does not belong?'}</p><div class="odd-grid n${task.items.length} k-${task.kind}">${task.items.map((x, j) => `<button class="odd-it" data-oi="${j}">${task.show(x)}</button>`).join('')}</div><div id="odd-r"></div>`;
     stop(); const T = left; $o('#odd-tb').style.width = '100%';
     timer = setInterval(() => { left--; $o('#odd-tb').style.width = Math.max(0, left / T * 100) + '%'; if (left <= 0) answer(-1, "Time's up."); }, 1000);
   }
   function answer(j, note = '') {
     if (phase !== 'pick' && phase !== 'why') return;
     const t = task, ok = j === t.ans;
-    if (ok && phase === 'pick' && t.lvl >= 6 && t.wrong.length >= 2) {           // from level 6: also say why
+    if (ok && phase === 'pick' && (t.lvl >= 6 || t.whyAlways) && t.wrong.length >= 2) {           // from level 6: also say why
       phase = 'why'; picked = j; sc.querySelectorAll('.odd-it').forEach((b, q) => b.classList.toggle('sel', q === j));
       const rs = oddShuf([t.why, ...t.wrong.slice(0, 2)]);
       $o('#odd-r').innerHTML = `<p class="odd-q">Why? Choose the rule.</p>${rs.map(r => `<button class="odd-why" data-ow="${esc(r)}">${esc(r)}</button>`).join('')}`;
@@ -293,7 +502,7 @@ async function openOdd() {
     res.by[k] = res.by[k] || { n: 0, ok: 0 }; res.by[k].n++; if (ok) res.by[k].ok++;
     sc.querySelectorAll('.odd-it').forEach((b, q) => { b.disabled = true; b.classList.toggle('good', q === t.ans); b.classList.toggle('bad', !ok && q === picked); });
     const after = oddLvl(S.r[k]);
-    $o('#odd-r').innerHTML = `<div class="odd-fb ${ok ? 'ok' : 'no'}"><b>${ok ? '✓ Right!' : '✗ Not this time.'}</b>${note ? ` ${esc(note)}` : ''}<br>The odd one: <b>${esc(t.text(t.items[t.ans]))}</b>. ${esc(t.why)}${c ? `<br><span class="gold-num">+${c} coins</span>` : ''}${after !== before ? `<br>${after > before ? '⬆️' : '⬇️'} Level ${after}` : ''}</div>
+    $o('#odd-r').innerHTML = `<div class="odd-fb ${ok ? 'ok' : 'no'}"><b>${ok ? '✓ Right!' : '✗ Not this time.'}</b>${note ? ` ${esc(note)}` : ''}<br>${t.kind === 'scam' ? 'The scam' : t.q ? 'The answer' : 'The odd one'}: <b>${esc(t.text(t.items[t.ans]))}</b>. ${esc(t.why)}${c ? `<br><span class="gold-num">+${c} coins</span>` : ''}${after !== before ? `<br>${after > before ? '⬆️' : '⬇️'} Level ${after}` : ''}</div>
       <button class="primary" id="odd-n">${i + 1 < N ? 'Next' : 'Finish'}</button>`;
     if (ok && 'vibrate' in navigator) navigator.vibrate(30);
     $o('#odd-n').onclick = () => { i++; next(); };
@@ -309,7 +518,7 @@ async function openOdd() {
       await kvSet('sessions', LOG); syncData();
     }
     const up = ODD_KINDS.filter(([k]) => oddLvl(S.r[k]) !== oddLvl(lv0[k]));
-    $o('#odd-h').innerHTML = '<b>🧩 Odd one out</b>'; $o('.odd-bar').style.visibility = 'hidden';
+    $o('#odd-h').innerHTML = '<b>🧠 Logic</b>'; $o('.odd-bar').style.visibility = 'hidden';
     $o('#odd-b').innerHTML = `<h2 style="margin:8px 0">${res.right} of ${res.n} right</h2>
       <div class="odd-lv">${ODD_KINDS.map(([k, ic, nm]) => `<div><span>${ic}</span><b>${oddLvl(S.r[k])}</b><small>${nm}${up.some(u => u[0] === k) ? (oddLvl(S.r[k]) > oddLvl(lv0[k]) ? ' ⬆️' : ' ⬇️') : ''}</small></div>`).join('')}</div>
       ${res.coins ? `<p class="gold-num" style="font-size:20px">+${res.coins} coins</p>` : oddCoinsToday() >= C.cap ? `<p class="hint">Today's coins for puzzles are used up (${C.cap}). Levels still go up.</p>` : ''}

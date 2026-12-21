@@ -11,7 +11,7 @@ async function main() {
   vm.createContext(ctx);
   vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'shared.js'), 'utf8') + `
 ;var CFG = structuredClone(CFG_DEFAULT), LOG = []; const clock = () => new Date();
-this.api = { set: (c, l) => { CFG = c; LOG = l; }, punOld, ymd, addDays, penCfg, penMissed, penApply, penWarn, penReplan, ghClient, b64, SIG, SIGH, CFG_DEFAULT, fmtDur: typeof fmtDur === 'function' ? fmtDur : null };`, ctx);
+this.api = { set: (c, l) => { CFG = c; LOG = l; }, punOld, ymd, addDays, penCfg, penMissed, logicMissed, penApply, penWarn, penReplan, ghClient, b64, SIG, SIGH, CFG_DEFAULT, fmtDur: typeof fmtDur === 'function' ? fmtDur : null };`, ctx);
   const A = ctx.api, gh = A.ghClient(() => ({ owner: env.OWNER || 'Niksky1984', token: env.DATA_TOKEN }));
   const read = async p => { if (env['FAKE_' + p]) return { text: fs.readFileSync(env['FAKE_' + p], 'utf8'), sha: 'fake' }; return gh.text(p); };
 
@@ -49,8 +49,8 @@ this.api = { set: (c, l) => { CFG = c; LOG = l; }, punOld, ymd, addDays, penCfg,
   let types = []; try { types = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'content', 'words.json'), 'utf8')).media?.punish || []; } catch {}
   const days = []; for (let d = A.addDays(today, -2); d < today; d = A.addDays(d, 1)) if ((!P.from || d >= P.from) && !cfg.penDone?.[d]) days.push(d);
   const added = [], lines = [], hhmm = t => new Date(t).toTimeString().slice(0, 5);
-  for (const d of days) { const o = { now, types }, missed = A.penMissed(d), a = A.penApply(cfg, d, missed, o); added.push(...a);
-    lines.push(`${d}: missed ${missed} → ${a.map(p => `${p.name} ${p.min} min at ${hhmm(p.due)} (${A.ymd(new Date(p.due))})`).join(', ') || 'no penalty'}${cfg.penDone[d]?.streak ? ` · ${cfg.penDone[d].streak} days in a row` : ''}${o.bonus ? ` · 🌟 clean week: +${o.bonus} coins` : ''}`); }
+  for (const d of days) { const lg = A.logicMissed(d, cfg), o = { now, types, logic: lg }, missed = A.penMissed(d) + lg, a = A.penApply(cfg, d, missed, o); added.push(...a);
+    lines.push(`${d}: missed ${missed}${lg ? ' (incl. 🧠 logic)' : ''} → ${a.map(p => `${p.name} ${p.min} min at ${hhmm(p.due)} (${A.ymd(new Date(p.due))})`).join(', ') || 'no penalty'}${cfg.penDone[d]?.streak ? ` · ${cfg.penDone[d].streak} days in a row` : ''}${o.bonus ? ` · 🌟 clean week: +${o.bonus} coins` : ''}`); }
   // ⏰ last-chance messages, and 📅 penalties that a new busy time now covers move to free time
   // Guard 3.5+ shows the ⏰ warning itself, on time (GitHub runs this robot only every few hours): then the robot stays quiet, so he never gets two
   let guard = null; if (env.FAKE_GUARD) guard = JSON.parse(env.FAKE_GUARD); else { const g = await gh.text('log/guard.json').catch(() => null); try { guard = JSON.parse(g.text); } catch {} }

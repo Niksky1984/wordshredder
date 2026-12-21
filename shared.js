@@ -212,7 +212,7 @@ function treasury(requests = [], opt = {}) {
     }
   }
   for (const t of CFG.tasks || []) { const st = taskState(t); if (st.status === 'done' && t.coins > 0) hist.push({ kind: 'task', amount: Math.round(t.coins * multAt(st.doneAt)), title: `📌 ${t.title}`, label: `assignment done · ${st.total} words`, at: st.doneAt }); }
-  for (const x of LOG) if (x.kind === 'odd' && x.coins > 0) hist.push({ kind: 'odd', amount: Math.round(x.coins), title: '🧩 Odd one out', label: `${x.right}/${x.n} right`, at: x.end, id: x.id });
+  for (const x of LOG) if (x.kind === 'odd' && x.coins > 0) hist.push({ kind: 'odd', amount: Math.round(x.coins), title: '🧠 Logic', label: `${x.right}/${x.n} right`, at: x.end, id: x.id });
   const penAwait = [];
   for (const p of CFG.penalties || []) {
     const amt = Math.max(0, Math.round(p.amount || 0)); if (!amt || p.rule?.type === 'manual') continue;
@@ -817,17 +817,22 @@ function penStreak(C, day, missed) {                       // days in a row with
   return n;
 }
 const penMissed = d => dayStatus(d, new Date(`${addDays(d, 1)}T12:00`)).filter(s => s === 'missed').length;   // uses CFG / LOG
-function penApply(C, day, missed, o = {}) {                 // day = the day he missed them; adds the penalties for the next day. o: {now, rnd, types}
+/* 🧠 daily logic: CFG.odd.daily = logic tasks he must do each day (0 = off), from CFG.odd.dailyFrom. Not done = one more missed session (a penalty the next day). */
+const logicDaily = (C = CFG) => { const O = C?.odd || {}; return O.on !== false && O.daily > 0 ? { n: Math.round(O.daily), from: O.dailyFrom || '' } : null; };
+const logicDone = d => LOG.filter(x => x.kind === 'odd' && x.day === d).reduce((a, x) => a + (x.n || 0), 0);   // uses LOG
+const logicMissed = (d, C = CFG) => { const L = logicDaily(C); return L && (!L.from || d >= L.from) && !C.excused?.[d] && logicDone(d) < L.n ? 1 : 0; };
+function penApply(C, day, missed, o = {}) {                 // day = the day he missed them; adds the penalties for the next day. o: {now, rnd, types, logic: 1 = his 🧠 logic was not done (counted in missed)}
   const now = o.now || Date.now(), P = penCfg(C), n = Math.max(0, Math.min(missed, P.max)), at = addDays(day, 1);
   C.puns = C.puns || []; punTidy(C, now);
   const name = t => { const s = (o.types || []).find(x => x.id === t.type); return s?.name || `${t.icon} ${t.name} penalty`; };
-  const streak = penStreak(C, day, missed);
+  const streak = penStreak(C, day, missed), lg = o.logic ? 1 : 0, ses = missed - lg;
+  const why = [ses ? `${ses} missed session${ses === 1 ? '' : 's'}` : '', lg ? 'logic not done' : ''].filter(Boolean).join(' + ');
   const add = penPlan(C, at, n, o.rnd || Math.random, now, streak).map((t, i) => ({ id: `p-a${day.replace(/-/g, '')}${i}`, type: t.type || 'pen-' + t.k, name: name(t), owner: P.owner,
-    min: t.min, at: now, st: 'wait', due: t.due, auto: day, tier: t.k, note: `${missed} missed session${missed === 1 ? '' : 's'} on ${day}` }));
+    min: t.min, at: now, st: 'wait', due: t.due, auto: day, tier: t.k, note: `${why} on ${day}` }));
   C.puns.push(...add);
-  C.penDone = Object.fromEntries([...Object.entries(C.penDone || {}), [day, { missed, n, at: now, ...(streak > 1 ? { streak } : {}) }]].sort().slice(-40));
+  C.penDone = Object.fromEntries([...Object.entries(C.penDone || {}), [day, { missed, n, at: now, ...(lg ? { logic: 1 } : {}), ...(streak > 1 ? { streak } : {}) }]].sort().slice(-40));
   if (add.length && P.tell) sendMsg(C, { kind: 'msg', by: P.owner, title: `⛔ ${add.length} penalt${add.length === 1 ? 'y' : 'ies'} today`,
-    text: `You missed ${missed} session${missed === 1 ? '' : 's'} yesterday. ${add.length === 1 ? 'It starts' : 'They start'} by surprise in your free time today: ${add.map(t => t.min + ' min').join(' + ')}.${P.esc && streak >= 3 ? ` ${streak} days in a row: only the longest now.` : P.esc && streak === 2 ? ' 2 days in a row: longer ones are more likely.' : ''}` });
+    text: `Yesterday: ${why}. ${add.length === 1 ? 'It starts' : 'They start'} by surprise in your free time today: ${add.map(t => t.min + ' min').join(' + ')}.${P.esc && streak >= 3 ? ` ${streak} days in a row: only the longest now.` : P.esc && streak === 2 ? ' 2 days in a row: longer ones are more likely.' : ''}` });
   // 🌟 a clean week: 7 days in a row without a missed session (since penalties started) → bonus coins, once per 7 days
   if (!missed && P.bonus > 0) { const week = Array.from({ length: 7 }, (_, i) => addDays(day, -i));
     if (week.every(d => C.penDone?.[d] && C.penDone[d].missed === 0 && (!P.from || d >= P.from)) && !(C.penBonus && C.penBonus > addDays(day, -7))) {

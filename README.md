@@ -48,6 +48,13 @@ Then **Publish to site** (Studio) or **Save & send to his phone** (admin page).
 
 100 verbs built into Studio, in learning order (10 sets of 10). Verbs have **their own button** (home screen and Verbs tab), their own blue practice window and their own score. Verb practice never fills a word session and does not count for word levels; word sessions contain no verbs. Admin page → Rules: *Verb practice length* (default 5 min) and *Irregular verbs in rotation* (default 6). Rewards can use the rule *Every N irregular verbs learned*. First meeting: pick the right forms out of 6. After that: type **both** the past simple and the past participle; one wrong form = miss. Both learnt/learned, burnt/burned, was/were and got/gotten are accepted. His **Verbs** tab shows the sets and his progress.
 
+## New in 2.14 · 🧠 Logic: 3D thinking, scams, required every day
+- 🧩 Odd one out is now **🧠 Logic**, with two new kinds (every run of 10 has each kind at least once):
+  - 🧊 **3D**: which cube can this net fold into (mirror images and opposite sides as traps); which net does NOT fold into a cube; paper folded 1–3 times and punched — what does it look like opened?
+  - 🎣 **Scams**: 3–4 messages (SMS, e-mail, chat), one is a scam. He finds it and must say why (asks for a code, rushes you, prize, strange link, pay first, keep it secret, a "friend" with a new number). Made-up brands only.
+- ✅ **Required every day** (Dad's desk → 🧠 Logic training → "Required every day: tasks"; 10 = one run, starts tomorrow by default). Not done by midnight = one more missed session for the penalty robot (📒 diary: "incl. 🧠 logic"). His home screen shows "🧠 Logic today 4/10" (tap to start); the remote's Today shows his progress; the 📝 rule letter mentions it. Excused days don't count.
+- 🧪 `tools/oddtest.js` (Tests workflow): every kind at every level makes a task with one answer; exactly 11 of the 35 six-square shapes fold into a cube; paper opens right.
+
 ## New in 2.13 · 🎲 5 penalty levels
 - Penalties for missed sessions: 🟢 10 · 🟡 15 · 🟠 20 · 🟤 25 · 🔴 30 min. The shorter, the likelier: 33% · 27% · 20% · 13% · 7%.
 - 📈 2 missed days in a row: 19% · 21% · 23% · 21% · 15%. 3+ days in a row: always the longest.

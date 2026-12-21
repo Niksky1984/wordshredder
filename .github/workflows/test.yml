@@ -14,6 +14,8 @@ jobs:
         run: node tools/pentest.js
       - name: Penalty robot still runs with this shared.js (key check, catch-up, dry run)
         run: node tools/robottest.js
+      - name: 🧠 Logic tasks
+        run: node tools/oddtest.js
       - name: Parity cases are up to date (Shredder Guard checks its punishment logic against them)
         run: |
           node tools/parity.js

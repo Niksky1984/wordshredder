@@ -701,7 +701,7 @@ document.addEventListener('click', e => {
    Reads his log from the private data repo; writes the signed rules.
    The signing key lives only in this browser (back it up in Setup).
    ========================================================= */
-const ADMIN_VERSION = '0.9.5';
+const ADMIN_VERSION = '0.9.6';
 /* 🆕 the version on top, and a warning when a newer desk is online (e.g. this one was opened from an old copy in a folder on the PC) */
 let NEWV = '';
 const verNum = v => String(v).split('.').map(Number).reduce((a, x) => a * 1000 + (x || 0), 0);
@@ -1431,21 +1431,25 @@ function vGrammar() {
     <div class="g-map">${GRAMMAR.map(tp => `<span title="${esc(tp.title)}">${tp.icon} ${tp.units.map(x => { const ix = gUnitIx(x.id); return `<i class="${ix < cu ? 'done' : ix === cu ? 'now' : ''}" title="${esc(x.title)}${g.st?.[x.id]?.acc != null ? ' · ' + g.st[x.id].acc + '%' : ''}"></i>`; }).join('')}</span>`).join('')}</div>
     ${miss.length ? `<div class="hint" style="margin-top:8px"><b>He gets these wrong most:</b> ${miss.map(esc).join(' · ')}</div>` : ''}`}</div>`;
 }
-/* 🧩 Odd one out (his app: odd.js): CFG.odd = {on, coins (per level point of each right answer), cap (coins a day), start (first level)} */
+/* 🧠 Logic (his app: odd.js): CFG.odd = {on, coins (per level point of each right answer), cap (coins a day), start (first level), daily (tasks he must do a day, 0 = off), dailyFrom} */
 const oddDeskCfg = () => ({ on: true, coins: 2, cap: 200, start: 3, ...(CFG.odd || {}) });
 function vOddRules() {
   const O = oddDeskCfg(), last = LOG.filter(x => x.kind === 'odd').pop(), wk = LOG.filter(x => x.kind === 'odd' && x.start > Date.now() - 7 * DAY), n = wk.reduce((a, x) => a + x.n, 0), r = wk.reduce((a, x) => a + x.right, 0);
   const lv = k => last?.lv?.[k] ? Math.max(1, Math.min(20, Math.floor(last.lv[k]))) : '–';
-  return `<div class="panel"><div class="kicker">🧩 Odd one out · logic training</div>
-    <div class="hint">Shapes, numbers, English words and letters: he finds the one that does not belong. Each kind has its own level 1–20 that follows him (from level 6 he must also pick the reason).${last ? ` Now: 🔷 ${lv('shape')} · 🔢 ${lv('num')} · 🔤 ${lv('word')} · 🅰️ ${lv('letter')} · last 7 days ${r}/${n} right.` : ' Not played yet.'}</div>
-    <div class="set-row"><span>Odd one out on</span><label class="sw"><input type="checkbox" data-odd="on" ${O.on ? 'checked' : ''}><i></i></label></div>
+  return `<div class="panel"><div class="kicker">🧠 Logic training</div>
+    <div class="hint">Odd one out (shapes, numbers, English words, letters), 🧊 3D (cube nets, folded and punched paper) and 🎣 spot the scam message. Each kind has its own level 1–20 that follows him (from level 6 he must also pick the reason; for scams always).${last ? ` Now: 🔷 ${lv('shape')} · 🔢 ${lv('num')} · 🔤 ${lv('word')} · 🅰️ ${lv('letter')} · 🧊 ${lv('fold')} · 🎣 ${lv('scam')} · last 7 days ${r}/${n} right.` : ' Not played yet.'}</div>
+    <div class="set-row"><span>Logic on</span><label class="sw"><input type="checkbox" data-odd="on" ${O.on ? 'checked' : ''}><i></i></label></div>
     ${O.on ? `<div class="set-row"><span>Coins per right answer × level<div class="hint">Level 8, right = 8 × this. 0 = no coins.</div></span><input type="number" min="0" max="20" data-odd="coins" value="${O.coins}"></div>
     <div class="set-row"><span>Most coins a day from puzzles</span><input type="number" min="0" max="5000" step="50" data-odd="cap" value="${O.cap}"></div>
+    <div class="set-row"><span>✅ Required every day: tasks<div class="hint">0 = not required. 10 = one run. Not done by midnight = one more missed session (⛔ a penalty the next day; needs ⛔ penalties on).</div></span><input type="number" min="0" max="50" step="5" data-odd="daily" value="${O.daily || 0}"></div>
+    ${O.daily > 0 ? `<div class="set-row"><span>Required from<div class="hint">Tell him first (📬 letter from the remote).</div></span><input type="date" data-odd="dailyFrom" value="${esc(O.dailyFrom || '')}"></div>` : ''}
     <div class="set-row"><span>First level<div class="hint">Only before he plays. 3 ≈ easy for a 13-year-old; the app finds his real level after a few runs.</div></span><input type="number" min="1" max="20" data-odd="start" value="${O.start}"></div>` : ''}</div>`;
 }
 document.addEventListener('change', e => {
   const k = e.target.dataset?.odd; if (!k) return;
-  CFG.odd = { ...oddDeskCfg(), [k]: k === 'on' ? e.target.checked : Math.max(0, Math.round(+e.target.value || 0)) };
+  const O = oddDeskCfg(); CFG.odd = { ...O, [k]: k === 'on' ? e.target.checked : k === 'dailyFrom' ? e.target.value : Math.max(0, Math.round(+e.target.value || 0)) };
+  if (k === 'daily' && CFG.odd.daily > 0 && !(O.daily > 0)) CFG.odd.dailyFrom = addDays(ymd(), 1);   // switched on: from tomorrow, never for today
+  if (k === 'daily' || k === 'dailyFrom') render();
   touch();
 });
 function vGramRules() {

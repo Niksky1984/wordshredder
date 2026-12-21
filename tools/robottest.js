@@ -21,6 +21,11 @@ const fs = require('fs'), os = require('os'), path = require('path'), { spawnSyn
   const wrong = await S.exportKey('jwk', (await S.generateKey(alg, true, ['sign', 'verify'])).privateKey);
   const w = run({ ROBOT_KEY: JSON.stringify({ id: 'robot', priv: wrong }) });
   ok(w.status !== 0 && /not the key in the rules/.test(w.stdout + w.stderr), 'a wrong key fails loudly', w.stdout + w.stderr);
+  // 🧠 daily logic: done on day 2 (10 tasks), not done yesterday → yesterday counts one more
+  const R = JSON.parse(fs.readFileSync(f('rules.json'), 'utf8')); R.odd = { on: true, daily: 10, dailyFrom: day(2) }; fs.writeFileSync(f('rules2.json'), JSON.stringify(R));
+  fs.writeFileSync(f('log2.json'), JSON.stringify([{ day: day(1), ok: true, slot: 0, start: 1, end: 2 }, { kind: 'odd', day: day(2), n: 10, right: 7, ok: true, slot: -1, start: 1, end: 2 }]));
+  const g = run({ FAKE_RULES: f('rules2.json'), FAKE_LOG: f('log2.json') }), go = g.stdout + g.stderr;
+  ok(new RegExp(day(1) + ': missed 3 \\(incl. 🧠 logic\\) → ').test(go) && new RegExp(day(2) + ': missed 3 → ').test(go), 'logic not done = one more missed; done = nothing extra', go);
   fs.rmSync(dir, { recursive: true, force: true });
   console.log(fails ? `\n${fails} failed` : '\nall passed'); process.exit(fails ? 1 : 0);
 })();
