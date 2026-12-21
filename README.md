@@ -48,6 +48,10 @@ Then **Publish to site** (Studio) or **Save & send to his phone** (admin page).
 
 100 verbs built into Studio, in learning order (10 sets of 10). Verbs have **their own button** (home screen and Verbs tab), their own blue practice window and their own score. Verb practice never fills a word session and does not count for word levels; word sessions contain no verbs. Admin page → Rules: *Verb practice length* (default 5 min) and *Irregular verbs in rotation* (default 6). Rewards can use the rule *Every N irregular verbs learned*. First meeting: pick the right forms out of 6. After that: type **both** the past simple and the past participle; one wrong form = miss. Both learnt/learned, burnt/burned, was/were and got/gotten are accepted. His **Verbs** tab shows the sets and his progress.
 
+## New in 2.17 · 🔄 updates itself
+- Dad's task icons in the session window; bigger status circles (no text), and ❔ What the circles mean explains them.
+- The app checks for a new version when he comes back to it (and every 30 min) and reloads itself, never during a session or with a window open. Settings shows the version at the bottom.
+
 ## New in 2.16 · 🗂 session cards and session tasks
 - His home screen: each session is a big 16:9 video card (Studio → 🗂 Session 1–3, ⭐ Bonus session) with a silver frame that fills with gold as he does that session's tasks (full = 100%, fire-coloured when done). The open one plays and pulses ▶ NOW; later ones are dimmed, missed ones grey.
 - Tap a card (or "Open the … session ›"): the session window lists every task as a pill with its status badge: 🔥 Done · 🏂 Started · 🧊 Not started. Tap a task to start it.
