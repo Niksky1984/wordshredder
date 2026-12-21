@@ -495,8 +495,10 @@ div#snow{position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.5;
 .tk-ic{flex:0 0 58px;height:58px;border-radius:50%;display:grid;place-items:center;font-size:28px;border:3px solid #fff;background:#e9eef5 center/cover no-repeat;box-shadow:inset 0 0 0 2px #0002}
 .tk-ic.pic{flex-basis:68px;height:68px;margin:-6px 0 -6px -4px;border:0;border-radius:0;box-shadow:none;background-color:transparent!important;background-size:contain;filter:drop-shadow(0 2px 3px #0006)}
 .tk-tx{flex:1;min-width:0}.tk-tx b{display:block;font-size:16px}.tk-tx small{display:block;font-size:12px;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tk-st{flex:0 0 64px;display:flex;flex-direction:column;align-items:center;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.03em}
-.tk-st img{width:58px;height:58px;object-fit:contain;margin:-4px 0 -2px}
+.tk-st{flex:0 0 76px;display:grid;place-items:center}
+.tk-st img{width:80px;height:80px;object-fit:contain;margin:-10px -4px;filter:drop-shadow(0 2px 3px #0006)}
+.st-help{border:0;background:#ffffff1a;color:inherit;font:inherit;font-size:12px;font-weight:800;border-radius:999px;padding:4px 10px;cursor:pointer;float:right;margin-top:-2px}
+.st-leg{display:flex;align-items:center;gap:14px;margin:10px 0}.st-leg img{width:84px;height:84px;object-fit:contain;flex:0 0 84px}.st-leg b{display:block;font-size:17px}.st-leg small{display:block;font-size:13px;opacity:.85}
 /* 🎰 slot machine penalty reveal (img/slot.webp, screen = SLOT_G) */
 .slot-sc{position:fixed;inset:0;z-index:9000;background:radial-gradient(circle at 50% 40%,#1b2a3a,#05090e 75%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:8px}
 .slot-m{position:relative;height:min(84vh,calc(92vw * 1600 / 900));aspect-ratio:900/1600;cursor:pointer;user-select:none}
@@ -1225,17 +1227,24 @@ function taskSub(k) {
   if (k === 'odd') return '10 logic tasks';
   return '';
 }
+function stLegend() {                                       // the three status circles, explained
+  const L = [['done', '🔥 Done', 'The task is finished. The fire is lit.'], ['part', '🏂 Started', 'You began it but did not finish it. Go back and finish it, or it does not count.'], ['todo', '🧊 Not started', 'Still frozen: you have not started it yet. Tap the task to start.']];
+  const sc = openScrim(`<div class="dlg" style="max-width:420px;text-align:left"><div class="kicker">The circles</div><h2 style="margin:4px 0 6px">What they mean</h2>
+    ${L.map(([k, t, x]) => `<div class="st-leg"><img src="img/task/${ST_INFO[k][1]}.webp" alt=""><div><b>${t}</b><small>${x}</small></div></div>`).join('')}
+    <div class="hint" style="margin:4px 0 12px">The frame around the session's video fills up as tasks turn 🔥. All tasks done = the session counts.</div><button class="primary" id="st-ok" style="width:100%">Got it</button></div>`);
+  sc.querySelector('#st-ok').onclick = sc.close;
+}
 async function openSessWin(i) {
   const sl = CFG.slots[i]; if (!sl) return;
   const st = dayStatus()[i], R = sessRows(i), on = planOn(), dn = R.filter(r => r.st === 'done').length;
   const row = r => { const [ic, nm, bg] = TASK_INFO[r.k], [sw, img] = ST_INFO[r.st], can = st === 'open' && r.st !== 'done';
-    return `<button class="tk-row" data-tk="${r.k}" ${can ? '' : 'disabled'}><span class="tk-ic ${TASK_IMG[r.k] ? 'pic' : ''}" style="${TASK_IMG[r.k] ? `background-image:url(${TASK_IMG[r.k]})` : `background-color:${bg}`}">${TASK_IMG[r.k] ? '' : ic}</span><span class="tk-tx"><b>${nm}</b><small>${esc(taskSub(r.k))}</small></span><span class="tk-st"><img src="img/task/${img}.webp" alt="">${sw}</span></button>`; };
+    return `<button class="tk-row" data-tk="${r.k}" ${can ? '' : 'disabled'}><span class="tk-ic ${TASK_IMG[r.k] ? 'pic' : ''}" style="${TASK_IMG[r.k] ? `background-image:url(${TASK_IMG[r.k]})` : `background-color:${bg}`}">${TASK_IMG[r.k] ? '' : ic}</span><span class="tk-tx"><b>${nm}</b><small>${esc(taskSub(r.k))}</small></span><span class="tk-st"><img src="img/task/${img}.webp" alt="${sw}" title="${sw}"></span></button>`; };
   const note = st === 'open' ? (on ? `Do all ${R.length} before ${sl.to}. ${penCfg().on ? 'Not all done = a missed session = a penalty tomorrow.' : ''}` : `The words drill fills this session. Do it before ${sl.to}.`)
     : st === 'later' ? `Opens at ${sl.from}.` : st === 'done' ? 'All done. Nice work! 🔥' : st === 'missed' ? 'This session is over.' : 'No sessions needed today.';
   const sc = openScrim(`<div class="dlg sc-win" style="max-width:480px;text-align:left">${await sessCard(i, true)}
-    <div class="kicker">${dn} of ${R.length} done</div><h2 style="margin:4px 0 10px">${slotIcon(sl)} ${slotName(sl, i)} session · ${sl.from}–${sl.to}</h2>
+    <div class="kicker">${dn} of ${R.length} done<button class="st-help" id="st-help">❔ What the circles mean</button></div><h2 style="margin:4px 0 10px">${slotIcon(sl)} ${slotName(sl, i)} session · ${sl.from}–${sl.to}</h2>
     ${R.map(row).join('')}<div class="hint" style="margin:6px 0 12px">${note}</div><button class="ghost" id="sc-x" style="width:100%">Close</button></div>`);
-  sc.querySelector('#sc-x').onclick = sc.close;
+  sc.querySelector('#sc-x').onclick = sc.close; sc.querySelector('#st-help').onclick = stLegend;
   sc.addEventListener('click', e => { const b = e.target.closest('[data-tk]'); if (!b || b.disabled) return; sc.close(); const k = b.dataset.tk;
     if (k === 'words' || k === 'gram') return startSession('words'); if (k === 'verbs') return startSession('verbs'); if (k === 'story') return openStories(); if (k === 'speak') return openSpeak(); if (k === 'odd') return openOdd(); });
 }
