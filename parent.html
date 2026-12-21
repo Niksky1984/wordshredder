@@ -758,7 +758,7 @@ body.parent #wrap{max-width:560px}
    Simple buttons only: his day, lock / unlock his phone, free time, tasks with coins, phone usage.
    All the settings stay in Dad's desk on the PC. Changes are signed with Dad's key (it came with the link).
    ========================================================= */
-const PARENT_VERSION = '3.6';
+const PARENT_VERSION = '3.7';
 let P = JSON.parse(localStorage.getItem('ws-parent') || 'null');      // {o: owner, t: token, a?: api, k: this remote's own key {priv, pub}, id, m: Dad's master public key, keys: trusted remotes, n: 'Mom' | 'Dad'}
 let GVER = null;                  // guard/version.json: the newest Guard the build sent to his phone
 let CFG = structuredClone(CFG_DEFAULT), LOG = [], STATE = null, GUARD = null, USAGE = null, busy = '', loadedAt = 0, uDay = '';
@@ -821,8 +821,8 @@ async function change(fn, msg) {
   try {
     for (let i = 0; i < 4; i++) {
       const { f, cfg } = await readRules();
-      CFG = { ...structuredClone(CFG_DEFAULT), ...(cfg || {}) }; const keys = CFG.keys, desk = { punPrice: CFG.punPrice, pen: CFG.pen, busy: CFG.busy }; await archiveOld(CFG); fn(CFG); CFG.keys = keys;
-      for (const [k, x] of Object.entries(desk)) if (x === undefined) delete CFG[k]; else CFG[k] = x;   // 💲 prices, ⛔ penalties, 🏫 busy week: only Dad's desk changes them
+      CFG = { ...structuredClone(CFG_DEFAULT), ...(cfg || {}) }; const keys = CFG.keys, desk = { punPrice: CFG.punPrice, pen: CFG.pen, busy: CFG.busy, plan: CFG.plan }; await archiveOld(CFG); fn(CFG); CFG.keys = keys;
+      for (const [k, x] of Object.entries(desk)) if (x === undefined) delete CFG[k]; else CFG[k] = x;   // 💲 prices, ⛔ penalties, 🏫 busy week, 🗂 session plan: only Dad's desk changes them
       CFG.v = Math.max(CFG.v || 0, Date.now());
       const text = JSON.stringify(CFG), k = await crypto.subtle.importKey('jwk', P.k.priv, SIG, false, ['sign']);
       const sig = b64.enc(await crypto.subtle.sign(SIGH, k, new TextEncoder().encode(text)));
@@ -907,7 +907,8 @@ The app chooses which one by chance. Nobody knows which. The shorter, the likeli
 A penalty starts by surprise, only in your free time: never in school, training or tutor time, never at night.
 Nobody can cancel it: not Mom, not you.
 ${P.esc ? `
-Miss sessions 2 days in a row: longer ones are more likely. 3 days in a row: only ${penChances(P, 3)[0]?.min || 30} min.` : ''}${logicDaily() ? `
+Miss sessions 2 days in a row: longer ones are more likely. 3 days in a row: only ${penChances(P, 3)[0]?.min || 30} min.` : ''}${CFG.plan?.on ? `
+🗂 A session = the words drill + its tasks: ${CFG.slots.map((s, i) => `${slotName(s, i)}: ${planTasks(CFG, i).map(k => ({ words: 'words', verbs: 'verbs', story: 'reading', speak: 'speaking', odd: 'logic' })[k]).join(' + ')}`).join(' · ')}${CFG.plan.from > ymd() ? ` (from ${fmtDay(CFG.plan.from)})` : ''}. All of them inside the session's time, or it is missed.` : ''}${logicDaily() ? `
 🧠 Logic counts too: ${logicDaily().n} logic tasks every day${logicDaily().from > ymd() ? ` (from ${fmtDay(logicDaily().from)})` : ''}. Not done = one more penalty the next day.` : ''}${P.warn ? `
 ${P.warn} minutes before a session closes, your phone warns you: last chance.` : ''}${P.bonus ? `
 A whole week without a missed session: +${P.bonus} coins.` : ''}

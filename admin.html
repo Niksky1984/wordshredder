@@ -701,7 +701,7 @@ document.addEventListener('click', e => {
    Reads his log from the private data repo; writes the signed rules.
    The signing key lives only in this browser (back it up in Setup).
    ========================================================= */
-const ADMIN_VERSION = '0.9.6';
+const ADMIN_VERSION = '0.9.7';
 /* 🆕 the version on top, and a warning when a newer desk is online (e.g. this one was opened from an old copy in a folder on the PC) */
 let NEWV = '';
 const verNum = v => String(v).split('.').map(Number).reduce((a, x) => a * 1000 + (x || 0), 0);
@@ -895,6 +895,7 @@ function vRules() {
         <span class="times">${t.id === 'baby' ? '<span class="hint">from the start</span>' : `<span class="hint">opens at level</span><input type="number" min="1" max="15" data-tier="${t.id}.unlock" value="${c.unlock}" style="width:70px">`}<span class="hint">pays</span><input type="number" min="0" max="1000" step="5" data-tier="${t.id}.pct" value="${c.pct}" style="width:80px"><span class="hint">% of coins</span></span></div>`; }).join('')}
       <div class="hint" style="margin-top:8px">He chooses his slope on his home screen once it opens. New words come from his slope; learned words keep coming back for review. Coins: every reward pays this % of the coins you wrote on it, by the slope he was on in that session. 100% = exactly the written amount, 50% = half, 150% = one and a half. Levels go by "Learned items per level" below: with 10, level 5 needs 40 learned words and level 15 needs 140 (of the 200).</div>
       ${(() => { const n = (STATE?.items || []).filter(i => !i.verb).length, need = 14 * (CFG.perLevel || 10); return n && need > n ? `<div class="hint" style="margin-top:6px;color:var(--gold2)">⚠️ Level 15 needs ${need} learned words, but he has only ${n}. Set "Learned items per level" to ${Math.max(1, Math.floor(n / 14))} or less.</div>` : ''; })()}</div>
+    ${vPlanDesk()}
     ${vAlertRules()}
     ${vGramRules()}${vOddRules()}
     <div class="panel"><div class="kicker">What counts</div>
@@ -1431,6 +1432,29 @@ function vGrammar() {
     <div class="g-map">${GRAMMAR.map(tp => `<span title="${esc(tp.title)}">${tp.icon} ${tp.units.map(x => { const ix = gUnitIx(x.id); return `<i class="${ix < cu ? 'done' : ix === cu ? 'now' : ''}" title="${esc(x.title)}${g.st?.[x.id]?.acc != null ? ' · ' + g.st[x.id].acc + '%' : ''}"></i>`; }).join('')}</span>`).join('')}</div>
     ${miss.length ? `<div class="hint" style="margin-top:8px"><b>He gets these wrong most:</b> ${miss.map(esc).join(' · ')}</div>` : ''}`}</div>`;
 }
+/* 🗂 session plan (shared PLAN_*): CFG.plan = {on, from, tasks: [[id…] per session]}. A session counts only when the words drill and its tasks are done in its window */
+const PLAN_NAME = { verbs: '🔁 Irregular verbs', story: '📖 Reading (a story + 5 questions)', speak: '🎤 Speaking (once a day)', odd: '🧠 Logic (10 tasks)' };
+function vPlanDesk() {
+  const P = CFG.plan || {}, T = P.tasks || PLAN_DEF;
+  return `<div class="panel"><div class="kicker">🗂 What each session includes</div>
+    <div class="hint">Each session is 📚 the words drill (with 📘 B1 grammar inside) plus the tasks you tick here. With this on, a session counts only when all of them are done inside its time window; otherwise it is missed (⛔ a penalty tomorrow, when penalties are on). His home screen shows each session as a video card whose frame fills as he goes.</div>
+    <div class="set-row"><span>Session plan on</span><label class="sw"><input type="checkbox" data-plan="on" ${P.on ? 'checked' : ''}><i></i></label></div>
+    ${P.on ? `<div class="set-row"><span>Counts from<div class="hint">Tell him first (📬 letter from the remote).</div></span><input type="date" data-plan="from" value="${esc(P.from || '')}"></div>` : ''}
+    ${CFG.slots.map((s, i) => `<div class="set-row"><span>${slotIcon(s)} ${slotName(s, i)} · ${s.from}–${s.to}<div class="hint">📚 Words${(T[i] || []).length ? ' + ' + (T[i] || []).map(k => PLAN_NAME[k]?.split(' (')[0]).join(' + ') : ' only'}</div></span>
+      <span style="display:flex;flex-direction:column;gap:4px;align-items:flex-start">${PLAN_TASKS.map(k => `<label style="white-space:nowrap;display:flex;align-items:center;gap:6px"><input type="checkbox" style="margin:0;width:auto;height:auto" data-plantask="${i}.${k}" ${(T[i] || []).includes(k) ? 'checked' : ''}> ${PLAN_NAME[k]}</label>`).join('')}</span></div>`).join('')}
+    ${CFG.talk?.on === false || CFG.odd?.on === false ? `<div class="hint">${CFG.talk?.on === false ? '🎤 Speaking is off, so it is skipped. ' : ''}${CFG.odd?.on === false ? '🧠 Logic is off, so it is skipped.' : ''}</div>` : ''}</div>`;
+}
+document.addEventListener('change', e => {
+  const k = e.target.dataset?.plan, t = e.target.dataset?.plantask; if (!k && !t) return;
+  const P = { ...(CFG.plan || {}) }; P.tasks = structuredClone(P.tasks || PLAN_DEF);
+  if (k === 'on') { P.on = e.target.checked; if (P.on && !P.from) P.from = addDays(ymd(), 1); }   // switched on: from tomorrow, never for today
+  if (k === 'from') P.from = e.target.value;
+  if (t) { const [i, id] = t.split('.'); P.tasks[i] = (P.tasks[i] || []).filter(x => x !== id); if (e.target.checked) {
+    if (id === 'speak') P.tasks = P.tasks.map(a => (a || []).filter(x => x !== 'speak'));   // 🎤 one speaking task a day
+    P.tasks[i].push(id); P.tasks[i].sort((a, b) => PLAN_TASKS.indexOf(a) - PLAN_TASKS.indexOf(b)); } }
+  while (P.tasks.length < CFG.slots.length) P.tasks.push([]);
+  CFG.plan = P; touch(); render();
+});
 /* 🧠 Logic (his app: odd.js): CFG.odd = {on, coins (per level point of each right answer), cap (coins a day), start (first level), daily (tasks he must do a day, 0 = off), dailyFrom} */
 const oddDeskCfg = () => ({ on: true, coins: 2, cap: 200, start: 3, ...(CFG.odd || {}) });
 function vOddRules() {

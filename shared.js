@@ -101,8 +101,27 @@ const sessOn = d => LOG.filter(x => x.day === d && x.ok && !x.kind);   // verb p
 const slotsOn = d => { const rec = LOG.find(x => x.day === d && x.slots && !x.kind); return d < ymd() && rec ? rec.slots : CFG.slots.length; };
 // status of every slot on a given day: done / open (now) / later / missed
 const excused = d => !!CFG.excused?.[d];
+/* 🗂 session plan (2.16): CFG.plan = {on, from, tasks: [[task id…] per slot]}. From plan.from a session = 📚 the words drill + its tasks, all done inside
+   that session's time window (a task counts in the window it was started in). Word Shredder writes a {kind: 'slot', slot} marker into the log when all are done:
+   Shredder Guard counts only the marker; here a slot also counts when its tasks are all done (the robot). Tasks: verbs · story · speak · odd (a run of 10). */
+const PLAN_TASKS = ['verbs', 'story', 'speak', 'odd'];
+const PLAN_DEF = [['verbs'], ['story', 'odd'], ['speak']];
+const planOn = (C = CFG, d = ymd()) => !!(C?.plan?.on && (!C.plan.from || d >= C.plan.from));
+const planTasks = (C, i) => ['words', ...[...new Set((C.plan?.tasks || PLAN_DEF)[i] || [])].filter(k => PLAN_TASKS.includes(k) && (k !== 'speak' || C.talk?.on !== false) && (k !== 'odd' || C.odd?.on !== false))];
+function planTaskState(d, i, k) {                            // 'done' · 'part' (started, not finished) · 'todo'. Uses CFG / LOG
+  const sl = CFG.slots?.[i]; if (!sl) return 'todo';
+  const a = hm(sl.from), b = hm(sl.to), inW = x => { if (x.day !== d || !x.start) return false; const t = new Date(x.start), m = t.getHours() * 60 + t.getMinutes(); return m >= a && m <= b; };
+  if (k === 'words') return LOG.some(x => x.day === d && x.ok && !x.kind && x.slot === i) ? 'done' : LOG.some(x => !x.kind && inW(x)) ? 'part' : 'todo';
+  const L = LOG.filter(x => x.kind === k && inW(x));
+  if (k === 'odd') { const n = L.reduce((t, x) => t + (x.n || 0), 0); return n >= 10 ? 'done' : n ? 'part' : 'todo'; }
+  if (k === 'speak') return L.length ? 'done' : 'todo';
+  return L.some(x => x.ok && !x.quit) ? 'done' : L.length ? 'part' : 'todo';
+}
+const planSlotDone = (d, i) => planTasks(CFG, i).every(k => planTaskState(d, i, k) === 'done');
+const planMarked = (d, i) => LOG.some(x => x.kind === 'slot' && x.day === d && x.slot === i);
 function dayStatus(d = ymd(), now = clock()) {
-  const today = ymd(now), done = new Set(sessOn(d).filter(x => x.slot >= 0).map(x => x.slot)), ex = excused(d);
+  const today = ymd(now), ex = excused(d), done = planOn(CFG, d) ? new Set(Array.from({ length: slotsOn(d) }, (_, i) => i).filter(i => planMarked(d, i) || planSlotDone(d, i)))
+    : new Set(sessOn(d).filter(x => x.slot >= 0).map(x => x.slot));
   return Array.from({ length: slotsOn(d) }, (_, i) => {
     if (done.has(i)) return 'done';
     if (ex) return 'excused';

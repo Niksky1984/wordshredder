@@ -474,6 +474,28 @@ div#snow{position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.5;
 .pclk-free b{display:block;margin-top:8px;font-size:18px}
 .pclk-free-t{font-size:90px;line-height:1.2}
 @keyframes pclkIn{from{opacity:0;transform:scale(.92)}}
+/* 🗂 session cards (16:9 videos sess1–4, the frame fills with the session's tasks) and the session window (one pill per task) */
+.sc-list{display:flex;flex-direction:column;gap:12px;margin:10px 0 14px}
+.sc-card{position:relative;display:block;width:100%;aspect-ratio:16/9;border:0;padding:0;border-radius:16px;overflow:hidden;background:#0d1620;cursor:pointer;color:#fff;font:inherit;text-align:left}
+.sc-card video,.sc-card .sc-bg{position:absolute;inset:7px;width:calc(100% - 14px);height:calc(100% - 14px);object-fit:cover;border-radius:10px;background:linear-gradient(135deg,#21405e,#0b1722)}
+.sc-card.later video,.sc-card.later .sc-bg{filter:brightness(.55) saturate(.6)}.sc-card.missed video,.sc-card.missed .sc-bg{filter:grayscale(1) brightness(.5)}
+.sc-fr{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.sc-fr .band{fill:none;stroke:#dfe4ea;stroke-width:4}.sc-fr .ln{fill:none;stroke:#1f3555;stroke-width:.45}
+.sc-fr .pg{fill:none;stroke:url(#sc-gold);stroke-width:3.2;stroke-linecap:round;filter:drop-shadow(0 0 1.6px #ffb347)}
+.sc-card.done .sc-fr .pg{stroke:url(#sc-fire)}
+.sc-ov{position:absolute;left:7px;right:7px;bottom:7px;padding:22px 12px 9px;border-radius:0 0 10px 10px;background:linear-gradient(#0000,#000c);display:flex;align-items:flex-end;gap:8px}
+.sc-ov b{font-size:19px;line-height:1.1;text-shadow:0 2px 4px #000}.sc-ov small{display:block;font-size:12px;font-weight:600;opacity:.9}
+.sc-ov .sc-n{margin-left:auto;font-weight:900;font-size:16px;background:#0009;border-radius:999px;padding:4px 10px;white-space:nowrap}
+.sc-chip{position:absolute;top:14px;left:14px;font-size:12px;font-weight:900;letter-spacing:.04em;padding:4px 10px;border-radius:999px;background:#000a;text-transform:uppercase}
+.sc-card.open .sc-chip{background:#e23b3b;animation:scp 1.4s infinite}.sc-card.done .sc-chip{background:#1f8f4e}
+@keyframes scp{50%{box-shadow:0 0 0 6px #e23b3b44}}
+.sc-win .sc-card{margin-bottom:12px;cursor:default}
+.tk-row{display:flex;align-items:center;gap:12px;width:100%;border:0;margin:0 0 10px;padding:7px 10px 7px 7px;border-radius:999px;background:linear-gradient(#5a8be0,#3f6fc6);color:#fff;font:inherit;text-align:left;cursor:pointer;box-shadow:0 2px 0 #0004}
+.tk-row:disabled{cursor:default;opacity:.85}
+.tk-ic{flex:0 0 58px;height:58px;border-radius:50%;display:grid;place-items:center;font-size:28px;border:3px solid #fff;background:#e9eef5 center/cover no-repeat;box-shadow:inset 0 0 0 2px #0002}
+.tk-tx{flex:1;min-width:0}.tk-tx b{display:block;font-size:16px}.tk-tx small{display:block;font-size:12px;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tk-st{flex:0 0 64px;display:flex;flex-direction:column;align-items:center;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.03em}
+.tk-st img{width:58px;height:58px;object-fit:contain;margin:-4px 0 -2px}
 /* 🎰 slot machine penalty reveal (img/slot.webp, screen = SLOT_G) */
 .slot-sc{position:fixed;inset:0;z-index:9000;background:radial-gradient(circle at 50% 40%,#1b2a3a,#05090e 75%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:8px}
 .slot-m{position:relative;height:min(84vh,calc(92vw * 1600 / 900));aspect-ratio:900/1600;cursor:pointer;user-select:none}
@@ -810,10 +832,10 @@ const gState = () => ({ unit: gCur(), total: G_UNITS.length, seen: Object.keys(G
    Words/media: content/words.json (published from Studio)
    Storage: IndexedDB · Rules (schedule, rewards): CFG
    ========================================================= */
-const APP_VERSION = '2.15';   // 0.1 app + Studio · 0.2 online link, signed rules, admin page · 0.3 avatar, real snow · 0.4 irregular verbs
+const APP_VERSION = '2.16';   // 0.1 app + Studio · 0.2 online link, signed rules, admin page · 0.3 avatar, real snow · 0.4 irregular verbs
 const REVIEW_DAYS = [2, 5, 12, 30, 60, 120];
 const ACTIVE_CAP = 12;                                   // items in rotation at a time
-const MEDIA_KEYS = ['home', 'done', 'ok', 'bad', 'alert', 'border', 'mom_reward', 'dad_reward', 'clock', 'mom_pun_off', 'dad_pun_off', 'mailbox'];   // 📬 the 1:1 delivery box   // ⏱ punishment clock frame + 🔓 Mom's / Dad's "punishment: unlocked"   // 🏆 Mom's / Dad's 1:1 reward clip   // … · 🖼️ border: Dad's screen frame over the 9:16 clips        // home scene · session-finished video · correct / wrong reaction
+const MEDIA_KEYS = ['home', 'done', 'ok', 'bad', 'alert', 'border', 'mom_reward', 'dad_reward', 'clock', 'mom_pun_off', 'dad_pun_off', 'mailbox', 'sess1', 'sess2', 'sess3', 'sess4'];   // 📬 the 1:1 delivery box   // ⏱ punishment clock frame + 🔓 Mom's / Dad's "punishment: unlocked"   // 🏆 Mom's / Dad's 1:1 reward clip   // … · 🖼️ border: Dad's screen frame over the 9:16 clips        // home scene · session-finished video · correct / wrong reaction
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const clock = () => new Date();                          // the phone's own time
 
@@ -1167,13 +1189,63 @@ async function slotReveal(force = false) {
   }
   go.onclick = spin; $s('.slot-m').onclick = spin; ready();
 }
+/* 🗂 sessions: a 16:9 card per session (Studio videos sess1–3, sess4 = bonus) whose frame fills as its tasks get done; tap = the session window.
+   With the plan on (CFG.plan, desk) a session = 📚 words drill + its tasks; when all are done a {kind:'slot'} marker goes into the log (Shredder Guard counts it). */
+const TASK_INFO = { words: ['📚', 'Words', '#8fd3ff'], gram: ['📘', 'B1 grammar', '#b7c8ff'], verbs: ['🔁', 'Irregular verbs', '#ffd38f'], story: ['📖', 'Reading', '#c7f0b5'], speak: ['🎤', 'Speaking', '#ffb3c7'], odd: ['🧠', 'Logic', '#e0c3ff'] };
+const TASK_IMG = {};                                         // id → picture for the circle (img/task/…); until then the emoji
+const ST_INFO = { done: ['Done', 'st-done'], part: ['Started', 'st-part'], todo: ['Not started', 'st-todo'] };
+function sessRows(i, d = ymd()) {                            // [{k, st}] the session's tasks (📘 grammar rides along with the words drill)
+  const ks = planOn(CFG, d) ? planTasks(CFG, i) : ['words'], out = [];
+  for (const k of ks) { const st = planTaskState(d, i, k); out.push({ k, st }); if (k === 'words' && gOn()) out.push({ k: 'gram', st }); }
+  return out;
+}
+async function planMark() {                                  // all tasks of a session done → the marker (once), so Guard knows too
+  const d = ymd(); if (!planOn(CFG, d)) return; let add = 0;
+  CFG.slots.forEach((x, i) => { if (!planMarked(d, i) && planSlotDone(d, i)) { LOG.push({ id: uid(), kind: 'slot', day: d, slot: i, ok: true, quit: false, start: Date.now(), end: Date.now(), cards: 0, correct: 0, wrong: 0, timeouts: 0, left: 0, fast: 0, learned: 0 }); add++; } });
+  if (add) { await kvSet('sessions', LOG); syncData(); }
+}
+async function sessCard(i, big = false) {
+  const bonus = i === 'bonus', n = bonus ? 4 : Math.min(i + 1, 3), st = bonus ? 'open' : dayStatus()[i], sl = bonus ? null : CFG.slots[i];
+  const R = bonus ? [] : sessRows(i), dn = R.filter(r => r.st === 'done').length, p = bonus ? 0 : st === 'done' ? 100 : R.length ? dn / R.length * 100 : 0;
+  const u = await imgURL('media:sess' + n), play = big || st === 'open';
+  const chip = bonus ? '⭐ Bonus' : { done: '✅ Done', open: '▶ Now', later: `🔒 ${sl.from}`, missed: '❌ Missed', excused: '🤒 Excused' }[st];
+  const fr = `<svg class="sc-fr" viewBox="0 0 160 90" aria-hidden="true"><defs><linearGradient id="sc-gold"><stop offset="0" stop-color="#fff3b0"/><stop offset="1" stop-color="#ffb000"/></linearGradient><linearGradient id="sc-fire"><stop offset="0" stop-color="#ffd34d"/><stop offset="1" stop-color="#ff5a1f"/></linearGradient></defs>
+    <rect class="band" x="2" y="2" width="156" height="86" rx="8"/><rect class="ln" x=".4" y=".4" width="159.2" height="89.2" rx="9.2"/><rect class="ln" x="3.7" y="3.7" width="152.6" height="82.6" rx="6.6"/>
+    ${p > 0 ? `<rect class="pg" x="2" y="2" width="156" height="86" rx="8" pathLength="100" stroke-dasharray="${p.toFixed(1)} 100"/>` : ''}</svg>`;
+  return `<${big ? 'div' : 'button'} class="sc-card ${st}" ${big ? '' : `data-action="sess" data-i="${i}"`}>${u ? `<video src="${u}${play ? '' : '#t=1'}" ${play ? 'autoplay loop' : 'preload="auto"'} muted playsinline></video>` : '<div class="sc-bg"></div>'}${fr}
+    <span class="sc-chip">${chip}</span><span class="sc-ov"><span><b>${bonus ? '⭐ Bonus session' : `${slotIcon(sl)} ${slotName(sl, i)} session`}</b><small>${bonus ? `Extra words · ${CFG.minutes} min · more coins` : `${sl.from}–${sl.to}`}</small></span>${bonus ? '' : `<span class="sc-n">${dn}/${R.length}</span>`}</span></${big ? 'div' : 'button'}>`;
+}
+function taskSub(k) {
+  if (k === 'words') return `${CFG.minutes} min · ${CFG.minCorrect}+ correct answers`;
+  if (k === 'gram') { if (!gOn()) return ''; const u = gUnitNow(); return u ? `Inside the words drill · ${u.topic.icon} ${u.topic.title}` : 'Inside the words drill'; }
+  if (k === 'verbs') return `${CFG.verbMinutes || 5} min practice`;
+  if (k === 'story') { const nx = typeof STORIES !== 'undefined' && (STORIES.find(x => storyBest(x.id) < 60) || STORIES[0]); return nx ? `Read or listen: ${nx.title} · 5 questions` : 'Read a story, 5 questions'; }
+  if (k === 'speak') return typeof SPEAK_PROMPTS !== 'undefined' ? `Say it: ${speakToday()[0]}` : 'Record your answer';
+  if (k === 'odd') return '10 logic tasks';
+  return '';
+}
+async function openSessWin(i) {
+  const sl = CFG.slots[i]; if (!sl) return;
+  const st = dayStatus()[i], R = sessRows(i), on = planOn(), dn = R.filter(r => r.st === 'done').length;
+  const row = r => { const [ic, nm, bg] = TASK_INFO[r.k], [sw, img] = ST_INFO[r.st], can = st === 'open' && r.st !== 'done';
+    return `<button class="tk-row" data-tk="${r.k}" ${can ? '' : 'disabled'}><span class="tk-ic" style="${TASK_IMG[r.k] ? `background-image:url(${TASK_IMG[r.k]})` : `background-color:${bg}`}">${TASK_IMG[r.k] ? '' : ic}</span><span class="tk-tx"><b>${nm}</b><small>${esc(taskSub(r.k))}</small></span><span class="tk-st"><img src="img/task/${img}.webp" alt="">${sw}</span></button>`; };
+  const note = st === 'open' ? (on ? `Do all ${R.length} before ${sl.to}. ${penCfg().on ? 'Not all done = a missed session = a penalty tomorrow.' : ''}` : `The words drill fills this session. Do it before ${sl.to}.`)
+    : st === 'later' ? `Opens at ${sl.from}.` : st === 'done' ? 'All done. Nice work! 🔥' : st === 'missed' ? 'This session is over.' : 'No sessions needed today.';
+  const sc = openScrim(`<div class="dlg sc-win" style="max-width:480px;text-align:left">${await sessCard(i, true)}
+    <div class="kicker">${dn} of ${R.length} done</div><h2 style="margin:4px 0 10px">${slotIcon(sl)} ${slotName(sl, i)} session · ${sl.from}–${sl.to}</h2>
+    ${R.map(row).join('')}<div class="hint" style="margin:6px 0 12px">${note}</div><button class="ghost" id="sc-x" style="width:100%">Close</button></div>`);
+  sc.querySelector('#sc-x').onclick = sc.close;
+  sc.addEventListener('click', e => { const b = e.target.closest('[data-tk]'); if (!b || b.disabled) return; sc.close(); const k = b.dataset.tk;
+    if (k === 'words' || k === 'gram') return startSession('words'); if (k === 'verbs') return startSession('verbs'); if (k === 'story') return openStories(); if (k === 'speak') return openSpeak(); if (k === 'odd') return openOdd(); });
+}
 const fmtDayS = d => d ? new Date(d + 'T12:00').toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' }) : '';
 async function renderHome() {
   if (pclkShow()) await pclkLoad().catch(() => {});
   const L = levelInfo(), st = dayStatus(), doneN = st.filter(s => s === 'done').length, open = st.indexOf('open'), ex = extrasOn(ymd());
   const stake = CFG.rewards.map(r => ({ r, s: rewardState(r) })).find(x => x.s.status !== 'earned') || null;
   const vs = verbList(), VL = verbLearned();
-  const label = !wordList().length ? 'No words yet' : open >= 0 ? `Start ${slotName(CFG.slots[open], open).toLowerCase()} session` : 'Extra session (bonus)';
+  const label = !wordList().length ? 'No words yet' : open >= 0 ? `Open the ${slotName(CFG.slots[open], open).toLowerCase()} session ›` : 'Extra session (bonus)';
+  await planMark();
   $('#v-home').innerHTML = `
     <div class="h-top"><div class="who"><button class="avatar ${(await avatarURL()) ? '' : 'empty'}" data-action="avatar" aria-label="Change avatar">${await avatarHTML()}</button><div><div class="kicker">${greeting()}</div><h1>${esc(CFG.name)}</h1></div></div><div class="h-right"><button class="bag" data-action="bank" aria-label="My treasury"><img src="img/bag_gold.png" alt=""><b class="${treasury(REQ).balance < 0 ? 'neg-num' : 'gold-num'}">${fmtCoins(treasury(REQ).balance)}</b></button><div class="streak">🔥 ${streakDays()} day${streakDays() === 1 ? '' : 's'}</div></div></div>
     <div class="lights">${'<i></i>'.repeat(14)}</div>
@@ -1181,14 +1253,14 @@ async function renderHome() {
     ${spotCard()}${taskCards()}
     ${activeEvents().map(e => `<div class="ev-banner"><span>${esc(e.icon || '🎉')}</span><div><b>${esc(e.name)}</b><small>${e.mult > 1 ? `coins ×${e.mult} · ` : ''}until ${new Date(e.to + 'T12:00').toLocaleDateString([], { day: 'numeric', month: 'short' })}</small></div></div>`).join('')}
     <div class="r169" style="margin-bottom:12px">${await mediaOrPh('home')}</div>
-    <div class="panel"><div class="kicker">Today · ${doneN} of ${st.length} sessions${ex ? ` · +${ex} extra` : ''}</div><div class="slots">${slotHTML()}</div></div>
+    <div class="kicker" style="margin-top:6px">Today · ${doneN} of ${st.length} sessions${ex ? ` · +${ex} extra` : ''}</div><div class="sc-list">${(await Promise.all(CFG.slots.map((x, i) => sessCard(i)))).join('')}${open < 0 && wordList().length ? await sessCard('bonus') : ''}</div>
     <button class="panel" style="display:block;width:100%;text-align:left" data-go="progress"><div class="row"><div class="lvl-art">${await levelArt(L.lvl)}</div><div class="tx"><div class="kicker">Level ${L.lvl} of ${LEVELS}</div><b>${esc(L.name)}</b>${L.done ? 'Every level done. Suspiciously impressive.' : `${L.inLvl} / ${L.per} learned · ${L.per - L.inLvl} to the next lift`}</div></div><div class="bar"><i style="width:${L.inLvl / L.per * 100}%"></i></div></button>
     ${choresCard()}
     ${earnCard()}
     ${tierCard()}
     ${gramCard()}
     ${stake ? `<button class="panel" style="display:block;width:100%;text-align:left" data-go="rewards"><div class="row"><div class="ico">🎁</div><div class="tx"><b>${esc(stake.r.title)}</b>${esc(stake.s.cur)}</div><span class="pill ${stake.s.status === 'lost' ? 'no' : 'wait'}">${stake.s.status === 'lost' ? 'lost this week' : 'on track'}</span></div></button>` : ''}
-    <button class="primary" data-action="start" ${wordList().length ? '' : 'disabled'}>${label}</button>
+    <button class="primary" data-action="${open >= 0 ? 'sess' : 'start'}" data-i="${open}" ${wordList().length ? '' : 'disabled'}>${label}</button>
     <div class="hint" style="text-align:center;margin-top:10px">${wordList().length ? `${CFG.minutes} min · counts with ${CFG.minCorrect}+ correct answers` : 'Dad adds the words in Studio. Open the app with internet to load them.'}</div>
     ${vs.length ? verbButton(vs, VL) : ''}
     ${mailButton()}
@@ -1509,7 +1581,9 @@ async function noticeRewards() {
   } finally { rewardsNoticing = false; }
 }
 /* ---------- 🎤 speaking challenge ---------- */
-const speakDoneToday = () => LOG.some(x => x.kind === 'speak' && x.day === ymd());
+const speakDoneToday = () => { const o = openSlot();   // 🗂 a planned speaking task in the open session may be done again that day
+  if (planOn() && o >= 0 && planTasks(CFG, o).includes('speak') && planTaskState(ymd(), o, 'speak') !== 'done') return false;
+  return LOG.some(x => x.kind === 'speak' && x.day === ymd()); };
 function speakButton() {
   if (CFG.talk?.on === false || typeof SPEAK_PROMPTS === 'undefined') return '';
   const done = speakDoneToday(), last = LOG.filter(x => x.kind === 'speak').at(-1), d = last && CFG.speakOk?.[last.id];
@@ -2448,6 +2522,7 @@ document.addEventListener('click', async e => {
     case 'rules': return openRules();
     case 'stories': return openStories();
     case 'odd': return openOdd();
+    case 'sess': return el.dataset.i === 'bonus' ? startSession('words') : openSessWin(+el.dataset.i);
     case 'slot': return slotReveal(true);
     case 'mail': return openMail();
     case 'speak': return openSpeak();

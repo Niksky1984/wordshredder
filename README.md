@@ -48,6 +48,12 @@ Then **Publish to site** (Studio) or **Save & send to his phone** (admin page).
 
 100 verbs built into Studio, in learning order (10 sets of 10). Verbs have **their own button** (home screen and Verbs tab), their own blue practice window and their own score. Verb practice never fills a word session and does not count for word levels; word sessions contain no verbs. Admin page → Rules: *Verb practice length* (default 5 min) and *Irregular verbs in rotation* (default 6). Rewards can use the rule *Every N irregular verbs learned*. First meeting: pick the right forms out of 6. After that: type **both** the past simple and the past participle; one wrong form = miss. Both learnt/learned, burnt/burned, was/were and got/gotten are accepted. His **Verbs** tab shows the sets and his progress.
 
+## New in 2.16 · 🗂 session cards and session tasks
+- His home screen: each session is a big 16:9 video card (Studio → 🗂 Session 1–3, ⭐ Bonus session) with a silver frame that fills with gold as he does that session's tasks (full = 100%, fire-coloured when done). The open one plays and pulses ▶ NOW; later ones are dimmed, missed ones grey.
+- Tap a card (or "Open the … session ›"): the session window lists every task as a pill with its status badge: 🔥 Done · 🏂 Started · 🧊 Not started. Tap a task to start it.
+- Dad's desk → Sessions → 🗂 What each session includes: tick 🔁 verbs / 📖 reading / 🎤 speaking (one a day) / 🧠 logic per session. With it on (from tomorrow by default), a session counts only when the words drill and all its tasks are done inside its time window, otherwise it is missed (⛔ penalty). Needs Shredder Guard 3.7.
+- The 📝 rule letter in the remote lists each session's tasks.
+
 ## New in 2.15 · 🎰 penalty slot machine
 - The morning message no longer says how long his penalties are: "How long? Open Word Shredder and pull the lever 🎰".
 - Word Shredder shows the 🎰 Punishment List machine (img/slot.webp). He pulls the lever, the reel spins through frames of the 5 penalty videos and stops on his penalty; its video grows to the biggest square on the screen, plays and goes. One spin per penalty, then a summary. The start times stay secret.
