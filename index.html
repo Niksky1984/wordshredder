@@ -786,7 +786,7 @@ const gState = () => ({ unit: gCur(), total: G_UNITS.length, seen: Object.keys(G
    Words/media: content/words.json (published from Studio)
    Storage: IndexedDB · Rules (schedule, rewards): CFG
    ========================================================= */
-const APP_VERSION = '2.12';   // 0.1 app + Studio · 0.2 online link, signed rules, admin page · 0.3 avatar, real snow · 0.4 irregular verbs
+const APP_VERSION = '2.13';   // 0.1 app + Studio · 0.2 online link, signed rules, admin page · 0.3 avatar, real snow · 0.4 irregular verbs
 const REVIEW_DAYS = [2, 5, 12, 30, 60, 120];
 const ACTIVE_CAP = 12;                                   // items in rotation at a time
 const MEDIA_KEYS = ['home', 'done', 'ok', 'bad', 'alert', 'border', 'mom_reward', 'dad_reward', 'clock', 'mom_pun_off', 'dad_pun_off', 'mailbox'];   // 📬 the 1:1 delivery box   // ⏱ punishment clock frame + 🔓 Mom's / Dad's "punishment: unlocked"   // 🏆 Mom's / Dad's 1:1 reward clip   // … · 🖼️ border: Dad's screen frame over the 9:16 clips        // home scene · session-finished video · correct / wrong reaction
@@ -1070,7 +1070,7 @@ function penCard() {
   const wait = penToday().filter(p => ['sched', 'wait', 'queued'].includes(punState(p))), st = dayStatus(), miss = Math.min(P.max, st.filter(s => s === 'missed').length), left = st.filter(s => s === 'open' || s === 'later').length;
   const parts = [];
   if (wait.length) parts.push(`<div class="ev-banner pen-b hot"><span>⛔</span><div><b>${wait.length} penalt${wait.length === 1 ? 'y' : 'ies'} today: ${wait.map(p => `${PEN_TIERS.find(t => t.k === p.tier)?.icon || ''} ${p.min} min`).join(' + ')}</b><small>For yesterday's missed sessions. ${wait.length === 1 ? 'It starts' : 'They start'} by surprise in your free time.</small></div></div>`);
-  const sk = miss ? penStreak(CFG, ymd(), miss) : 0, skT = P.esc && sk >= 3 ? ` ${sk} days in a row: they will all be Hard.` : P.esc && sk === 2 ? ' 2 days in a row: Hard is more likely.' : '';
+  const sk = miss ? penStreak(CFG, ymd(), miss) : 0, skT = P.esc && sk >= 3 ? ` ${sk} days in a row: they will all be ${penChances(P, 3)[0]?.min || 30} min.` : P.esc && sk === 2 ? ' 2 days in a row: longer ones are more likely.' : '';
   const oi = st.indexOf('open'), osl = CFG.slots?.[oi];   // ⏳ the open session: how long until it closes
   if (osl) { const lm = hm(osl.to) - nowMin(), last = P.warn > 0 && lm <= P.warn, tl = lm >= 60 ? `${Math.floor(lm / 60)} h ${lm % 60} min` : `${lm} min`;
     if (lm > 0) parts.push(`<div class="ev-banner pen-b ${last ? 'hot' : ''}"><span>${last ? '⏰' : '⏳'}</span><div><b>${last ? 'Last chance! ' : ''}The ${esc(osl.from)}–${esc(osl.to)} session closes in ${tl}</b><small>Do it now. Missed = a penalty tomorrow.</small></div></div>`); }

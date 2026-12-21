@@ -1,5 +1,5 @@
 // 🤖 Penalty robot: after midnight (his time) it counts the sessions he missed yesterday and adds the penalties for today
-// (shared.js penApply: Easy / Middle / Hard at random, secret start times in his free time). Signed with the robot key Dad made on his desk.
+// (shared.js penApply: one of 5 tiers, 10–30 min, by chance, secret start times in his free time). Signed with the robot key Dad made on his desk.
 // Runs from Shredder Guard's .github/workflows/robot.yml every 30 min. Env: DATA_TOKEN (data repo), ROBOT_KEY ({id, priv} from Dad's desk), OWNER.
 // Test without writing anything: DRY=1 (and FAKE_RULES=file.json FAKE_LOG=file.json FAKE_TZ=-420 to run offline).
 const fs = require('fs'), vm = require('vm'), path = require('path'), { spawnSync } = require('child_process');
