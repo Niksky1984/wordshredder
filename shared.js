@@ -751,11 +751,11 @@ function punAct(C, a) {     // a: {act: add | activate | cancel | terminate, by,
    The 🤖 robot (Shredder Guard repo → .github/workflows/robot.yml runs tools/robot.js every 30 min) adds them after midnight as Dad's punishments
    with a secret start time (p.due) in his free time: not sleep time, not school / training / tutor (CFG.busy). Easy / Middle / Hard is chosen at random.
    Shredder Guard needs nothing new: a punishment with p.due starts by itself (punSched ↔ Pun.java), with its type's video. */
-const PEN_TIERS = [{ k: 'easy', icon: '🟢', name: 'Easy', min: 10 }, { k: 'mid', icon: '🟠', name: 'Middle', min: 20 }, { k: 'hard', icon: '🔴', name: 'Hard', min: 30 }];
+const PEN_TIERS = [{ k: 'easy', icon: '🟢', name: 'Easy', min: 10, w: 2 }, { k: 'mid', icon: '🟠', name: 'Middle', min: 20, w: 1 }, { k: 'hard', icon: '🔴', name: 'Hard', min: 30, w: .5 }];   // w: how often (Dad: 10 often, 20 normal, 30 rare)
 const PEN_DEF = { on: false, from: '', max: 3, gap: 30, tell: true, owner: 'Dad', early: '07:00', late: '22:00', warn: 40, esc: true, bonus: 0, tiers: {} };   // warn: ⏰ last-chance message N min before a session closes (0 = off) · esc: 📈 2 days in a row = Hard more likely, 3+ = always Hard · bonus: 🌟 coins for a clean week (0 = off)   // early / late: never before / after, even without sleep time   // tiers: {easy: {min, type (Studio punishment id), w (chance)}}
 function penCfg(C = CFG) {
   const p = { ...PEN_DEF, ...(C?.pen || {}) };
-  p.tiers = Object.fromEntries(PEN_TIERS.map(t => [t.k, { ...t, type: 'pen-' + t.k, w: 1, ...(p.tiers?.[t.k] || {}) }]));   // Studio types pen-easy / pen-mid / pen-hard = the penalty videos
+  p.tiers = Object.fromEntries(PEN_TIERS.map(t => [t.k, { ...t, type: 'pen-' + t.k, ...(p.tiers?.[t.k] || {}) }]));   // Studio types pen-easy / pen-mid / pen-hard = the penalty videos
   return p;
 }
 // 🏫 busy time each week: CFG.busy = [[{from, to, what}] × 7] (0 = Sunday): school, training, tutor. No penalty starts or runs then.
@@ -770,9 +770,9 @@ function penFree(C, day) {                                   // his free time on
     if (!free) continue; if (last && last[1] === t) last[1] = t + 60000; else out.push([t, t + 60000]); }
   return out;
 }
-function penTier(P, rnd, streak = 1) {                       // 📈 streak = days in a row with a missed session: 2 = Hard 3× as likely, Easy half; 3+ = always Hard
+function penTier(P, rnd, streak = 1) {                       // 📈 streak = days in a row with a missed session: 2 = Hard 2× as likely, Easy half; 3+ = always Hard
   if (P.esc && streak >= 3 && P.tiers.hard.min > 0) return P.tiers.hard;
-  const L = PEN_TIERS.map(t => ({ ...P.tiers[t.k], w: P.tiers[t.k].w * (P.esc && streak === 2 ? (t.k === 'hard' ? 3 : t.k === 'easy' ? .5 : 1) : 1) })).filter(t => t.w > 0 && t.min > 0), sum = L.reduce((a, t) => a + t.w, 0);
+  const L = PEN_TIERS.map(t => ({ ...P.tiers[t.k], w: P.tiers[t.k].w * (P.esc && streak === 2 ? (t.k === 'hard' ? 2 : t.k === 'easy' ? .5 : 1) : 1) })).filter(t => t.w > 0 && t.min > 0), sum = L.reduce((a, t) => a + t.w, 0);
   let x = rnd() * sum; for (const t of L) { if ((x -= t.w) < 0) return t; } return L[L.length - 1] || P.tiers.easy; }
 function penPlan(C, day, n, rnd = Math.random, now = Date.now(), streak = 1, skip = '') {   // n penalties on `day`: [{k, icon, name, min, type, due}]
   const P = penCfg(C);

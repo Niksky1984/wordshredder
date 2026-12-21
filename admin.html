@@ -701,7 +701,7 @@ document.addEventListener('click', e => {
    Reads his log from the private data repo; writes the signed rules.
    The signing key lives only in this browser (back it up in Setup).
    ========================================================= */
-const ADMIN_VERSION = '0.9.3';
+const ADMIN_VERSION = '0.9.4';
 /* 🆕 the version on top, and a warning when a newer desk is online (e.g. this one was opened from an old copy in a folder on the PC) */
 let NEWV = '';
 const verNum = v => String(v).split('.').map(Number).reduce((a, x) => a * 1000 + (x || 0), 0);
@@ -1543,22 +1543,28 @@ const setCtl = patch => { CFG.control = { ...ctlCfg(), ...patch }; };
 let PTYPES = [];                                 // ⛔ punishment types from Studio (words.json media.punish)
 /* ⛔ penalties for missed sessions + 🏫 his busy week + 🤖 the robot key (only this desk changes them: the remotes keep the desk's copy) */
 let ROBOT_NEW = '';                              // the robot's private key, shown once after "Make the robot key"
+function penOdds() {           // 🎲 the real chances, so "often / normal / rare" is not a guess
+  const P = penCfg(), row = s => { const L = PEN_TIERS.map(t => [t, P.tiers[t.k].min > 0 ? P.tiers[t.k].w * (P.esc && s === 2 ? (t.k === 'hard' ? 2 : t.k === 'easy' ? .5 : 1) : 1) : 0]), sum = L.reduce((a, [, w]) => a + w, 0) || 1;
+    return P.esc && s >= 3 && P.tiers.hard.min > 0 ? '🔴 100%' : L.map(([t, w]) => `${t.icon} ${Math.round(100 * w / sum)}%`).join(' · '); };
+  return `<div class="hint" style="margin:8px 0">🎲 <b>Chances</b> for each penalty: ${row(1)}${P.esc ? `<br>📈 2 days in a row: ${row(2)} · 3+ days in a row: ${row(3)}` : ''}</div>`;
+}
 function vPenDesk() {
   const P = penCfg(), on = P.on, rk = (CFG.keys || []).find(k => k.id === 'robot'), done = Object.entries(CFG.penDone || {}).slice(-5).reverse();
   const tier = t => { const T = P.tiers[t.k], V = PTYPES.find(x => x.id === T.type)?.video; return `<div class="hist"><span style="display:flex;gap:10px;align-items:center">${V ? `<video class="penvid" src="${esc(siteBase() + V)}" autoplay muted loop playsinline></video>` : '<span class="penvid" style="display:flex;align-items:center;justify-content:center;font-size:28px">⛔</span>'}<span>${t.icon} <b>${t.name}</b><br><span class="hint">${V ? esc(PTYPES.find(x => x.id === T.type).name) : 'no video: choose a type'}</span></span></span><span style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;align-items:center">
     <input type="number" min="5" max="240" step="5" data-pen="t:${t.k}:min" value="${T.min}" style="width:66px"> min
     <select data-pen="t:${t.k}:type"><option value="">no video type</option>${PTYPES.map(x => `<option value="${esc(x.id)}" ${x.id === T.type ? 'selected' : ''}>${esc(x.name)} · ${esc(x.owner || 'Dad')}</option>`).join('')}</select>
-    <select data-pen="t:${t.k}:w" title="how often">${[[0, 'never'], [1, 'normal'], [2, 'often'], [3, 'very often']].map(([v, n]) => `<option value="${v}" ${+T.w === v ? 'selected' : ''}>${n}</option>`).join('')}</select></span></div>`; };
+    <select data-pen="t:${t.k}:w" title="how often">${[[0, 'never'], [.5, 'rare'], [1, 'normal'], [2, 'often'], [3, 'very often']].map(([v, n]) => `<option value="${v}" ${+T.w === v ? 'selected' : ''}>${n}</option>`).join('')}</select></span></div>`; };
   let ex = ''; if (on) { try { const d = addDays(ymd(), 1); ex = penPlan(CFG, d, Math.min(2, P.max), Math.random, Date.now()).map(t => `${t.icon} ${t.min} min at <b>${new Date(t.due).toTimeString().slice(0, 5)}</b>${ymd(new Date(t.due)) !== d ? ' (day after)' : ''}`).join(' · '); } catch { ex = ''; } }
   return `<div class="panel"><div class="kicker">⛔ Penalties for missed sessions · automatic</div>
     <div class="set-row"><span>Penalties on<div class="hint">Each session he misses = one penalty the next day, at a secret time in his free time. Mom can't cancel them (they are yours).</div></span><label class="sw"><input type="checkbox" data-pen="on" ${on ? 'checked' : ''}><i></i></label></div>
     ${on ? `<div class="set-row"><span>Counts from<div class="hint">Sessions missed on this day and later.</div></span><input type="date" data-pen="from" value="${esc(P.from)}"></div>
     ${PEN_TIERS.map(tier).join('')}
+    ${penOdds()}
     <div class="set-row"><span>Only between<div class="hint">Never earlier or later, even on days without sleep time.</div></span><span><input type="time" data-pen="early" value="${esc(P.early)}"> – <input type="time" data-pen="late" value="${esc(P.late)}"></span></div>
     <div class="set-row"><span>Most penalties a day</span><input type="number" min="1" max="6" data-pen="max" value="${P.max}"></div>
     <div class="set-row"><span>At least … between two penalties</span><span><input type="number" min="0" max="240" step="5" data-pen="gap" value="${P.gap}" style="width:70px"> min</span></div>
     <div class="set-row"><span>⏰ Last-chance warning<div class="hint">Minutes before a session closes: a pop-up on his phone if it is not done. 0 = off. Comes 10–${P.warn || 40} min before (the robot runs every 30 min).</div></span><span><input type="number" min="0" max="120" step="5" data-pen="warn" value="${P.warn}" style="width:70px"> min</span></div>
-    <div class="set-row"><span>📈 Harder when he repeats it<div class="hint">2 days in a row with a miss: Hard 3× as likely. 3+ days: always Hard. A day without a miss resets it.</div></span><label class="sw"><input type="checkbox" data-pen="esc" ${P.esc ? 'checked' : ''}><i></i></label></div>
+    <div class="set-row"><span>📈 Harder when he repeats it<div class="hint">2 days in a row with a miss: Hard 2× as likely. 3+ days: always Hard. A day without a miss resets it.</div></span><label class="sw"><input type="checkbox" data-pen="esc" ${P.esc ? 'checked' : ''}><i></i></label></div>
     <div class="set-row"><span>🌟 Clean-week bonus<div class="hint">Coins after 7 days in a row without a missed session. 0 = none.</div></span><input type="number" min="0" max="5000" step="50" data-pen="bonus" value="${P.bonus}" style="width:90px"></div>
     <div class="set-row"><span>Tell him in the morning<div class="hint">A message on his phone: how many and how long, not when.</div></span><label class="sw"><input type="checkbox" data-pen="tell" ${P.tell ? 'checked' : ''}><i></i></label></div>
     ${ex ? `<div class="hint" style="margin:8px 0">Example for tomorrow if he missed ${Math.min(2, P.max)} today: ${ex}</div>` : ''}
@@ -1611,7 +1617,7 @@ document.addEventListener('change', e => {
   else if (k === 'early' || k === 'late') P[k] = e.target.value || PEN_DEF[k];
   else if (k === 'max') P.max = Math.max(1, Math.min(6, Math.round(+e.target.value || 1)));
   else if (k === 'gap') P.gap = Math.max(0, Math.min(240, Math.round(+e.target.value || 0)));
-  else if (k.startsWith('t:')) { const [, t, f] = k.split(':'); P.tiers[t] = { ...(P.tiers[t] || {}), [f]: f === 'type' ? e.target.value : Math.max(0, Math.min(240, Math.round(+e.target.value || 0))) }; }
+  else if (k.startsWith('t:')) { const [, t, f] = k.split(':'); P.tiers[t] = { ...(P.tiers[t] || {}), [f]: f === 'type' ? e.target.value : f === 'w' ? Math.max(0, Math.min(3, +e.target.value || 0)) : Math.max(0, Math.min(240, Math.round(+e.target.value || 0))) }; }
   CFG.pen = P; touch();
 });
 document.addEventListener('click', async e => {
