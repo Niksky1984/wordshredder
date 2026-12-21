@@ -493,6 +493,7 @@ div#snow{position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.5;
 .tk-row{display:flex;align-items:center;gap:12px;width:100%;border:0;margin:0 0 10px;padding:7px 10px 7px 7px;border-radius:999px;background:linear-gradient(#5a8be0,#3f6fc6);color:#fff;font:inherit;text-align:left;cursor:pointer;box-shadow:0 2px 0 #0004}
 .tk-row:disabled{cursor:default;opacity:.85}
 .tk-ic{flex:0 0 58px;height:58px;border-radius:50%;display:grid;place-items:center;font-size:28px;border:3px solid #fff;background:#e9eef5 center/cover no-repeat;box-shadow:inset 0 0 0 2px #0002}
+.tk-ic.pic{flex-basis:68px;height:68px;margin:-6px 0 -6px -4px;border:0;border-radius:0;box-shadow:none;background-color:transparent!important;background-size:contain;filter:drop-shadow(0 2px 3px #0006)}
 .tk-tx{flex:1;min-width:0}.tk-tx b{display:block;font-size:16px}.tk-tx small{display:block;font-size:12px;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tk-st{flex:0 0 64px;display:flex;flex-direction:column;align-items:center;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.03em}
 .tk-st img{width:58px;height:58px;object-fit:contain;margin:-4px 0 -2px}
@@ -1192,7 +1193,7 @@ async function slotReveal(force = false) {
 /* 🗂 sessions: a 16:9 card per session (Studio videos sess1–3, sess4 = bonus) whose frame fills as its tasks get done; tap = the session window.
    With the plan on (CFG.plan, desk) a session = 📚 words drill + its tasks; when all are done a {kind:'slot'} marker goes into the log (Shredder Guard counts it). */
 const TASK_INFO = { words: ['📚', 'Words', '#8fd3ff'], gram: ['📘', 'B1 grammar', '#b7c8ff'], verbs: ['🔁', 'Irregular verbs', '#ffd38f'], story: ['📖', 'Reading', '#c7f0b5'], speak: ['🎤', 'Speaking', '#ffb3c7'], odd: ['🧠', 'Logic', '#e0c3ff'] };
-const TASK_IMG = {};                                         // id → picture for the circle (img/task/…); until then the emoji
+const TASK_IMG = Object.fromEntries(Object.keys(TASK_INFO).map(k => [k, `img/task/${k}.webp`]));   // Dad's circle for each task (img/task/<id>.webp)
 const ST_INFO = { done: ['Done', 'st-done'], part: ['Started', 'st-part'], todo: ['Not started', 'st-todo'] };
 function sessRows(i, d = ymd()) {                            // [{k, st}] the session's tasks (📘 grammar rides along with the words drill)
   const ks = planOn(CFG, d) ? planTasks(CFG, i) : ['words'], out = [];
@@ -1228,7 +1229,7 @@ async function openSessWin(i) {
   const sl = CFG.slots[i]; if (!sl) return;
   const st = dayStatus()[i], R = sessRows(i), on = planOn(), dn = R.filter(r => r.st === 'done').length;
   const row = r => { const [ic, nm, bg] = TASK_INFO[r.k], [sw, img] = ST_INFO[r.st], can = st === 'open' && r.st !== 'done';
-    return `<button class="tk-row" data-tk="${r.k}" ${can ? '' : 'disabled'}><span class="tk-ic" style="${TASK_IMG[r.k] ? `background-image:url(${TASK_IMG[r.k]})` : `background-color:${bg}`}">${TASK_IMG[r.k] ? '' : ic}</span><span class="tk-tx"><b>${nm}</b><small>${esc(taskSub(r.k))}</small></span><span class="tk-st"><img src="img/task/${img}.webp" alt="">${sw}</span></button>`; };
+    return `<button class="tk-row" data-tk="${r.k}" ${can ? '' : 'disabled'}><span class="tk-ic ${TASK_IMG[r.k] ? 'pic' : ''}" style="${TASK_IMG[r.k] ? `background-image:url(${TASK_IMG[r.k]})` : `background-color:${bg}`}">${TASK_IMG[r.k] ? '' : ic}</span><span class="tk-tx"><b>${nm}</b><small>${esc(taskSub(r.k))}</small></span><span class="tk-st"><img src="img/task/${img}.webp" alt="">${sw}</span></button>`; };
   const note = st === 'open' ? (on ? `Do all ${R.length} before ${sl.to}. ${penCfg().on ? 'Not all done = a missed session = a penalty tomorrow.' : ''}` : `The words drill fills this session. Do it before ${sl.to}.`)
     : st === 'later' ? `Opens at ${sl.from}.` : st === 'done' ? 'All done. Nice work! 🔥' : st === 'missed' ? 'This session is over.' : 'No sessions needed today.';
   const sc = openScrim(`<div class="dlg sc-win" style="max-width:480px;text-align:left">${await sessCard(i, true)}
