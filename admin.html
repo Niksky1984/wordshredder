@@ -701,7 +701,7 @@ document.addEventListener('click', e => {
    Reads his log from the private data repo; writes the signed rules.
    The signing key lives only in this browser (back it up in Setup).
    ========================================================= */
-const ADMIN_VERSION = '0.9.7';
+const ADMIN_VERSION = '0.9.8';
 /* 🆕 the version on top, and a warning when a newer desk is online (e.g. this one was opened from an old copy in a folder on the PC) */
 let NEWV = '';
 const verNum = v => String(v).split('.').map(Number).reduce((a, x) => a * 1000 + (x || 0), 0);
@@ -1677,6 +1677,24 @@ document.addEventListener('change', e => {
   if (k === '*') P.min = v; else if (v <= P.min) delete P.types[k]; else P.types[k] = v;
   CFG.punPrice = P; touch();
 });
+function vPardon() {                                         // 🕊 full pardon (shared pardonAll / pardonEnd)
+  const P = CFG.pardon, on = pardonOn(), fd = d => new Date(d + 'T12:00').toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+  return `<div class="panel" style="${on ? 'border-color:var(--good,#7ddc8a)' : ''}"><div class="kicker">🕊 Full pardon</div>
+    ${on ? `<div class="hint"><b>Pardoned until ${fd(P.to)}</b> (given ${fd(P.from)} by ${esc(P.by)}${P.n ? ` · ${P.n} punishment${P.n === 1 ? '' : 's'} cancelled` : ''}). No sessions needed, no penalties, no alerts. Normal rules come back the day after.</div>
+      <div class="btn-row" style="margin-top:8px"><button class="btn" data-pardon="end">End the pardon early (from tomorrow)</button></div>`
+    : `<div class="hint">One step: every punishment that is not served yet ends now (waiting, 🎲 secret and running), and every day until the date you pick is excused: no sessions needed, no missed-session penalties, no last-chance warnings, no alerts. He gets a 🕊 message.</div>
+      <div class="set-row"><span>Last pardoned day</span><input type="date" id="pd-to" value="${addDays(ymd(), 7)}" min="${ymd()}"></div>
+      <div class="set-row"><span>Message to him (optional)</span><input type="text" id="pd-why" placeholder="Merry Christmas!" maxlength="200"></div>
+      <div class="btn-row"><button class="btn gold" data-pardon="give">🕊 Give the full pardon</button></div>`}</div>`;
+}
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-pardon]'); if (!b || busy) return;
+  if (b.dataset.pardon === 'end') { if (!confirm('End the pardon? From tomorrow sessions count again.')) return; pardonEnd(CFG); return saveRules('🕊 pardon ended early'); }
+  const to = $('#pd-to').value, why = $('#pd-why').value.trim();
+  if (!confirm(`Full pardon until ${to}? All punishments end now and no sessions are needed until then.`)) return;
+  try { const n = pardonAll(CFG, { to, by: 'Dad', why }); notify('punish', `🕊 Full pardon until ${to}`, `${n.length} punishment(s) cancelled${why ? ' · ' + why : ''}`, ['dove']); } catch (err) { return toast(err.message, 5000); }
+  return saveRules(`🕊 full pardon until ${to}`);
+});
 function vPunDesk() {
   const list = (CFG.puns || []).slice().sort((a, b) => (b.act || b.at) - (a.act || a.at)).slice(0, 25), pn = punNow(), L = { active: '🟢 active', queued: '🟡 next in the row', wait: '🟡 waiting', sched: '🎲 starts by itself (secret time)', done: '🔴 completed', cancel: '⚪ cancelled' };
   return `<div class="panel"><div class="kicker">⛔ Punishments · Mom and Dad give them in their remotes</div>
@@ -1719,7 +1737,7 @@ function vPhone() {
       ${!g ? '<div class="hint">Shredder Guard has not reported yet.</div>' : owner ? `<div class="hint">His phone: ${g.locked ? `<b style="color:var(--bad)">🔒 locked · ${esc(g.why || '')}</b>` : '<b style="color:#6fe3a5">🔓 free</b>'} · reported ${Math.max(0, Math.round((Date.now() - g.at) / 60000))} min ago. Your changes reach it within about 2 minutes.</div>`
         : '<div class="hint">Guard runs, but it is not the phone\'s <b>Device Owner</b> yet, so it can\'t pause apps or stop resets. Do the one-time PC setup (Shredder Guard README, part 5). Until then these settings wait here.</div>'}
       <div class="hint" style="margin-top:6px">By these rules, now: ${why ? `<b>🔒 ${esc(why)}</b>` : free ? `<b>🎁 free time until ${t(c.freeUntil)}</b>` : '<b>🔓 free</b>'}</div></div>
-    ${vPenDesk()}${vPunPrice()}${vPunDesk()}
+    ${vPardon()}${vPenDesk()}${vPunPrice()}${vPunDesk()}
     ${vAskMsg()}
     <div class="panel"><div class="kicker">When apps that follow the rules are paused</div>
       <div class="times" style="flex-wrap:wrap;margin-top:6px">${seg('mode', 'off', '🔓 Free')}${seg('mode', 'study', '📘 Until English is done')}${seg('mode', 'lock', '🔒 Locked now')}</div>

@@ -766,6 +766,29 @@ function punAct(C, a) {     // a: {act: add | activate | cancel | terminate, by,
   }
   throw new Error('Unknown action');
 }
+/* 🕊 full pardon (Dad's desk): every punishment that has not been served ends now (waiting, 🎲 secret, running), every day until o.to is excused
+   (no sessions needed: no missed sessions, no logic, no alerts), and the robot adds no penalty that would land on a pardon day. CFG.pardon = {from, to, by, why, at, n} */
+function pardonAll(C, o) {                                   // o: {to: 'YYYY-MM-DD' last pardoned day, by, why, now}; returns the punishments it ended
+  const now = o.now || Date.now(), today = ymd(new Date(now)), by = o.by || 'Dad', tag = by + ' (pardon)', out = [];
+  if (!o.to || o.to < today) throw new Error('Pick the last day of the pardon (today or later).');
+  C.puns = C.puns || []; punTidy(C, now);
+  const st = new Map(C.puns.map(p => [p.id, punState(p, now, C)]));
+  for (const p of C.puns) { const s = st.get(p.id);
+    if (s === 'done' && p.st === 'run') { p.st = 'done'; p.end = p.end || now; }
+    else if (['wait', 'sched', 'queued', 'active'].includes(s)) { if (s === 'active' || s === 'queued') p.term = true; p.st = 'cancel'; p.end = now; p.endBy = tag; p.why = o.why || 'Full pardon'; out.push(p); } }
+  C.punRun = null;
+  C.excused = C.excused || {}; const added = [];
+  for (let d = today; d <= o.to && added.length < 62; d = addDays(d, 1)) if (!C.excused[d]) { C.excused[d] = `🕊 Pardon (${by})`; added.push(d); }
+  C.pardon = { from: today, to: o.to, by, why: o.why || '', at: now, n: out.length, added };
+  sendMsg(C, { kind: 'gift', by, title: '🕊 Full pardon!', text: `${out.length ? `All your punishments are cancelled (${out.length}). ` : ''}No sessions needed and no penalties until ${new Date(o.to + 'T12:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}.${o.why ? ' ' + o.why : ''}` });
+  return out;
+}
+function pardonEnd(C, now = Date.now()) {                    // ends the pardon early: from tomorrow the normal rules are back (today stays pardoned)
+  const P = C.pardon; if (!P) return; const today = ymd(new Date(now));
+  (P.added || []).forEach(d => { if (d > today && C.excused?.[d]?.startsWith('🕊')) delete C.excused[d]; });
+  C.pardon = { ...P, to: today, ended: now };
+}
+const pardonOn = (C = CFG, d = ymd()) => !!(C?.pardon && d >= C.pardon.from && d <= C.pardon.to);
 /* ⛔ penalties for missed sessions (CFG.pen, set ONLY on Dad's desk). Each session he missed on day D = one penalty on D + 1 (at most `max` a day).
    The 🤖 robot (Shredder Guard repo → .github/workflows/robot.yml runs tools/robot.js every 30 min) adds them after midnight as Dad's punishments
    with a secret start time (p.due) in his free time: not sleep time, not school / training / tutor (CFG.busy). one of 5 tiers (10–30 min) is chosen by chance (penChances).
@@ -841,7 +864,7 @@ const logicDaily = (C = CFG) => { const O = C?.odd || {}; return O.on !== false 
 const logicDone = d => LOG.filter(x => x.kind === 'odd' && x.day === d).reduce((a, x) => a + (x.n || 0), 0);   // uses LOG
 const logicMissed = (d, C = CFG) => { const L = logicDaily(C); return L && (!L.from || d >= L.from) && !C.excused?.[d] && logicDone(d) < L.n ? 1 : 0; };
 function penApply(C, day, missed, o = {}) {                 // day = the day he missed them; adds the penalties for the next day. o: {now, rnd, types, logic: 1 = his 🧠 logic was not done (counted in missed)}
-  const now = o.now || Date.now(), P = penCfg(C), n = Math.max(0, Math.min(missed, P.max)), at = addDays(day, 1);
+  const now = o.now || Date.now(), P = penCfg(C), at = addDays(day, 1), n = pardonOn(C, at) ? 0 : Math.max(0, Math.min(missed, P.max));   // 🕊 none during a pardon
   C.puns = C.puns || []; punTidy(C, now);
   const name = t => { const s = (o.types || []).find(x => x.id === t.type); return s?.name || `${t.icon} ${t.name} penalty`; };
   const streak = penStreak(C, day, missed), lg = o.logic ? 1 : 0, ses = missed - lg;
