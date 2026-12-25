@@ -758,7 +758,7 @@ body.parent #wrap{max-width:560px}
    Simple buttons only: his day, lock / unlock his phone, free time, tasks with coins, phone usage.
    All the settings stay in Dad's desk on the PC. Changes are signed with Dad's key (it came with the link).
    ========================================================= */
-const PARENT_VERSION = '3.7';
+const PARENT_VERSION = '3.8';
 let P = JSON.parse(localStorage.getItem('ws-parent') || 'null');      // {o: owner, t: token, a?: api, k: this remote's own key {priv, pub}, id, m: Dad's master public key, keys: trusted remotes, n: 'Mom' | 'Dad'}
 let GVER = null;                  // guard/version.json: the newest Guard the build sent to his phone
 let CFG = structuredClone(CFG_DEFAULT), LOG = [], STATE = null, GUARD = null, USAGE = null, busy = '', loadedAt = 0, uDay = '';
@@ -1335,10 +1335,29 @@ function vPunish() {
     <div class="psub">2 · What for (tap one)</div>
     ${mine.length ? `<div class="ptypes">${mine.map(t => `<button class="ptype" data-ptype="${esc(t.id)}">${t.video ? `<video ${vsrc(siteURL(t.video))} muted loop autoplay playsinline></video>` : '<i>⛔</i>'}<b>${esc(t.name)}</b><small class="pprice">💲 ${fmtDur(punPriceOf(t.id))}</small></button>`).join('')}</div>`
       : `<div class="hint">No punishments for ${esc(P.n)} yet. Add them on the PC: Studio → Media & levels → ⛔ Punishments (name, video, ${esc(P.n)}), then Publish.</div>`}
-    ${vPunRand()}${vPunEarn()}
+    ${vPunRand()}${vPunEarn()}${vPardonCard()}
     ${navBtn('puns', '📋', 'Punishment list', wait ? `${wait} waiting for you` : 'Active, waiting, completed, cancelled', wait > 0)}
     ${penCfg().on || (CFG.puns || []).some(p => p.auto) ? navBtn('puns', '🎲', 'Random penalties', (T => T.length ? `Today: ${T.map(p => `${PEN_TIERS.find(t => t.k === p.tier)?.icon || ''} ${p.min} min`).join(' + ')}` : 'Missed sessions · the 3 videos · none today')(penToday())).replace('data-win="puns"', 'data-win="puns" data-ptab2="rand"') : ''}</div>`;
 }
+/* 🕊 full pardon (Dad's remote and desk; shared pardonAll / pardonEnd) */
+function vPardonCard() {
+  if (P.n !== 'Dad') return '';
+  const D = CFG.pardon, on = pardonOn(), fd = d => new Date(d + 'T12:00').toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' });
+  return `<div class="psub">🕊 Full pardon</div>${on ? `<div class="hint"><b>Pardoned until ${fd(D.to)}</b>. No sessions needed, no penalties, no alerts. Normal rules come back the day after.</div><button class="pbtn wide" data-pardon="end">End the pardon early (from tomorrow)</button>`
+    : `<div class="hint">Every punishment not served yet ends now (Mom's too), and every day until the date is excused: no sessions, no penalties, no alerts.</div>
+    <div class="pgrid g2" style="align-items:center"><span>Last pardoned day</span><input type="date" id="pd-to" value="${addDays(ymd(), 7)}" min="${ymd()}"></div>
+    <input type="text" id="pd-why" placeholder="Message to him (optional)" maxlength="200" style="width:100%;margin:6px 0">
+    <button class="pbtn wide gold2" data-pardon="give">🕊 Give the full pardon</button>`}`;
+}
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-pardon]'); if (!b || busy) return;
+  if (b.dataset.pardon === 'end') { if (!confirm('End the pardon? From tomorrow sessions count again.')) return; return change(C => pardonEnd(C), '🕊 pardon ended early'); }
+  const to = document.getElementById('pd-to')?.value, why = (document.getElementById('pd-why')?.value || '').trim();
+  if (!to || to < ymd()) return toast('Pick the last pardoned day.');
+  if (!confirm(`Full pardon until ${to}? All punishments end now and no sessions are needed until then.`)) return;
+  const ok = await change(C => { pardonAll(C, { to, by: P.n, why }); }, `🕊 full pardon until ${to}`);
+  if (ok) notify('punish', `🕊 Full pardon until ${to}`, why || 'All punishments cancelled', ['dove']);
+});
 /* 🎲 random activation: my waiting punishments start by themselves at a secret time within the window (never in sleep time) */
 const PRAND_H = [[6, '6 h'], [24, '1 day'], [72, '3 days'], [168, '1 week']];
 let PRAND_SEL = 0;     // the window chosen while it's off (saved when it's switched on)
